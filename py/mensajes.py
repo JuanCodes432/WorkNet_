@@ -7,10 +7,16 @@ import almacenamiento
 
 
 MAX_LONGITUD_MENSAJE = 2000
+FOTOS_ESPECIALISTAS_DEMO = {
+    1: "/Pagina_Principal/img/carlos-gomez.png",
+    4: "/Pagina_Principal/img/juan-david-almeria.png",
+    6: "/Pagina_Principal/img/david-ruiz.png",
+}
 
 CONVERSACIONES_DEMO = (
     {
         "id": "juan",
+        "especialista_id": 4,
         "nombre": "Juan David Almeria",
         "oficio": "Electricista",
         "ubicacion": "Popayán, Cauca",
@@ -19,6 +25,7 @@ CONVERSACIONES_DEMO = (
     },
     {
         "id": "carlos",
+        "especialista_id": 1,
         "nombre": "Carlos Gómez",
         "oficio": "Plomero",
         "ubicacion": "Popayán, Cauca",
@@ -105,6 +112,7 @@ def _conversaciones_de_cuenta(cuenta_id, registros):
         ultima_fecha = mensajes[-1]["fecha"] if mensajes else registro["inicio"]
         conversaciones.append({
             "id": registro["conversacion_id"],
+            "especialista_id": registro.get("especialista_id"),
             "nombre": registro["nombre"],
             "oficio": registro["oficio"],
             "ubicacion": registro["ubicacion"],
@@ -127,6 +135,77 @@ def consultar_mensajes(cuenta_id):
         almacenamiento.cargar("mensajes"),
     )
     return _conversaciones_de_cuenta(cuenta_id, registros)
+
+
+def iniciar_conversacion(cuenta_id, especialista_id, nueva=False):
+    if type(especialista_id) is not int or especialista_id <= 0:
+        raise ValueError("Selecciona un especialista válido.")
+    if not isinstance(nueva, bool):
+        raise ValueError("El indicador de nueva conversación no es válido.")
+
+    especialista = next(
+        (
+            elemento
+            for elemento in almacenamiento.cargar("especialistas")
+            if elemento.get("id") == especialista_id
+        ),
+        None,
+    )
+    if especialista is None:
+        raise LookupError("No se encontró el especialista.")
+
+    registros = almacenamiento.cargar("mensajes")
+    conversacion = None
+    if not nueva:
+        conversacion = next(
+            (
+                registro
+                for registro in registros
+                if registro.get("tipo") == "conversacion"
+                and registro.get("cuenta_id") == cuenta_id
+                and (
+                    registro.get("especialista_id") == especialista_id
+                    or registro.get("nombre") == especialista.get("nombre")
+                )
+            ),
+            None,
+        )
+    creada = conversacion is None
+
+    if conversacion is None:
+        conversacion = {
+            "tipo": "conversacion",
+            "cuenta_id": cuenta_id,
+            "conversacion_id": (
+                f"{cuenta_id}:especialista:{especialista_id}:{uuid4().hex}"
+            ),
+            "inicio": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        }
+        registros.append(conversacion)
+
+    perfil = especialista.get("perfil")
+    if not isinstance(perfil, dict):
+        perfil = {}
+    conversacion.update({
+        "especialista_id": especialista_id,
+        "nombre": especialista.get("nombre", ""),
+        "oficio": especialista.get("profesion", ""),
+        "ubicacion": especialista.get("ciudad", ""),
+        "foto": (
+            especialista.get("foto")
+            or perfil.get("photoUrl")
+            or FOTOS_ESPECIALISTAS_DEMO.get(especialista_id)
+            or conversacion.get("foto", "")
+        ),
+    })
+    almacenamiento.guardar("mensajes", registros)
+
+    datos_conversacion = next(
+        elemento
+        for elemento in _conversaciones_de_cuenta(cuenta_id, registros)
+        if elemento["id"] == conversacion["conversacion_id"]
+    )
+    return datos_conversacion, creada
 
 
 def enviar_mensaje(cuenta_id, conversacion_id, texto):

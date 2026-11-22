@@ -7,9 +7,25 @@ from api import create_app
 class ApiMensajesTests(unittest.TestCase):
     def setUp(self):
         self.registros = []
+        self.especialistas = [
+            {
+                "id": 1,
+                "nombre": "Carlos Gómez",
+                "profesion": "Plomero",
+                "ciudad": "Popayán, Cauca",
+                "descripcion": "Reparación de tuberías.",
+            },
+            {
+                "id": 41,
+                "nombre": "Ana Martínez",
+                "profesion": "Plomera",
+                "ciudad": "Popayán, Cauca",
+                "descripcion": "Reparación de tuberías.",
+            }
+        ]
         self.cargar_patch = patch(
             "mensajes.almacenamiento.cargar",
-            side_effect=lambda nombre: self.registros,
+            side_effect=self.cargar,
         )
         self.guardar_patch = patch(
             "mensajes.almacenamiento.guardar",
@@ -25,6 +41,13 @@ class ApiMensajesTests(unittest.TestCase):
         self.cliente = app.test_client()
         with self.cliente.session_transaction() as sesion:
             sesion["cuenta_id"] = 17
+
+    def cargar(self, nombre):
+        if nombre == "mensajes":
+            return self.registros
+        if nombre == "especialistas":
+            return self.especialistas
+        raise AssertionError(f"Archivo inesperado: {nombre}")
 
     def guardar(self, nombre, registros):
         self.assertEqual(nombre, "mensajes")
@@ -42,6 +65,113 @@ class ApiMensajesTests(unittest.TestCase):
         respuesta = self.cliente.application.test_client().get("/api/mensajes")
 
         self.assertEqual(respuesta.status_code, 401)
+
+    def test_iniciar_conversacion_abre_el_chat_del_especialista(self):
+        self.cliente.get("/api/mensajes")
+
+        respuesta = self.cliente.post(
+            "/api/mensajes/conversaciones",
+            json={"especialista_id": 41},
+        )
+        repetida = self.cliente.post(
+            "/api/mensajes/conversaciones",
+            json={"especialista_id": 41},
+        )
+
+        self.assertEqual(respuesta.status_code, 201)
+        self.assertEqual(repetida.status_code, 200)
+        conversacion = respuesta.get_json()
+        self.assertEqual(conversacion["nombre"], "Ana Martínez")
+        self.assertEqual(conversacion["especialista_id"], 41)
+        self.assertEqual(repetida.get_json()["id"], conversacion["id"])
+
+        mensaje = self.cliente.post(
+            "/api/mensajes",
+            json={
+                "conversacion_id": conversacion["id"],
+                "texto": "¿Tienes disponibilidad para revisar una fuga?",
+            },
+        )
+        self.assertEqual(mensaje.status_code, 201)
+        actualizadas = self.cliente.get("/api/mensajes").get_json()
+        chat = next(
+            elemento
+            for elemento in actualizadas
+            if elemento["id"] == conversacion["id"]
+        )
+        self.assertEqual(
+            chat["mensajes"][-1]["texto"],
+            "¿Tienes disponibilidad para revisar una fuga?",
+        )
+
+    def test_iniciar_conversacion_reutiliza_el_chat_de_demo_existente(self):
+        conversaciones = self.cliente.get("/api/mensajes").get_json()
+
+        respuesta = self.cliente.post(
+            "/api/mensajes/conversaciones",
+            json={"especialista_id": 1},
+        )
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.get_json()["id"], "17:carlos")
+        self.assertEqual(
+            len(self.cliente.get("/api/mensajes").get_json()),
+            len(conversaciones),
+        )
+
+    def test_solicitar_nueva_conversacion_crea_un_chat_vacio_del_contacto(self):
+        conversaciones = self.cliente.get("/api/mensajes").get_json()
+        chat_demo = next(
+            elemento
+            for elemento in conversaciones
+            if elemento["especialista_id"] == 1
+        )
+
+        respuesta = self.cliente.post(
+            "/api/mensajes/conversaciones",
+            json={"especialista_id": 1, "nueva": True},
+        )
+        segundo_contacto = self.cliente.post(
+            "/api/mensajes/conversaciones",
+            json={"especialista_id": 1, "nueva": True},
+        )
+
+        self.assertEqual(respuesta.status_code, 201)
+        primera = respuesta.get_json()
+        segunda = segundo_contacto.get_json()
+        self.assertNotEqual(primera["id"], chat_demo["id"])
+        self.assertNotEqual(primera["id"], segunda["id"])
+        self.assertEqual(primera["nombre"], "Carlos Gómez")
+        self.assertEqual(primera["oficio"], "Plomero")
+        self.assertEqual(primera["ubicacion"], "Popayán, Cauca")
+        self.assertEqual(
+            primera["foto"],
+            "/Pagina_Principal/img/carlos-gomez.png",
+        )
+        self.assertEqual(primera["mensajes"], [])
+
+    def test_iniciar_conversacion_requiere_sesion_y_especialista_valido(self):
+        sin_sesion = self.cliente.application.test_client().post(
+            "/api/mensajes/conversaciones",
+            json={"especialista_id": 41},
+        )
+        no_encontrado = self.cliente.post(
+            "/api/mensajes/conversaciones",
+            json={"especialista_id": 99},
+        )
+        id_invalido = self.cliente.post(
+            "/api/mensajes/conversaciones",
+            json={"especialista_id": True},
+        )
+        indicador_invalido = self.cliente.post(
+            "/api/mensajes/conversaciones",
+            json={"especialista_id": 41, "nueva": "sí"},
+        )
+
+        self.assertEqual(sin_sesion.status_code, 401)
+        self.assertEqual(no_encontrado.status_code, 404)
+        self.assertEqual(id_invalido.status_code, 400)
+        self.assertEqual(indicador_invalido.status_code, 400)
 
     def test_envia_y_elimina_mensaje_en_servidor(self):
         conversaciones = self.cliente.get("/api/mensajes").get_json()

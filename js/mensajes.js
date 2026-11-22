@@ -42,6 +42,8 @@
 
   function foto(src, tamano) {
     const cont = el("div", `foto foto--${tamano}`);
+    if (!src) return cont;
+
     const img = document.createElement("img");
     img.src = src;
     img.alt = "";
@@ -180,17 +182,28 @@
   function renderChat(conv) {
     if (!conv) {
       $chatFoto.removeAttribute("src");
+      $chatFoto.style.display = "none";
       $chatNombre.textContent = "Selecciona una conversación";
       $chatSub.textContent = "";
+      document.getElementById("verPerfil").href =
+        "/Perfil%20Profesional/Perfil_Profesional.html";
       $historial.replaceChildren(el("p", "lista__vacia", "No hay conversaciones disponibles."));
       $enviar.disabled = true;
       return;
     }
 
-    $chatFoto.src = conv.foto;
-    $chatFoto.style.display = "";
+    if (conv.foto) {
+      $chatFoto.src = conv.foto;
+      $chatFoto.style.display = "";
+    } else {
+      $chatFoto.removeAttribute("src");
+      $chatFoto.style.display = "none";
+    }
     $chatNombre.textContent = conv.nombre;
     $chatSub.textContent = `${conv.oficio} · ${conv.ubicacion}`;
+    document.getElementById("verPerfil").href = conv.especialista_id
+      ? `/Perfil%20Profesional/Perfil_Profesional.html?especialista_id=${encodeURIComponent(conv.especialista_id)}`
+      : "/Perfil%20Profesional/Perfil_Profesional.html";
     $enviar.disabled = false;
 
     $historial.replaceChildren();
@@ -293,10 +306,61 @@
         throw new Error("El servidor devolvió una lista de mensajes no válida.");
       }
       conversaciones.push(...resultado);
-      activaId = conversaciones.length ? conversaciones[0].id : null;
+
+      const parametros = new URLSearchParams(window.location.search);
+      const conversacionParam = parametros.get("conversacion_id");
+      const especialistaParam = parametros.get("especialista_id");
+      if (conversacionParam !== null) {
+        const conversacion = conversaciones.find(
+          actual => actual.id === conversacionParam
+        );
+        if (!conversacion) {
+          throw new Error("No se encontró la conversación solicitada.");
+        }
+        activaId = conversacion.id;
+      } else if (especialistaParam !== null) {
+        const especialistaId = Number(especialistaParam);
+        if (!Number.isSafeInteger(especialistaId) || especialistaId <= 0) {
+          throw new Error("El perfil profesional solicitado no es válido.");
+        }
+        const nueva = parametros.get("nueva") !== "0";
+
+        const conversacion = await api("/api/mensajes/conversaciones", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            especialista_id: especialistaId,
+            nueva
+          })
+        });
+        const indice = conversaciones.findIndex(
+          actual => actual.id === conversacion.id
+        );
+        if (indice === -1) {
+          conversaciones.unshift(conversacion);
+        } else {
+          conversaciones[indice] = conversacion;
+        }
+        activaId = conversacion.id;
+        window.history.replaceState(
+          null,
+          "",
+          `/mensajes?conversacion_id=${encodeURIComponent(conversacion.id)}`
+        );
+      } else {
+        activaId = conversaciones.length ? conversaciones[0].id : null;
+      }
+
       renderLista();
       renderChat(conversaciones.find(c => c.id === activaId) || null);
     } catch (error) {
+      if (error.message === "Inicia sesión para consultar tus mensajes.") {
+        const returnUrl = `${window.location.pathname}${window.location.search}`;
+        window.location.assign(
+          `/Perfil%20Profesional/Iniciar_Sesion.html?next=${encodeURIComponent(returnUrl)}`
+        );
+        return;
+      }
       renderLista();
       renderChat(null);
       mostrarEstado(error.message, true);

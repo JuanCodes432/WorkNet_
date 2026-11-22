@@ -28,7 +28,8 @@
     "oficio": "Plomero",
     "ubicacion": "Popayán, Cauca",
     "foto": "/Pagina_Principal/img/carlos-gomez.png",
-    "inicio": "2026-08-21T13:29:00-05:00"
+    "inicio": "2026-08-21T13:29:00-05:00",
+    "especialista_id": 1
   },
   {
     "tipo": "mensaje",
@@ -67,12 +68,14 @@
     "fecha": "2026-11-22T01:14:05+00:00"
   },
   {
-    "tipo": "mensaje",
-    "id": "4786c5496f7147119131754f17121d57",
+    "tipo": "conversacion",
     "cuenta_id": 1,
-    "conversacion_id": "1:juan",
-    "de": "yo",
-    "texto": "me gustaria agendar algo",
-    "fecha": "2026-11-22T01:14:19+00:00"
+    "conversacion_id": "1:especialista:1:362ec696c02c417fa12e40ab39b9d728",
+    "inicio": "2026-11-22T02:36:23+00:00",
+    "especialista_id": 1,
+    "nombre": "Carlos Gómez",
+    "oficio": "Plomero",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "/Pagina_Principal/img/carlos-gomez.png"
   }
 ]

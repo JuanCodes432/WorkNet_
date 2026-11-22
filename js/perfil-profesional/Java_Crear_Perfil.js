@@ -8,6 +8,40 @@
   let enviando = false;
   let errorCargaCiudades = false;
 
+  function rutaDespuesDeAutenticar() {
+    const predeterminada = "/Perfil%20Profesional/Perfil_Profesional.html";
+    const siguiente = new URLSearchParams(window.location.search).get("next");
+    if (!siguiente) return predeterminada;
+
+    try {
+      const destino = new URL(siguiente, window.location.origin);
+      const especialistaId = destino.searchParams.get("especialista_id");
+      if (
+        destino.origin === window.location.origin
+        && destino.pathname === "/mensajes"
+        && (especialistaId === null || /^\d+$/.test(especialistaId))
+      ) {
+        return `${destino.pathname}${destino.search}`;
+      }
+    } catch {
+      return predeterminada;
+    }
+
+    return predeterminada;
+  }
+
+  function conservarDestinoEnInicioSesion() {
+    const destino = rutaDespuesDeAutenticar();
+    if (destino === "/Perfil%20Profesional/Perfil_Profesional.html") return;
+
+    document
+      .querySelectorAll('a[href="/Perfil%20Profesional/Iniciar_Sesion.html"]')
+      .forEach((enlace) => {
+        enlace.href =
+          `/Perfil%20Profesional/Iniciar_Sesion.html?next=${encodeURIComponent(destino)}`;
+      });
+  }
+
   const campos = {
     name: {
       input: document.querySelector("#profile-name"),
@@ -219,7 +253,7 @@
       }
 
       if (response.status === 201) {
-        window.location.assign("/Perfil%20Profesional/Perfil_Profesional.html");
+        window.location.assign(rutaDespuesDeAutenticar());
         return;
       }
 
@@ -259,7 +293,7 @@
         credentials: "same-origin",
       });
       if (response.ok) {
-        window.location.assign("/Perfil%20Profesional/Perfil_Profesional.html");
+        window.location.assign(rutaDespuesDeAutenticar());
         return;
       }
       if (response.status !== 401) {
@@ -273,5 +307,6 @@
   }
 
   form.addEventListener("submit", enviarFormulario);
+  conservarDestinoEnInicioSesion();
   iniciarPagina();
 })();

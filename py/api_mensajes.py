@@ -6,6 +6,7 @@ from mensajes import (
     consultar_mensajes as fn_consultar_mensajes,
     eliminar_mensaje as fn_eliminar_mensaje,
     enviar_mensaje as fn_enviar_mensaje,
+    iniciar_conversacion as fn_iniciar_conversacion,
 )
 
 
@@ -35,6 +36,36 @@ def consultar_mensajes():
         return _respuesta_sin_sesion()
 
     return jsonify(fn_consultar_mensajes(cuenta_id))
+
+
+@mensajes_bp.post("/conversaciones")
+def iniciar_conversacion():
+    cuenta_id = _cuenta_id_actual()
+    if cuenta_id is None:
+        return _respuesta_sin_sesion()
+
+    if (
+        request.content_length is None
+        or request.content_length <= 0
+        or request.content_length > MAX_REQUEST_BYTES
+    ):
+        return jsonify({"error": "El cuerpo debe tener entre 1 byte y 16 KB."}), 400
+
+    datos = request.get_json(silent=True)
+    if not isinstance(datos, dict):
+        return jsonify({"error": "El cuerpo debe ser un objeto JSON válido."}), 400
+
+    try:
+        conversacion, creada = fn_iniciar_conversacion(
+            cuenta_id,
+            datos.get("especialista_id"),
+            datos.get("nueva", False),
+        )
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except LookupError as error:
+        return jsonify({"error": str(error)}), 404
+    return jsonify(conversacion), 201 if creada else 200
 
 
 @mensajes_bp.post("")

@@ -82,6 +82,8 @@ agrupadas en subcarpetas con el mismo nombre en cada tipo de archivo.
 ### Mensajes (`py/mensajes.py`, `py/api_mensajes.py`)
 
 - `GET /api/mensajes`: consulta las conversaciones de la sesión activa.
+- `POST /api/mensajes/conversaciones`: crea o reutiliza el chat con un especialista;
+  admite `nueva: true` para iniciar una conversación nueva.
 - `POST /api/mensajes`: envía un mensaje con `conversacion_id` y `texto`.
 - `DELETE /api/mensajes/<id>`: elimina para todos un mensaje enviado por la cuenta activa.
 

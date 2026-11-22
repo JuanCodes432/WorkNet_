@@ -423,7 +423,13 @@ body.is-loading .page { opacity: 0.55; }
   color: var(--muted);
 }
 .identity__facts li:last-child { gap: 6px; }
-.identity__actions { flex-shrink: 0; width: 190px; }
+.identity__actions {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 12px;
+  width: 190px;
+}
 .identity__actions .btn { width: 100%; }
 
 /* ---------- Pestañas ---------- */

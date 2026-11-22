@@ -589,7 +589,11 @@ function bindEvents() {
    Inicio
    ========================================================================== */
 
-function configurarPerfilPublico() {
+function configurarPerfilPublico(especialistaId) {
+  const botonMensaje = $('#btn-message');
+  botonMensaje.href =
+    `/mensajes?especialista_id=${encodeURIComponent(especialistaId)}&nueva=1`;
+  botonMensaje.hidden = false;
   $('#btn-edit-profile').hidden = true;
   $('#btn-cancel-edit').hidden = true;
   $('#btn-save-profile').hidden = true;
@@ -606,12 +610,12 @@ function mostrarErrorPerfilPublico(message) {
 }
 
 async function cargarPerfilPublico(id) {
-  configurarPerfilPublico();
   const specialistId = Number(id);
   if (!Number.isSafeInteger(specialistId) || specialistId <= 0) {
     mostrarErrorPerfilPublico('El enlace del perfil profesional no es válido.');
     return;
   }
+  configurarPerfilPublico(specialistId);
 
   const [profileResult, citiesResult] = await Promise.all([
     Api.getSpecialistProfile(specialistId)
