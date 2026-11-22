@@ -1,0 +1,78 @@
+[
+  {
+    "tipo": "conversacion",
+    "cuenta_id": 1,
+    "conversacion_id": "1:juan",
+    "id": "juan",
+    "nombre": "Juan David Almeria",
+    "oficio": "Electricista",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "/Pagina_Principal/img/juan-david-almeria.png",
+    "inicio": "2026-08-21T13:29:00-05:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "caeb9e04ef0c43b391e488faca27dd9c",
+    "cuenta_id": 1,
+    "conversacion_id": "1:juan",
+    "de": "yo",
+    "texto": "Gracias por tu trabajo",
+    "fecha": "2026-08-21T13:29:00-05:00"
+  },
+  {
+    "tipo": "conversacion",
+    "cuenta_id": 1,
+    "conversacion_id": "1:carlos",
+    "id": "carlos",
+    "nombre": "Carlos Gómez",
+    "oficio": "Plomero",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "/Pagina_Principal/img/carlos-gomez.png",
+    "inicio": "2026-08-21T13:29:00-05:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "6f2af1ba019a45708f59353ad0af271f",
+    "cuenta_id": 1,
+    "conversacion_id": "1:carlos",
+    "de": "yo",
+    "texto": "Hola Carlos, ¿cómo estás? Necesito tu servicio.",
+    "fecha": "2026-08-21T13:29:00-05:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "7272e5e0749f4e3f8821c1b076989d4b",
+    "cuenta_id": 1,
+    "conversacion_id": "1:carlos",
+    "de": "otro",
+    "texto": "Claro que sí, cuenta conmigo.",
+    "fecha": "2026-08-21T13:31:00-05:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "5c72dabc328548f58bff65bdc31d2dd0",
+    "cuenta_id": 1,
+    "conversacion_id": "1:carlos",
+    "de": "yo",
+    "texto": "Muchas gracias por tu trabajo",
+    "fecha": "2026-08-23T18:00:00-05:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "acf544ea8bf64d7bafbe9c23f6ef42a4",
+    "cuenta_id": 1,
+    "conversacion_id": "1:juan",
+    "de": "yo",
+    "texto": "hola",
+    "fecha": "2026-11-22T01:14:05+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "4786c5496f7147119131754f17121d57",
+    "cuenta_id": 1,
+    "conversacion_id": "1:juan",
+    "de": "yo",
+    "texto": "me gustaria agendar algo",
+    "fecha": "2026-11-22T01:14:19+00:00"
+  }
+]

@@ -18,6 +18,7 @@
     <div class="worknet-nav__links">
       <a href="/">Inicio</a>
       <a href="/resenas">Reseñas</a>
+      <a href="/mensajes" data-worknet-session>Mensajes</a>
       <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
       <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session aria-current="page">Perfil</a>
       <a href="/Perfil%20Profesional/Crear_Perfil.html" data-worknet-guest>Crear perfil</a>
@@ -69,7 +70,7 @@
         </section>
 
         <nav class="menu" aria-label="Accesos rápidos">
-          <a class="menu__link" data-page="messages" href="mensajes.html">
+          <a class="menu__link" data-page="messages" href="/mensajes">
             <svg class="icon icon--20" aria-hidden="true"><use href="#i-messages-square"/></svg>
             Mensajes
             <span class="menu__dot" id="unread-dot" role="img" aria-label="Mensajes nuevos"></span>
@@ -119,7 +120,8 @@
         </div>
       </header>
 
-      <main class="page">
+      <p class="profile-load-error" id="profile-load-error" role="alert" hidden></p>
+      <main class="page" id="profile-content">
 
         <!-- Encabezado -->
         <div class="page__head">

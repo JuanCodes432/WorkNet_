@@ -41,6 +41,12 @@ body {
   line-height: 1.5;
 }
 
+.acciones-especialista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .boton-contratar,
 .boton-secundario {
   display: inline-flex;

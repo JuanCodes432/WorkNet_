@@ -286,6 +286,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: opacity 0.2s ease;
 }
 body.is-loading .page { opacity: 0.55; }
+.profile-load-error {
+  margin: 32px var(--gutter);
+  padding: 16px;
+  border: 1px solid #f0caca;
+  border-radius: 12px;
+  background: #fffafa;
+  color: #a62222;
+}
 
 .page__head {
   display: flex;

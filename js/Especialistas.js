@@ -21,14 +21,17 @@ async function cargarEspecialistas() {
     const lista = document.getElementById("lista-especialistas");
 
     try {
-        const respuesta = await fetch(API_ESPECIALISTAS);
+        const parametros = new URLSearchParams(window.location.search);
+        const consulta = parametros.get("q");
+        const url = consulta
+            ? `${API_ESPECIALISTAS}/match?q=${encodeURIComponent(consulta)}`
+            : API_ESPECIALISTAS;
+        const respuesta = await fetch(url);
         const especialistas = await respuesta.json();
         if (!respuesta.ok) {
             throw new Error(especialistas.error || "No se pudieron cargar los especialistas.");
         }
 
-        const parametros = new URLSearchParams(window.location.search);
-        const consulta = normalizar(parametros.get("q"));
         const ciudad = normalizar(parametros.get("city"));
         const categoria = parametros.get("category");
         const palabrasCategoria = CATEGORIAS[categoria] || [];
@@ -38,8 +41,7 @@ async function cargarEspecialistas() {
                 especialista.profesion,
                 especialista.descripcion
             ].join(" "));
-            return (!consulta || texto.includes(consulta)) &&
-                (!ciudad || normalizar(especialista.ciudad).includes(ciudad)) &&
+            return (!ciudad || normalizar(especialista.ciudad).includes(ciudad)) &&
                 (!palabrasCategoria.length ||
                     palabrasCategoria.some(palabra => texto.includes(palabra)));
         });
@@ -68,16 +70,34 @@ async function cargarEspecialistas() {
             const descripcion = document.createElement("p");
             descripcion.textContent = especialista.descripcion;
 
+            const verPerfil = document.createElement("a");
+            verPerfil.className = "boton-secundario";
+            verPerfil.href =
+                `/Perfil%20Profesional/Perfil_Profesional.html?especialista_id=${encodeURIComponent(especialista.id)}`;
+            verPerfil.textContent = "Ver perfil profesional";
+
             const contratar = document.createElement("a");
             contratar.className = "boton-contratar";
             contratar.href = `/contratar?especialista_id=${encodeURIComponent(especialista.id)}`;
             contratar.textContent = "Contratar";
 
-            tarjeta.append(nombre, profesion, ciudad, descripcion, contratar);
+            const acciones = document.createElement("div");
+            acciones.className = "acciones-especialista";
+            acciones.append(verPerfil, contratar);
+
+            tarjeta.append(
+                nombre,
+                profesion,
+                ciudad,
+                descripcion,
+                acciones,
+            );
             lista.appendChild(tarjeta);
         });
 
-        mensaje.textContent = "";
+        const cantidad = filtrados.length;
+        const plural = cantidad === 1 ? "" : "s";
+        mensaje.textContent = `${cantidad} especialista${plural} encontrado${plural}.`;
     } catch (error) {
         console.error(error);
         mensaje.textContent = error.message;

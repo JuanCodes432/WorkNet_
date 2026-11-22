@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Worknet · Mensajes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/navegacion.css">
+  <link rel="stylesheet" href="/css/Styles%20mensajes.css">
+</head>
+<body>
+  <nav class="worknet-nav" aria-label="Navegación principal">
+    <a class="worknet-nav__brand" href="/">WorkNet</a>
+    <div class="worknet-nav__links">
+      <a href="/">Inicio</a>
+      <a href="/resenas">Reseñas</a>
+      <a href="/mensajes" aria-current="page" data-worknet-session>Mensajes</a>
+      <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
+      <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session>Perfil</a>
+      <a href="/Perfil%20Profesional/Crear_Perfil.html" data-worknet-guest>Crear perfil</a>
+      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-guest>Iniciar sesión</a>
+      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-logout>Cerrar sesión</a>
+    </div>
+  </nav>
+
+  <!-- Íconos (estilo Lucide) -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-messages-square" viewBox="0 0 24 24"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></symbol>
+      <symbol id="i-user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M12 16v5"/><path d="M16 14v7"/><path d="M20 10v11"/><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/><path d="M4 18v3"/><path d="M8 14v7"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+      <symbol id="i-badge-check" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-ellipsis-vertical" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+      <symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+      <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></symbol>
+      <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app">
+
+    <!-- ===== Navegación lateral ===== -->
+    <aside class="sidebar">
+      <div class="sidebar__top">
+        <a href="/" class="logo" aria-label="Work Net">
+          <span class="logo__work">work</span><span class="logo__net">net</span>
+        </a>
+
+        <section class="cuenta">
+          <div class="avatar avatar--lg">
+            <svg class="icon icon--avatar-lg"><use href="#i-user-round"/></svg>
+          </div>
+          <a href="#" class="cuenta__nombre">Pepito perez</a>
+          <p class="cuenta__profesion">Ingeniero de Software</p>
+          <p class="cuenta__ubicacion">
+            <svg class="icon icon--11"><use href="#i-map-pin"/></svg>
+            Popayán · Cauca
+          </p>
+          <p class="cuenta__universidad">Universidad del Cauca</p>
+        </section>
+
+        <nav class="menu" aria-label="Menú principal">
+          <a href="/" class="menu__link">
+            <svg class="icon icon--20"><use href="#i-house"/></svg>
+            <span>Inicio</span>
+          </a>
+          <a href="/mensajes" class="menu__link menu__link--activo" aria-current="page">
+            <svg class="icon icon--20"><use href="#i-messages-square"/></svg>
+            <span>Mensajes</span>
+            <i class="menu__punto" aria-label="Novedades"></i>
+          </a>
+          <a href="/Perfil%20Profesional/Perfil_Profesional.html" class="menu__link">
+            <svg class="icon icon--20"><use href="#i-user-round"/></svg>
+            <span>Mi perfil</span>
+          </a>
+        </nav>
+
+        <nav class="herramientas" aria-label="Actividad">
+          <p class="herramientas__grupo">ACTIVIDAD</p>
+          <a href="/contrato" class="herramientas__link">
+            <svg class="icon icon--19"><use href="#i-chart"/></svg>
+            <span>Generar recibo</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- ===== Área principal ===== -->
+    <div class="principal">
+
+      <header class="topbar">
+        <nav class="ruta" aria-label="Ruta de navegación">
+          <span class="ruta__plataforma">Worknet</span>
+          <svg class="icon icon--13"><use href="#i-chevron-right"/></svg>
+          <span class="ruta__actual">Mensajes</span>
+        </nav>
+
+        <div class="topbar__acciones">
+          <button type="button" class="zona">
+            <svg class="icon icon--16"><use href="#i-map-pin"/></svg>
+            <span>Popayán, Cauca</span>
+            <svg class="icon icon--13"><use href="#i-chevron-down"/></svg>
+          </button>
+          <span class="separador-vertical"></span>
+          <button type="button" class="icon-btn" aria-label="Notificaciones">
+            <svg class="icon icon--20"><use href="#i-bell"/></svg>
+          </button>
+          <div class="avatar avatar--sm">
+            <svg class="icon icon--avatar-sm"><use href="#i-user-round"/></svg>
+          </div>
+          <svg class="icon icon--14"><use href="#i-chevron-down"/></svg>
+        </div>
+      </header>
+
+      <main class="mensajes">
+        <div class="mensajes__encabezado">
+          <div>
+            <h1>Tus conversaciones</h1>
+            <p>Resuelve tus dudas y coordina cada detalle, en un solo lugar.</p>
+          </div>
+          <a href="/especialistas" class="btn-buscar">
+            <svg class="icon icon--17"><use href="#i-search"/></svg>
+            Buscar especialistas
+          </a>
+        </div>
+        <p id="estadoMensajes" class="mensaje-estado" role="status" aria-live="polite" hidden></p>
+
+        <section class="centro">
+
+          <!-- Lista de conversaciones -->
+          <aside class="lista">
+            <div class="lista__top">
+              <div class="lista__encabezado">
+                <div class="lista__titulo">
+                  <h2>Chats</h2>
+                  <span class="lista__conteo" id="conteoChats">0</span>
+                </div>
+                <label class="buscador">
+                  <svg class="icon icon--16"><use href="#i-search"/></svg>
+                  <input type="search" id="buscarChats" placeholder="Buscar en tus chats" autocomplete="off">
+                </label>
+              </div>
+              <div id="listaChats" class="lista__items"></div>
+            </div>
+
+            <div class="consejo">
+              <svg class="icon icon--22"><use href="#i-shield-check"/></svg>
+              <h3>Conversa con confianza</h3>
+              <p>Acuerda el alcance y los detalles del servicio antes de comenzar.</p>
+            </div>
+          </aside>
+
+          <!-- Conversación activa -->
+          <section class="chat">
+            <header class="chat__encabezado">
+              <div class="profesional">
+                <div class="foto foto--46">
+                  <img id="chatFoto" src="img/carlos.png" alt="">
+                </div>
+                <div class="profesional__info">
+                  <div class="profesional__nombre">
+                    <h2 id="chatNombre">Carlos Gómez</h2>
+                    <svg class="icon icon--17 icon--azul"><use href="#i-badge-check"/></svg>
+                  </div>
+                  <p id="chatSubtitulo">Plomero · Popayán, Cauca</p>
+                </div>
+              </div>
+              <div class="chat__acciones">
+                <a id="verPerfil" href="/Perfil%20Profesional/Perfil_Profesional.html" class="ver-perfil">Ver perfil</a>
+                <button type="button" class="icon-btn" aria-label="Más opciones">
+                  <svg class="icon icon--20"><use href="#i-ellipsis-vertical"/></svg>
+                </button>
+              </div>
+            </header>
+
+            <div class="historial" id="historial" aria-live="polite"></div>
+
+            <form class="redactar" id="formMensaje" autocomplete="off">
+              <button type="button" class="icon-btn" aria-label="Adjuntar archivo">
+                <svg class="icon icon--21"><use href="#i-paperclip"/></svg>
+              </button>
+              <div class="campo-mensaje">
+                <input type="text" id="textoMensaje" placeholder="Escribe un mensaje..." aria-label="Escribe un mensaje" maxlength="2000">
+                <button type="button" class="icon-btn" aria-label="Emojis">
+                  <svg class="icon icon--20"><use href="#i-smile"/></svg>
+                </button>
+              </div>
+              <button type="submit" class="enviar" aria-label="Enviar mensaje">
+                <svg class="icon icon--21"><use href="#i-send"/></svg>
+              </button>
+            </form>
+          </section>
+
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/navegacion_cuenta.js" defer></script>
+  <script src="/js/mensajes.js" defer></script>
+</body>
+</html>

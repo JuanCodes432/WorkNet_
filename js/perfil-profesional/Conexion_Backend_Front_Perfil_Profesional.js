@@ -37,6 +37,8 @@
   window.WorkNetApi = Object.freeze({
     getProfile: () => solicitarApi("/me/profile"),
     getCities: () => solicitarApi("/cities"),
+    getSpecialistProfile: (specialistId) =>
+      solicitarApi(`/especialistas/${encodeURIComponent(specialistId)}/perfil`),
     createAccount: (email, password, profile) => solicitarApi("/accounts", {
       method: "POST",
       body: JSON.stringify({ email, password, profile }),

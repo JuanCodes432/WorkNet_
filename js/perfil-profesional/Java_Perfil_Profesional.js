@@ -168,7 +168,9 @@ function renderProfile(profile) {
     .join('');
 
   // Formación académica
-  $('#education').innerHTML = (p.education || [])
+  const education = Array.isArray(p.education) ? p.education : [];
+  $('#education').innerHTML = education.length
+    ? education
     .map((e) => `
       <li class="study">
         <span class="study__icon">${icon('graduation-cap', 26)}</span>
@@ -178,7 +180,8 @@ function renderProfile(profile) {
           <p class="study__place">${esc(e.place)}</p>
         </div>
       </li>`)
-    .join('');
+      .join('')
+    : '<li class="study"><p class="study__place">Aún no hay formación académica registrada.</p></li>';
 
   // Puntualidad
   const { onTime, total } = p.punctuality || {};
@@ -586,10 +589,78 @@ function bindEvents() {
    Inicio
    ========================================================================== */
 
+function configurarPerfilPublico() {
+  $('#btn-edit-profile').hidden = true;
+  $('#btn-cancel-edit').hidden = true;
+  $('#btn-save-profile').hidden = true;
+  $('#btn-delete-account').closest('.account-danger').hidden = true;
+  $('#btn-account').hidden = true;
+  $('#btn-notifications').hidden = true;
+}
+
+function mostrarErrorPerfilPublico(message) {
+  $('#profile-content').hidden = true;
+  const error = $('#profile-load-error');
+  error.textContent = message;
+  error.hidden = false;
+}
+
+async function cargarPerfilPublico(id) {
+  configurarPerfilPublico();
+  const specialistId = Number(id);
+  if (!Number.isSafeInteger(specialistId) || specialistId <= 0) {
+    mostrarErrorPerfilPublico('El enlace del perfil profesional no es válido.');
+    return;
+  }
+
+  const [profileResult, citiesResult] = await Promise.all([
+    Api.getSpecialistProfile(specialistId)
+      .then((profile) => ({ profile }))
+      .catch((error) => ({ error })),
+    Api.getCities()
+      .then((cities) => ({ cities }))
+      .catch((error) => ({ error })),
+  ]);
+  const cities = citiesResult.cities || FALLBACK.cities;
+  if (citiesResult.error) {
+    console.error('[Worknet] No se pudieron cargar las ciudades:', citiesResult.error);
+  }
+  renderCities(cities);
+
+  if (profileResult.error) {
+    console.error('[Worknet] No se pudo cargar el perfil profesional:', profileResult.error);
+    mostrarErrorPerfilPublico(
+      profileResult.error.message === 'HTTP 404'
+        ? 'No encontramos ese perfil profesional.'
+        : 'No se pudo cargar el perfil. Inténtalo de nuevo.',
+    );
+    return;
+  }
+
+  const profile = profileResult.profile;
+  if (!readStoredCity() && profile.city) state.city = profile.city;
+  renderCities(cities);
+  renderProfile(profile);
+}
+
 async function init() {
   state.city = readStoredCity() || CONFIG.DEFAULT_CITY;
   applyPageLinks();
   bindEvents();
+
+  const specialistId = new URLSearchParams(window.location.search)
+    .get('especialista_id');
+  if (specialistId !== null) {
+    try {
+      await cargarPerfilPublico(specialistId);
+    } catch (error) {
+      console.error('[Worknet] No se pudo cargar el perfil profesional:', error);
+      mostrarErrorPerfilPublico('No se pudo cargar el perfil. Inténtalo de nuevo.');
+    } finally {
+      document.body.classList.remove('is-loading');
+    }
+    return;
+  }
 
   const [profileResult, citiesResult] = await Promise.all([
     Api.getProfile()

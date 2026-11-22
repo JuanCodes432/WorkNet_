@@ -35,11 +35,11 @@ defecto solo es para desarrollo local.
 ## Datos
 
 `data/` contiene los JSON persistidos: `contratos.json`, `resenas.json`,
-`cuentas.json` y `contadores.json`. Se crean al usarse si todav?a no existen;
+`cuentas.json`, `contadores.json` y `mensajes.json`. Se crean al usarse si todavía no existen;
 los cambios se escriben de forma segura para conservarlos entre reinicios. Las
 contrase?as se guardan como hashes. Los archivos de datos locales se ignoran
-en Git. Otros datos preexistentes, como `data/especialistas.json`, no se
-modifican.
+en Git. `data/especialistas.json` contiene perfiles de demostración para las
+búsquedas de especialistas.
 
 Las rutas POST y PATCH reciben JSON. Para probar la publicaci?n desde la
 p?gina, primero debe existir un contrato activo para el cliente y especialista
@@ -78,6 +78,20 @@ agrupadas en subcarpetas con el mismo nombre en cada tipo de archivo.
   eliminada.
 
 ## API
+
+### Mensajes (`py/mensajes.py`, `py/api_mensajes.py`)
+
+- `GET /api/mensajes`: consulta las conversaciones de la sesión activa.
+- `POST /api/mensajes`: envía un mensaje con `conversacion_id` y `texto`.
+- `DELETE /api/mensajes/<id>`: elimina para todos un mensaje enviado por la cuenta activa.
+
+### Especialistas (`py/match_perfiles.py`)
+
+- `GET /api/especialistas`: lista los perfiles disponibles.
+- `GET /api/especialistas/match?q=<solicitud>`: ordena los perfiles segun la
+  solicitud escrita en el buscador de inicio.
+- `GET /api/especialistas/<id>/perfil`: consulta el perfil profesional público
+  que se abre desde cada resultado de búsqueda.
 
 ### Contratos (`py/contratos/contrato_rutas.py`)
 

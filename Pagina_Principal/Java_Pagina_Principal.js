@@ -36,7 +36,7 @@ const FALLBACK = {
   ],
   specialists: [
     {
-      id: 'carlos-gomez',
+      id: 1,
       name: 'Carlos Gómez',
       profession: 'Plomero',
       description: 'Atención inmediata en Popayán para fugas, tuberías y emergencias del hogar.',
@@ -45,7 +45,7 @@ const FALLBACK = {
       badge: 'Más cercano',
     },
     {
-      id: 'juan-david-almeria',
+      id: 4,
       name: 'Juan David Almeria',
       profession: 'Electricista',
       description: 'Especialista cerca de ti para reparaciones urgentes e instalaciones eléctricas seguras.',
@@ -54,7 +54,7 @@ const FALLBACK = {
       badge: 'Más cercano',
     },
     {
-      id: 'david-ruiz',
+      id: 6,
       name: 'David Ruiz',
       profession: 'Ingeniero de sistemas',
       description: 'Desarrollo de software y soporte técnico remoto o presencial con 5+ años de experiencia.',
@@ -159,6 +159,7 @@ const Api = {
     const cityName = normalizeText(city);
     return specialists
       .filter((specialist) => !cityName || normalizeText(specialist.ciudad) === cityName)
+      .slice(0, 3)
       .map((specialist) => ({
         id: specialist.id,
         name: specialist.nombre,
@@ -222,10 +223,7 @@ function skeletonCard() {
 }
 
 function specialistCard(s) {
-  const specialistUrl = `${CONFIG.PAGES.results}?${new URLSearchParams({
-    q: s.name,
-    city: state.city,
-  })}`;
+  const profileUrl = `/Perfil%20Profesional/Perfil_Profesional.html?especialista_id=${encodeURIComponent(s.id)}`;
   const photo = safeUrl(s.photoUrl);
   const badge = s.badge
     ? `<span class="badge-near">${icon('map-pin')}${esc(s.badge)}</span>`
@@ -236,16 +234,18 @@ function specialistCard(s) {
 
   return `
     <article class="card" data-id="${esc(s.id)}">
-      <a class="card__media" href="${esc(specialistUrl)}" aria-label="Buscar a ${esc(s.name)} en especialistas">
+      <a class="card__media" href="${esc(profileUrl)}" aria-label="Ver el perfil profesional de ${esc(s.name)}">
         ${photo ? `<img src="${esc(photo)}" alt="${esc(s.name)}, ${esc(s.profession)}" loading="lazy">` : ''}
         ${badge}
       </a>
       <div class="card__body">
-        <a class="card__identity" href="${esc(specialistUrl)}">
+        <a class="card__identity" href="${esc(profileUrl)}">
           <span class="card__name">${esc(s.name)} ${verified}</span>
           <span class="card__role">${esc(s.profession)}</span>
         </a>
-        <p class="card__desc">${esc(s.description)}</p>
+        <a class="card__desc" href="${esc(profileUrl)}" aria-label="Ver el perfil profesional de ${esc(s.name)}">
+          ${esc(s.description)}
+        </a>
         <div class="card__actions">
           <div class="card__stats">
             <button type="button" class="icon-btn" data-action="recommend"
@@ -255,9 +255,9 @@ function specialistCard(s) {
             <span class="stat" title="Popularidad" role="img" aria-label="Popularidad">${icon('chart')}</span>
             <span class="stat" title="Cerca de ti" role="img" aria-label="Cerca de ti">${icon('map-pin')}</span>
           </div>
-          <a class="btn btn--primary btn--sm" href="${esc(specialistUrl)}">
+          <a class="btn btn--primary btn--sm" href="${esc(profileUrl)}">
             ${icon('arrow-up-right', 17)}
-            Ver más
+            Ver perfil profesional
           </a>
         </div>
       </div>

@@ -28,6 +28,7 @@ from contratos.contrato_rutas import (
     especialistas_bp,
     mis_contratos_bp,
 )
+from api_mensajes import mensajes_bp
 from cuentas.cuenta_rutas import cuenta_bp
 from resenas import (
     fn_consultar_resenas_especialista,
@@ -113,6 +114,7 @@ def create_app():
     flask_app.register_blueprint(mis_contratos_bp)
     flask_app.register_blueprint(demo_contratos_bp)
     flask_app.register_blueprint(especialistas_bp)
+    flask_app.register_blueprint(mensajes_bp)
     flask_app.register_blueprint(resena_bp)
     flask_app.register_blueprint(cuenta_bp)
 
@@ -155,6 +157,13 @@ def create_app():
         return send_from_directory(
             RAIZ_PROYECTO / "html",
             "historial_servicios.html",
+        )
+
+    @flask_app.get("/mensajes")
+    def pagina_mensajes():
+        return send_from_directory(
+            RAIZ_PROYECTO / "html",
+            "mensajes.html",
         )
 
     @flask_app.get("/Perfil Profesional/")

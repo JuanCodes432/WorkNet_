@@ -378,11 +378,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card__name .icon { width: 17px; height: 17px; color: var(--primary); }
 .card__role { font-size: 12px; font-weight: 500; color: var(--primary); }
 .card__desc {
+  display: block;
   min-height: 60px;
   font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
+  text-decoration: none;
 }
+.card__desc:hover { text-decoration: underline; }
 
 .card__actions {
   display: flex;

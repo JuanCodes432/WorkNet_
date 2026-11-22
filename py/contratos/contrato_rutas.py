@@ -1,7 +1,8 @@
 from flask import Blueprint, jsonify, request, session
 
 import almacenamiento
-from cuentas.cuenta_gestion import fn_obtener_perfil
+from cuentas.cuenta_gestion import PROFILE_DEFAULTS, fn_obtener_perfil
+from match_perfiles import buscar_perfiles
 from .contrato_consulta import fn_consultar_contrato
 from .contrato_gestion import (
     fn_cambiar_estado_contrato,
@@ -90,6 +91,64 @@ def _cambiar_estado_demo(contrato_id, estado):
 @especialistas_bp.get("")
 def consultar_especialistas():
     return jsonify(almacenamiento.cargar("especialistas"))
+
+
+@especialistas_bp.get("/<int:especialista_id>/perfil")
+def consultar_perfil_especialista(especialista_id):
+    especialista = next(
+        (
+            elemento
+            for elemento in almacenamiento.cargar("especialistas")
+            if elemento.get("id") == especialista_id
+        ),
+        None,
+    )
+    if especialista is None:
+        return jsonify({"error": "No se encontró el perfil profesional."}), 404
+
+    datos_perfil = especialista.get("perfil")
+    if not isinstance(datos_perfil, dict):
+        datos_perfil = {}
+    perfil = {**PROFILE_DEFAULTS, **datos_perfil}
+    nombre = especialista.get("nombre", "")
+    profesion = especialista.get("profesion", "")
+    ciudad = especialista.get("ciudad", "")
+    descripcion = especialista.get("descripcion", "")
+    perfil.update({
+        "name": nombre,
+        "profession": profesion,
+        "city": ciudad,
+        "university": (
+            perfil.get("university")
+            or especialista.get("universidad")
+            or "No reportada"
+        ),
+        "photoUrl": especialista.get("foto") or perfil.get("photoUrl") or "",
+        "coverEyebrow": perfil.get("coverEyebrow") or profesion.upper(),
+        "coverTitle": perfil.get("coverTitle") or descripcion,
+        "about": perfil.get("about") or [
+            descripcion,
+            f"Atiende en {ciudad}. Contacta para consultar disponibilidad y "
+            "coordinar el servicio.",
+        ],
+        "interests": perfil.get("interests") or [profesion, ciudad],
+    })
+
+    respuesta = jsonify(perfil)
+    respuesta.headers["Cache-Control"] = "no-store"
+    return respuesta
+
+
+@especialistas_bp.get("/match")
+def buscar_especialistas():
+    solicitud = request.args.get("q", "").strip()
+    if not solicitud or len(solicitud) > 80:
+        return jsonify(
+            {"error": "La búsqueda debe tener entre 1 y 80 caracteres."}
+        ), 400
+    return jsonify(
+        buscar_perfiles(solicitud, almacenamiento.cargar("especialistas"))
+    )
 
 
 def _leer_datos_json():

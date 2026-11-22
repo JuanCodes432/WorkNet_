@@ -14,6 +14,7 @@ _ARCHIVOS = {
     "cuentas": "cuentas.json",
     "especialistas": "especialistas.json",
     "contadores": "contadores.json",
+    "mensajes": "mensajes.json",
 }
 _NOMBRES_ID = {
     "contrato": "contratos",
