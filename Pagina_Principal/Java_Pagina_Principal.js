@@ -158,14 +158,20 @@ const Api = {
     const specialists = await api('/especialistas');
     const cityName = normalizeText(city);
     return specialists
-      .filter((specialist) => !cityName || normalizeText(specialist.ciudad) === cityName)
+      .filter((specialist) => (
+        !specialist.es_mi_perfil &&
+        (!cityName || normalizeText(specialist.ciudad) === cityName)
+      ))
       .slice(0, 3)
       .map((specialist) => ({
         id: specialist.id,
         name: specialist.nombre,
         profession: specialist.profesion,
         description: specialist.descripcion,
-        photoUrl: SPECIALIST_PHOTOS[normalizeText(specialist.nombre)] || '',
+        photoUrl: specialist.foto ||
+          (specialist.perfil && specialist.perfil.photoUrl) ||
+          SPECIALIST_PHOTOS[normalizeText(specialist.nombre)] || '',
+        canReceiveMessages: specialist.puede_recibir_mensajes,
         verified: false,
         badge: specialist.ciudad,
       }));
@@ -224,6 +230,7 @@ function skeletonCard() {
 
 function specialistCard(s) {
   const profileUrl = `/Perfil%20Profesional/Perfil_Profesional.html?especialista_id=${encodeURIComponent(s.id)}`;
+  const messageUrl = `/mensajes?especialista_id=${encodeURIComponent(s.id)}`;
   const photo = safeUrl(s.photoUrl);
   const badge = s.badge
     ? `<span class="badge-near">${icon('map-pin')}${esc(s.badge)}</span>`
@@ -231,6 +238,15 @@ function specialistCard(s) {
   const verified = s.verified
     ? `<svg class="icon" role="img" aria-label="Perfil verificado"><use href="#i-badge-check"/></svg>`
     : '';
+  const contactAction = s.canReceiveMessages
+    ? `<a class="btn btn--primary btn--sm" href="${esc(messageUrl)}"
+          target="_blank" rel="noopener noreferrer">
+         ${icon('message-circle', 17)} Enviar mensaje
+       </a>`
+    : `<button class="btn btn--secondary btn--sm" type="button" disabled
+          title="Este perfil de demostración no tiene una cuenta receptora.">
+         Chat no disponible
+       </button>`;
 
   return `
     <article class="card" data-id="${esc(s.id)}">
@@ -255,10 +271,12 @@ function specialistCard(s) {
             <span class="stat" title="Popularidad" role="img" aria-label="Popularidad">${icon('chart')}</span>
             <span class="stat" title="Cerca de ti" role="img" aria-label="Cerca de ti">${icon('map-pin')}</span>
           </div>
-          <a class="btn btn--primary btn--sm" href="${esc(profileUrl)}">
-            ${icon('arrow-up-right', 17)}
-            Ver perfil profesional
-          </a>
+          <div class="card__links">
+            <a class="btn btn--secondary btn--sm" href="${esc(profileUrl)}">
+              Ver perfil
+            </a>
+            ${contactAction}
+          </div>
         </div>
       </div>
     </article>`;

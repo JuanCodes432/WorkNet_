@@ -1,6 +1,11 @@
+import json
+import uuid
+from pathlib import Path
+
 from flask import Blueprint, jsonify, request, session
 from werkzeug.exceptions import BadRequest
 
+from especialistas import listar_especialistas
 from .cuenta_gestion import (
     fn_autenticar_cuenta,
     fn_crear_cuenta,
@@ -12,6 +17,8 @@ from .cuenta_gestion import (
 
 cuenta_bp = Blueprint("cuentas", __name__)
 MAX_REQUEST_BYTES = 64 * 1024
+MAX_PROFILE_PHOTO_BYTES = 5 * 1024 * 1024
+PROFILE_PHOTOS_DIR = Path(__file__).resolve().parents[2] / "data" / "profile_photos"
 CITIES = [
     {"id": "popayan", "name": "Popayán, Cauca"},
     {"id": "cali", "name": "Cali, Valle del Cauca"},
@@ -46,11 +53,77 @@ def _leer_json():
     return datos
 
 
+def _leer_solicitud_cuenta():
+    if request.mimetype != "multipart/form-data":
+        return _leer_json(), None
+    if (
+        request.content_length is None
+        or request.content_length <= 0
+        or request.content_length > MAX_REQUEST_BYTES + MAX_PROFILE_PHOTO_BYTES
+    ):
+        raise ValueError("El cuerpo de la solicitud supera el tamaño permitido.")
+    try:
+        perfil = json.loads(request.form.get("profile", ""))
+    except (TypeError, ValueError) as error:
+        raise ValueError("El perfil debe contener JSON válido.") from error
+    if not isinstance(perfil, dict):
+        raise ValueError("El perfil debe ser un objeto JSON.")
+    return {
+        "email": request.form.get("email"),
+        "password": request.form.get("password"),
+        "profile": perfil,
+    }, request.files.get("photo")
+
+
+def _guardar_foto_perfil(foto):
+    if foto is None or not foto.filename:
+        return "", None
+
+    contenido = foto.stream.read(MAX_PROFILE_PHOTO_BYTES + 1)
+    if len(contenido) > MAX_PROFILE_PHOTO_BYTES:
+        raise ValueError("La foto de perfil debe pesar 5 MB o menos.")
+
+    if contenido.startswith(b"\xff\xd8\xff"):
+        extension = "jpg"
+    elif contenido.startswith(b"\x89PNG\r\n\x1a\n"):
+        extension = "png"
+    elif (
+        len(contenido) >= 12
+        and contenido[:4] == b"RIFF"
+        and contenido[8:12] == b"WEBP"
+    ):
+        extension = "webp"
+    else:
+        raise ValueError("La foto debe ser una imagen JPG, PNG o WebP válida.")
+
+    nombre = f"{uuid.uuid4().hex}.{extension}"
+    PROFILE_PHOTOS_DIR.mkdir(parents=True, exist_ok=True)
+    ruta = PROFILE_PHOTOS_DIR / nombre
+    ruta.write_bytes(contenido)
+    return f"/profile-photos/{nombre}", ruta
+
+
 def _cuenta_id_actual():
     cuenta_id = session.get("cuenta_id")
     if not isinstance(cuenta_id, int):
         raise LookupError("Inicia sesión para continuar.")
     return cuenta_id
+
+
+def _perfil_con_id_especialista(perfil, cuenta_id):
+    if perfil.get("accountType") != "specialist":
+        return perfil
+    especialista = next(
+        (
+            elemento
+            for elemento in listar_especialistas()
+            if elemento.get("_cuenta_id") == cuenta_id
+        ),
+        None,
+    )
+    if especialista is None:
+        return perfil
+    return {**perfil, "specialistId": especialista["id"]}
 
 
 def _error(error, estado):
@@ -64,21 +137,32 @@ def consultar_ciudades():
 
 @cuenta_bp.post("/api/accounts")
 def crear_cuenta():
+    ruta_foto = None
     try:
-        datos = _leer_json()
+        datos, foto = _leer_solicitud_cuenta()
+        foto_url, ruta_foto = _guardar_foto_perfil(foto)
+        perfil = datos.get("profile")
+        if foto_url:
+            perfil["photoUrl"] = foto_url
         cuenta = fn_crear_cuenta(
             datos.get("email"),
             datos.get("password"),
-            datos.get("profile"),
+            perfil,
         )
     except ValueError as error:
+        if ruta_foto is not None:
+            ruta_foto.unlink(missing_ok=True)
         estado = 409 if str(error).startswith("Ya existe una cuenta") else 400
         return _error(error, estado)
+    except OSError:
+        if ruta_foto is not None:
+            ruta_foto.unlink(missing_ok=True)
+        return _error("No se pudo guardar la foto de perfil.", 500)
 
     session.clear()
     session["cuenta_id"] = cuenta.id
     session.permanent = True
-    return jsonify(cuenta.perfil), 201
+    return jsonify(_perfil_con_id_especialista(cuenta.perfil, cuenta.id)), 201
 
 
 @cuenta_bp.post("/api/sessions")
@@ -94,13 +178,15 @@ def iniciar_sesion():
     session.clear()
     session["cuenta_id"] = cuenta.id
     session.permanent = True
-    return jsonify(cuenta.perfil)
+    return jsonify(_perfil_con_id_especialista(cuenta.perfil, cuenta.id))
 
 
 @cuenta_bp.get("/api/me/profile")
 def consultar_perfil():
     try:
-        return jsonify(fn_obtener_perfil(_cuenta_id_actual()))
+        cuenta_id = _cuenta_id_actual()
+        perfil = fn_obtener_perfil(cuenta_id)
+        return jsonify(_perfil_con_id_especialista(perfil, cuenta_id))
     except LookupError as error:
         estado = 401 if str(error).startswith("Inicia sesión") else 404
         return _error(error, estado)
@@ -109,8 +195,9 @@ def consultar_perfil():
 @cuenta_bp.patch("/api/me/profile")
 def modificar_perfil():
     try:
-        perfil = fn_editar_perfil(_cuenta_id_actual(), _leer_json())
-        return jsonify(perfil)
+        cuenta_id = _cuenta_id_actual()
+        perfil = fn_editar_perfil(cuenta_id, _leer_json())
+        return jsonify(_perfil_con_id_especialista(perfil, cuenta_id))
     except ValueError as error:
         return _error(error, 400)
     except LookupError as error:

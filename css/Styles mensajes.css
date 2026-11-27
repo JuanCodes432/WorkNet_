@@ -35,6 +35,7 @@ h1, h2, h3, p { margin: 0; }
 a { color: inherit; text-decoration: none; }
 button { font-family: inherit; cursor: pointer; }
 img { display: block; }
+img[hidden] { display: none !important; }
 
 /* ---------- Íconos ---------- */
 .icon {
@@ -147,8 +148,14 @@ img { display: block; }
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   background: var(--avatar-bg);
   border-radius: 999px;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .avatar--lg { width: 58px; height: 58px; }
 .avatar--sm { width: 34px; height: 34px; }
@@ -445,10 +452,16 @@ img { display: block; }
 
 .foto {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
   border-radius: 999px;
   overflow: hidden;
   background: var(--avatar-bg);
+  color: #28558c;
+  font-size: 12px;
+  font-weight: 700;
 }
 .foto img {
   width: 100%;
@@ -510,6 +523,23 @@ img { display: block; }
   font-size: 16px;
   font-weight: 700;
 }
+.profesional__nombre svg[hidden] { display: none !important; }
+.btn-contratar-chat {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--primario);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-contratar-chat[hidden],
+.precio-acuerdo[hidden] { display: none !important; }
+.btn-contratar-chat:hover { background: #194fca; }
 .profesional__info p {
   font-size: 12px;
   color: var(--texto-suave);
@@ -525,6 +555,64 @@ img { display: block; }
   color: var(--primario);
 }
 .ver-perfil:hover { text-decoration: underline; }
+
+.precio-acuerdo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--borde);
+  background: #fbfcff;
+}
+.precio-acuerdo__estado {
+  color: var(--texto-suave);
+  font-size: 12px;
+  font-weight: 600;
+}
+.precio-acuerdo__form {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.precio-acuerdo__form label {
+  color: var(--texto-suave);
+  font-size: 11px;
+  font-weight: 600;
+}
+.precio-acuerdo__form > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.precio-acuerdo__form input {
+  width: 120px;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  color: var(--texto);
+  font: inherit;
+  font-size: 12px;
+}
+.precio-acuerdo__form button {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+.precio-acuerdo__proponer {
+  background: var(--primario-suave);
+  color: var(--primario);
+}
+.precio-acuerdo__aceptar {
+  background: var(--primario);
+  color: #fff;
+}
+.precio-acuerdo [hidden] { display: none !important; }
 
 /* Historial */
 .historial {
@@ -700,4 +788,18 @@ img { display: block; }
   .consejo { display: none; }
   .chat { height: 620px; }
   .mensajes__encabezado { flex-direction: column; align-items: flex-start; }
+  .precio-acuerdo { align-items: flex-start; flex-direction: column; gap: 9px; }
+  .precio-acuerdo__form { flex-wrap: wrap; }
+}
+
+@media (max-width: 520px) {
+  .chat__encabezado { gap: 10px; padding: 0 14px; }
+  .profesional { gap: 8px; }
+  .profesional__nombre { flex-wrap: wrap; }
+  .profesional__nombre h2 { font-size: 13px; }
+  .chat__acciones { gap: 8px; }
+  .ver-perfil { font-size: 11px; }
+  .precio-acuerdo { padding: 12px 14px; }
+  .precio-acuerdo__form { align-items: flex-start; flex-direction: column; }
+  .precio-acuerdo__form > div { flex-wrap: wrap; }
 }

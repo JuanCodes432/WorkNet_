@@ -15,7 +15,6 @@
     <a class="worknet-nav__brand" href="/">WorkNet</a>
     <div class="worknet-nav__links">
       <a href="/">Inicio</a>
-      <a href="/resenas">Reseñas</a>
       <a href="/mensajes" aria-current="page" data-worknet-session>Mensajes</a>
       <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
       <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session>Perfil</a>
@@ -59,14 +58,15 @@
         <section class="cuenta">
           <div class="avatar avatar--lg">
             <svg class="icon icon--avatar-lg"><use href="#i-user-round"/></svg>
+            <img id="cuentaFoto" alt="" hidden>
           </div>
-          <a href="#" class="cuenta__nombre">Pepito perez</a>
-          <p class="cuenta__profesion">Ingeniero de Software</p>
+          <a href="/Perfil%20Profesional/Perfil_Profesional.html" id="cuentaNombre" class="cuenta__nombre">Mi cuenta</a>
+          <p id="cuentaProfesion" class="cuenta__profesion"></p>
           <p class="cuenta__ubicacion">
             <svg class="icon icon--11"><use href="#i-map-pin"/></svg>
-            Popayán · Cauca
+            <span id="cuentaCiudad"></span>
           </p>
-          <p class="cuenta__universidad">Universidad del Cauca</p>
+          <p id="cuentaUniversidad" class="cuenta__universidad"></p>
         </section>
 
         <nav class="menu" aria-label="Menú principal">
@@ -74,22 +74,9 @@
             <svg class="icon icon--20"><use href="#i-house"/></svg>
             <span>Inicio</span>
           </a>
-          <a href="/mensajes" class="menu__link menu__link--activo" aria-current="page">
-            <svg class="icon icon--20"><use href="#i-messages-square"/></svg>
-            <span>Mensajes</span>
-            <i class="menu__punto" aria-label="Novedades"></i>
-          </a>
           <a href="/Perfil%20Profesional/Perfil_Profesional.html" class="menu__link">
             <svg class="icon icon--20"><use href="#i-user-round"/></svg>
             <span>Mi perfil</span>
-          </a>
-        </nav>
-
-        <nav class="herramientas" aria-label="Actividad">
-          <p class="herramientas__grupo">ACTIVIDAD</p>
-          <a href="/contrato" class="herramientas__link">
-            <svg class="icon icon--19"><use href="#i-chart"/></svg>
-            <span>Generar recibo</span>
           </a>
         </nav>
       </div>
@@ -164,24 +151,35 @@
           <section class="chat">
             <header class="chat__encabezado">
               <div class="profesional">
-                <div class="foto foto--46">
-                  <img id="chatFoto" src="img/carlos.png" alt="">
-                </div>
+                <div id="chatFoto" class="foto foto--46"></div>
                 <div class="profesional__info">
                   <div class="profesional__nombre">
                     <h2 id="chatNombre">Carlos Gómez</h2>
-                    <svg class="icon icon--17 icon--azul"><use href="#i-badge-check"/></svg>
+                    <svg id="badgeEspecialista" class="icon icon--17 icon--azul"><use href="#i-badge-check"/></svg>
+                    <a id="contratarChat" href="#" class="btn-contratar-chat" hidden>Contratar</a>
                   </div>
                   <p id="chatSubtitulo">Plomero · Popayán, Cauca</p>
                 </div>
               </div>
               <div class="chat__acciones">
                 <a id="verPerfil" href="/Perfil%20Profesional/Perfil_Profesional.html" class="ver-perfil">Ver perfil</a>
-                <button type="button" class="icon-btn" aria-label="Más opciones">
-                  <svg class="icon icon--20"><use href="#i-ellipsis-vertical"/></svg>
-                </button>
               </div>
             </header>
+
+            <section id="acuerdoPrecio" class="precio-acuerdo" aria-live="polite" hidden>
+              <p id="estadoPrecio" class="precio-acuerdo__estado"></p>
+              <form id="formPrecio" class="precio-acuerdo__form">
+                <label for="precioPropuesto">Proponer un precio (COP)</label>
+                <div>
+                  <input id="precioPropuesto" name="precio" type="number" min="0.01"
+                    step="0.01" inputmode="decimal" required>
+                  <button type="submit" class="precio-acuerdo__proponer">Proponer</button>
+                  <button id="aceptarPrecio" type="button" class="precio-acuerdo__aceptar" hidden>
+                    Aceptar precio
+                  </button>
+                </div>
+              </form>
+            </section>
 
             <div class="historial" id="historial" aria-live="polite"></div>
 

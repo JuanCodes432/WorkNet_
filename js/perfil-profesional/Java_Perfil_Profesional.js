@@ -6,8 +6,7 @@ const CONFIG = {
   ACCOUNT_DELETED_PAGE: '/Cuenta%20Eliminada/cuenta_eliminada.html',
   PAGES: {
     home: '/',
-    messages: '/resenas',
-    receipt: '/contrato',
+    messages: '/mensajes',
     editProfile: '/Perfil%20Profesional/Perfil_Profesional.html',
   },
 };
@@ -15,6 +14,7 @@ const CONFIG = {
 /* Datos de ejemplo: se usan solo si el backend no responde */
 const FALLBACK = {
   profile: {
+    accountType: 'specialist',
     name: 'Pepito perez',
     profession: 'Ingeniero de Software',
     city: 'Popayán, Cauca',
@@ -111,6 +111,7 @@ const state = {
   authenticated: false,
   authMode: 'login',
 };
+let reviewLoadId = 0;
 
 function setText(selector, value) {
   const el = $(selector);
@@ -120,29 +121,44 @@ function setText(selector, value) {
 /* Pone la foto si existe; si no, deja el ícono de persona del diseño */
 function setAvatar(selector, photoUrl, alt) {
   const container = $(selector);
+  if (!container) return;
+
+  const iconoPersona = container.querySelector('svg');
+  container.querySelectorAll('img').forEach((img) => img.remove());
   const url = safeUrl(photoUrl);
-  if (!container || !url) return;
+  if (!url) {
+    iconoPersona?.removeAttribute('hidden');
+    return;
+  }
 
   const img = document.createElement('img');
   img.src = url;
   img.alt = alt;
-  img.addEventListener('error', () => img.remove());
-  container.querySelector('svg')?.setAttribute('hidden', '');
+  img.addEventListener('error', () => {
+    if (!img.isConnected) return;
+    img.remove();
+    iconoPersona?.removeAttribute('hidden');
+  }, { once: true });
+  iconoPersona?.setAttribute('hidden', '');
   container.appendChild(img);
-  img.addEventListener('error', () => container.querySelector('svg')?.removeAttribute('hidden'));
 }
 
 function renderProfile(profile) {
   const p = { ...FALLBACK.profile, ...profile };
   state.profile = p;
+  const specialistId = Number(p.specialistId);
+  const hasSpecialistProfile = p.accountType === 'specialist' &&
+    Number.isSafeInteger(specialistId) && specialistId > 0;
 
   document.title = `${p.name} · Perfil profesional · Worknet`;
 
   // Menú lateral
   setText('#side-name', p.name);
   setText('#side-role', p.profession);
+  $('#side-role').hidden = !p.profession;
   setText('#side-place', placeForSidebar(p.city));
   setText('#side-uni', p.university);
+  $('#side-uni').hidden = !p.university;
   $('#unread-dot').classList.toggle('is-visible', Boolean(p.hasUnreadMessages));
   setAvatar('#side-avatar', p.photoUrl, '');
 
@@ -151,8 +167,10 @@ function renderProfile(profile) {
   setText('#cover-title', p.coverTitle);
   setText('#profile-name', p.name);
   setText('#profile-role', p.profession);
+  $('#profile-role').hidden = !p.profession;
   setText('#profile-city', p.city);
   setText('#profile-university', p.university);
+  $('#university-fact').hidden = !p.university;
   setAvatar('#profile-avatar', p.photoUrl, `Foto de ${p.name}`);
 
   // Acerca de mí
@@ -189,6 +207,85 @@ function renderProfile(profile) {
 
   renderExperience(p.experience);
   renderActivity(p.activity);
+
+  $('#tab-reviews').hidden = !hasSpecialistProfile;
+  $('#all-profile-reviews').hidden = !hasSpecialistProfile;
+  if (hasSpecialistProfile) {
+    $('#all-profile-reviews').href = `/resenas?especialista_id=${specialistId}`;
+    cargarResenasPerfil(specialistId);
+  } else {
+    reviewLoadId += 1;
+    $('#panel-reviews').hidden = true;
+    $('#reviews-summary').textContent = 'Las reseñas solo están disponibles en perfiles profesionales.';
+    $('#profile-reviews').replaceChildren();
+    if ($('.tab.is-active')?.dataset.tab === 'reviews') selectTab('general');
+  }
+}
+
+async function cargarResenasPerfil(specialistId) {
+  const loadId = ++reviewLoadId;
+  const summary = $('#reviews-summary');
+  const list = $('#profile-reviews');
+  summary.textContent = 'Cargando reseñas...';
+  list.replaceChildren();
+
+  try {
+    const response = await fetch(
+      `/api/resenas?especialista_id=${encodeURIComponent(specialistId)}`,
+      { headers: { Accept: 'application/json' } },
+    );
+    const reviews = await response.json();
+    if (!response.ok) {
+      throw new Error(reviews.error || 'No se pudieron cargar las reseñas.');
+    }
+    if (!Array.isArray(reviews)) {
+      throw new Error('El servidor devolvió una lista de reseñas no válida.');
+    }
+    if (loadId !== reviewLoadId) return;
+
+    const total = reviews.length;
+    const average = total
+      ? reviews.reduce((sum, review) => sum + Number(review.calificacion || 0), 0) / total
+      : 0;
+    summary.textContent = total
+      ? `${average.toFixed(1)}/5 · ${total} ${total === 1 ? 'reseña' : 'reseñas'}`
+      : 'Aún no hay reseñas para este especialista.';
+
+    if (!total) {
+      list.textContent = 'Cuando clientes compartan su experiencia, aparecerá aquí.';
+      return;
+    }
+
+    list.replaceChildren(...reviews.slice(0, 5).map((review) => {
+      const article = document.createElement('article');
+      article.className = 'profile-review';
+      const heading = document.createElement('div');
+      heading.className = 'profile-review__heading';
+      const author = document.createElement('strong');
+      author.textContent = review.cliente || 'Cliente';
+      const rating = document.createElement('span');
+      rating.className = 'profile-review__rating';
+      const score = Math.max(0, Math.min(5, Math.round(Number(review.calificacion) || 0)));
+      rating.textContent = `${'★'.repeat(score)}${'☆'.repeat(5 - score)} ${score}/5`;
+      heading.append(author, rating);
+      const comment = document.createElement('p');
+      comment.textContent = review.comentario || '';
+      article.append(heading, comment);
+      if (review.fecha) {
+        const date = document.createElement('time');
+        date.className = 'profile-review__date';
+        date.textContent = review.fecha;
+        date.dateTime = review.fecha;
+        article.append(date);
+      }
+      return article;
+    }));
+  } catch (error) {
+    if (loadId !== reviewLoadId) return;
+    console.error('[Worknet] No se pudieron cargar las reseñas:', error);
+    summary.textContent = 'No se pudieron cargar las reseñas.';
+    list.textContent = 'Inténtalo de nuevo más tarde.';
+  }
 }
 
 function renderExperience(items) {
@@ -266,14 +363,23 @@ function setAuthMode(mode) {
   state.authMode = mode;
   const creating = mode === 'create';
   $('#registration-fields').hidden = !creating;
-  ['#auth-name', '#auth-profession', '#auth-city', '#auth-university'].forEach((selector) => {
+  ['#auth-name', '#auth-city'].forEach((selector) => {
     $(selector).required = creating;
   });
+  $('#auth-account-type').required = creating;
+  actualizarCamposDeRegistro();
   $('#auth-password').autocomplete = creating ? 'new-password' : 'current-password';
   $('#btn-auth-submit').textContent = creating ? 'Crear cuenta' : 'Iniciar sesión';
   $('[data-auth-mode="login"]').classList.toggle('is-active', !creating);
   $('[data-auth-mode="create"]').classList.toggle('is-active', creating);
   $('#auth-error').hidden = true;
+}
+
+function actualizarCamposDeRegistro() {
+  const esEspecialista = $('#auth-account-type').value === 'specialist';
+  $('#auth-profession-field').hidden = !esEspecialista;
+  $('#auth-university-field').hidden = !esEspecialista;
+  $('#auth-profession').required = state.authMode === 'create' && esEspecialista;
 }
 
 function openAccountDialog(mode = 'login') {
@@ -284,8 +390,11 @@ function openAccountDialog(mode = 'login') {
   $('#btn-auth-submit').hidden = state.authenticated;
   $('.account-form__modes').hidden = state.authenticated;
   $$('.account-form__field').forEach((field) => {
-    field.hidden = state.authenticated;
+    if (!['auth-profession-field', 'auth-university-field'].includes(field.id)) {
+      field.hidden = state.authenticated;
+    }
   });
+  actualizarCamposDeRegistro();
   if (!dialog.open) dialog.showModal();
 }
 
@@ -306,10 +415,22 @@ async function submitAccountForm(event) {
     const profile = state.authMode === 'create'
       ? {
           ...FALLBACK.profile,
+          accountType: $('#auth-account-type').value,
           name: $('#auth-name').value.trim(),
-          profession: $('#auth-profession').value.trim(),
+          profession: $('#auth-account-type').value === 'specialist'
+            ? $('#auth-profession').value.trim()
+            : '',
           city: $('#auth-city').value.trim(),
-          university: $('#auth-university').value.trim(),
+          university: $('#auth-account-type').value === 'specialist'
+            ? $('#auth-university').value.trim()
+            : '',
+          coverEyebrow: '',
+          coverTitle: '',
+          about: [],
+          interests: [],
+          education: [],
+          experience: [],
+          activity: [],
         }
       : await Api.login(email, password);
     const authenticatedProfile = state.authMode === 'create'
@@ -426,8 +547,12 @@ function profileFromEditor() {
   const profession = value('profession');
   const city = value('city');
   const university = value('university');
-  if (!name || !profession || !city || !university) {
-    throw new Error('Completa nombre, profesión, ciudad y universidad.');
+  if (
+    !name ||
+    !city ||
+    (state.profile.accountType === 'specialist' && !profession)
+  ) {
+    throw new Error('Completa los datos obligatorios del perfil.');
   }
 
   return {
@@ -507,6 +632,9 @@ async function shareProfile() {
 }
 
 function selectTab(name, { focus = false } = {}) {
+  const destination = $$('[role="tab"]').find((tab) => tab.dataset.tab === name);
+  if (!destination || destination.hidden) return;
+
   $$('[role="tab"]').forEach((tab) => {
     const active = tab.dataset.tab === name;
     tab.classList.toggle('is-active', active);
@@ -522,15 +650,19 @@ function selectTab(name, { focus = false } = {}) {
 function bindEvents() {
   /* Pestañas (clic y flechas del teclado) */
   const tabs = $$('[role="tab"]');
-  tabs.forEach((tab, index) => {
+  tabs.forEach((tab) => {
     tab.addEventListener('click', () => selectTab(tab.dataset.tab));
     tab.addEventListener('keydown', (event) => {
       const keys = { ArrowRight: 1, ArrowLeft: -1 };
-      if (event.key === 'Home') { event.preventDefault(); selectTab(tabs[0].dataset.tab, { focus: true }); }
-      else if (event.key === 'End') { event.preventDefault(); selectTab(tabs.at(-1).dataset.tab, { focus: true }); }
+      const availableTabs = tabs.filter((item) => !item.hidden);
+      const currentIndex = availableTabs.indexOf(tab);
+      if (event.key === 'Home') { event.preventDefault(); selectTab(availableTabs[0].dataset.tab, { focus: true }); }
+      else if (event.key === 'End') { event.preventDefault(); selectTab(availableTabs.at(-1).dataset.tab, { focus: true }); }
       else if (keys[event.key]) {
         event.preventDefault();
-        const next = tabs[(index + keys[event.key] + tabs.length) % tabs.length];
+        const next = availableTabs[
+          (currentIndex + keys[event.key] + availableTabs.length) % availableTabs.length
+        ];
         selectTab(next.dataset.tab, { focus: true });
       }
     });
@@ -550,6 +682,7 @@ function bindEvents() {
   $('#btn-account').addEventListener('click', () => openAccountDialog());
   $('#btn-close-account').addEventListener('click', closeAccountDialog);
   $('#account-form').addEventListener('submit', submitAccountForm);
+  $('#auth-account-type').addEventListener('change', actualizarCamposDeRegistro);
   $$('[data-auth-mode]').forEach((button) => {
     button.addEventListener('click', () => setAuthMode(button.dataset.authMode));
   });

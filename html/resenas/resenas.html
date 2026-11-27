@@ -19,7 +19,6 @@
     <a class="worknet-nav__brand" href="/">WorkNet</a>
     <div class="worknet-nav__links">
       <a href="/">Inicio</a>
-      <a href="/resenas" aria-current="page">Reseñas</a>
       <a href="/mensajes" data-worknet-session>Mensajes</a>
       <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
       <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session>Perfil</a>
@@ -48,10 +47,10 @@
         <!-- Tarjeta de la cuenta -->
         <section class="account-card">
           <span class="avatar-fallback large" aria-hidden="true"></span>
-          <strong id="usuario-actual">Pepito perez</strong>
-          <span>Ingeniero de Software</span>
-          <span class="inline-location">Popayán · Cauca</span>
-          <a href="#universidad" data-prevenir>Universidad del Cauca</a>
+          <strong id="usuario-actual">Tu cuenta</strong>
+          <span id="usuario-profesion"></span>
+          <span class="inline-location" id="usuario-ciudad"></span>
+          <a id="usuario-universidad" hidden></a>
         </section>
 
         <!-- Navegación principal -->
@@ -61,13 +60,6 @@
           </a>
         </nav>
 
-        <!-- Actividad -->
-        <section class="activity">
-          <span class="eyebrow">ACTIVIDAD</span>
-          <a href="/contrato">
-            <span>Generar recibo</span>
-          </a>
-        </section>
       </div>
     </aside>
 
@@ -99,7 +91,7 @@
         <!-- Título de la página -->
         <header class="page-heading">
           <h1>Reseñas de clientes</h1>
-          <p>Vista de demostración con reseñas de ejemplo.</p>
+          <p id="descripcion-resenas">Opiniones de clientes de este especialista.</p>
         </header>
 
         <div class="content-grid">
@@ -108,14 +100,14 @@
           <aside class="professional-column">
 
             <section class="professional-card">
-              <span class="professional-photo" role="img" aria-label="Carlos Gómez">CG</span>
+              <span class="professional-photo" id="professional-photo" role="img" aria-label="Foto del especialista"></span>
 
               <div class="professional-identity">
                 <div class="verified-name">
-                  <h2>Carlos Gómez</h2>
+                  <h2 id="nombre-especialista">Especialista</h2>
                 </div>
-                <a href="#plomero" data-prevenir>Plomero</a>
-                <span class="inline-location">Popayán, Cauca</span>
+                <span id="profesion-especialista"></span>
+                <span class="inline-location" id="ciudad-especialista"></span>
               </div>
 
               <div class="card-separator"></div>
@@ -127,12 +119,12 @@
                 <strong id="promedio-perfil">0.0/5</strong>
               </div>
 
-              <button class="button secondary" type="button" data-aviso="Abriendo el perfil profesional de Carlos Gómez">
+              <a class="button secondary" id="ver-perfil-profesional" href="#">
                 Ver perfil profesional
-              </button>
+              </a>
               <span class="review-count" id="total-perfil">0 reseñas de clientes</span>
 
-              <button class="button primary" type="button" data-aviso="Abriendo conversación con Carlos Gómez">
+              <button class="button primary" id="btn-enviar-mensaje" type="button" disabled>
                 Enviar mensaje
               </button>
             </section>
@@ -167,14 +159,14 @@
                   <strong id="promedio-detalle">0.0/5</strong>
                 </div>
                 <strong id="total-resenas">Basado en 0 reseñas</strong>
-                <p>Opiniones de clientes de Carlos Gómez.</p>
+                <p>Opiniones de clientes de <span id="nombre-especialista-resumen">este especialista</span>.</p>
               </div>
             </section>
 
-            <form class="review-form" id="form-resena">
+            <form class="review-form" id="form-resena" hidden>
               <h2>Dejar una reseña</h2>
               <p>
-                Elige uno de tus contratos de prueba para dejar tu opinión.
+                Elige uno de tus servicios completados para dejar tu opinión.
               </p>
               <div class="review-form-fields">
                 <label>
@@ -234,9 +226,9 @@
           </section>
         </div>
 
-        <button class="back-button" type="button" data-aviso="Volviendo al perfil de Carlos Gómez">
-          Volver al perfil de Carlos Gómez
-        </button>
+        <a class="back-button" id="volver-perfil" href="#">
+          Volver al perfil profesional
+        </a>
       </div>
     </main>
 

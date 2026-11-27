@@ -2,7 +2,16 @@ from flask import Blueprint, jsonify, request, session
 
 import almacenamiento
 from cuentas.cuenta_gestion import PROFILE_DEFAULTS, fn_obtener_perfil
+from especialistas import (
+    buscar_especialista,
+    especialidad_publica,
+    listar_especialistas,
+)
 from match_perfiles import buscar_perfiles
+from mensajes import (
+    consultar_acuerdo_para_contrato,
+    marcar_contrato_creado,
+)
 from .contrato_consulta import fn_consultar_contrato
 from .contrato_gestion import (
     fn_cambiar_estado_contrato,
@@ -34,11 +43,46 @@ def _error_sin_sesion():
     return jsonify({"error": "Inicia sesión para continuar."}), 401
 
 
+def _perfiles_publicos(especialistas):
+    cuenta_id = _cuenta_id_actual()
+    perfiles = []
+    for especialista in especialistas:
+        perfil = especialidad_publica(especialista)
+        perfil["es_mi_perfil"] = (
+            cuenta_id is not None
+            and especialista.get("_cuenta_id") == cuenta_id
+        )
+        perfiles.append(perfil)
+    return perfiles
+
+
 def _contrato_de_cuenta(contrato_id, cuenta_id):
     contrato = fn_consultar_contrato(contrato_id)
     if contrato.cliente_id != cuenta_id:
         raise PermissionError("No puedes consultar ni modificar este contrato")
     return contrato
+
+
+def _rol_en_contrato(contrato, cuenta_id):
+    if contrato.cliente_id == cuenta_id:
+        return "cliente"
+    especialista = buscar_especialista(contrato.especialista_id)
+    if especialista and especialista.get("_cuenta_id") == cuenta_id:
+        return "especialista"
+    raise PermissionError("No puedes consultar ni modificar este contrato")
+
+
+def _contratos_de_cuenta(cuenta_id):
+    resultados = []
+    for contrato in fn_historial_contratos():
+        try:
+            rol = _rol_en_contrato(contrato, cuenta_id)
+        except PermissionError:
+            continue
+        datos = contrato.a_diccionario()
+        datos["mi_rol"] = rol
+        resultados.append(datos)
+    return resultados
 
 
 def _crear_contrato_de_sesion(datos):
@@ -56,27 +100,34 @@ def _crear_contrato_de_sesion(datos):
     especialista = next(
         (
             elemento
-            for elemento in almacenamiento.cargar("especialistas")
+            for elemento in listar_especialistas()
             if es_especialista_seleccionado(elemento)
         ),
         None,
     )
     if especialista is None:
         raise ValueError("Selecciona un especialista disponible")
-    descripcion = datos.get("descripcion")
-    if not isinstance(descripcion, str) or not descripcion.strip():
-        raise ValueError("La descripción del servicio no puede estar vacía")
+    conversacion_id = datos.get("conversacion_id")
+    if not isinstance(conversacion_id, str) or not conversacion_id:
+        raise ValueError("Inicia un chat y acuerda el precio antes de contratar.")
+    conversacion = consultar_acuerdo_para_contrato(cuenta_id, conversacion_id)
+    if (
+        conversacion.get("especialista_id") != especialista.get("id")
+        or datos.get("precio") != conversacion.get("precio_acordado")
+    ):
+        raise ValueError("El contrato debe respetar el precio acordado en el chat.")
     contrato = fn_crear_contrato(
         perfil["name"],
         especialista.get("nombre"),
-        datos.get("servicio"),
+        especialista.get("profesion"),
         datos.get("precio"),
-        descripcion,
+        "",
         p_cliente_id=cuenta_id,
         p_fecha_acordada=datos.get("fecha_acordada"),
         p_estado="pendiente",
         p_especialista_id=especialista.get("id"),
     )
+    marcar_contrato_creado(conversacion_id, contrato.id)
     return contrato, None
 
 
@@ -90,19 +141,12 @@ def _cambiar_estado_demo(contrato_id, estado):
 
 @especialistas_bp.get("")
 def consultar_especialistas():
-    return jsonify(almacenamiento.cargar("especialistas"))
+    return jsonify(_perfiles_publicos(listar_especialistas()))
 
 
 @especialistas_bp.get("/<int:especialista_id>/perfil")
 def consultar_perfil_especialista(especialista_id):
-    especialista = next(
-        (
-            elemento
-            for elemento in almacenamiento.cargar("especialistas")
-            if elemento.get("id") == especialista_id
-        ),
-        None,
-    )
+    especialista = buscar_especialista(especialista_id)
     if especialista is None:
         return jsonify({"error": "No se encontró el perfil profesional."}), 404
 
@@ -116,12 +160,14 @@ def consultar_perfil_especialista(especialista_id):
     descripcion = especialista.get("descripcion", "")
     perfil.update({
         "name": nombre,
+        "accountType": "specialist",
+        "specialistId": especialista["id"],
         "profession": profesion,
         "city": ciudad,
         "university": (
             perfil.get("university")
             or especialista.get("universidad")
-            or "No reportada"
+            or ""
         ),
         "photoUrl": especialista.get("foto") or perfil.get("photoUrl") or "",
         "coverEyebrow": perfil.get("coverEyebrow") or profesion.upper(),
@@ -147,7 +193,9 @@ def buscar_especialistas():
             {"error": "La búsqueda debe tener entre 1 y 80 caracteres."}
         ), 400
     return jsonify(
-        buscar_perfiles(solicitud, almacenamiento.cargar("especialistas"))
+        _perfiles_publicos(
+            buscar_perfiles(solicitud, listar_especialistas())
+        )
     )
 
 
@@ -255,14 +303,7 @@ def consultar_mis_contratos():
     cuenta_id = _cuenta_id_actual()
     if cuenta_id is None:
         return _error_sin_sesion()
-    contratos = fn_historial_contratos()
-    return jsonify(
-        [
-            contrato.a_diccionario()
-            for contrato in contratos
-            if contrato.cliente_id == cuenta_id
-        ]
-    )
+    return jsonify(_contratos_de_cuenta(cuenta_id))
 
 
 @mis_contratos_bp.post("")
@@ -287,8 +328,11 @@ def consultar_mi_contrato(contrato_id):
     if cuenta_id is None:
         return _error_sin_sesion()
     try:
-        contrato = _contrato_de_cuenta(contrato_id, cuenta_id)
-        return jsonify(contrato.a_diccionario())
+        contrato = fn_consultar_contrato(contrato_id)
+        rol = _rol_en_contrato(contrato, cuenta_id)
+        datos = contrato.a_diccionario()
+        datos["mi_rol"] = rol
+        return jsonify(datos)
     except PermissionError as error:
         return jsonify({"error": str(error)}), 403
     except LookupError as error:
@@ -304,12 +348,61 @@ def actualizar_mi_contrato(contrato_id):
     if cuenta_id is None:
         return _error_sin_sesion()
     try:
-        _contrato_de_cuenta(contrato_id, cuenta_id)
-        contrato = fn_cambiar_estado_contrato(
-            contrato_id,
-            datos.get("estado"),
-        )
-        return jsonify(contrato.a_diccionario())
+        contrato = fn_consultar_contrato(contrato_id)
+        rol = _rol_en_contrato(contrato, cuenta_id)
+        estado = datos.get("estado")
+        descripcion = datos.get("descripcion")
+
+        if rol == "cliente":
+            if estado != "cancelado" or descripcion is not None:
+                raise PermissionError(
+                    "El cliente solo puede cancelar el servicio."
+                )
+            contrato = fn_cambiar_estado_contrato(contrato_id, estado)
+        else:
+            estados_especialista = {
+                "pendiente": {"activo", "rechazado"},
+                "activo": {"completado"},
+            }
+            permitidos = estados_especialista.get(contrato.estado, set())
+            if estado is not None and estado not in permitidos:
+                if not permitidos:
+                    raise ValueError("Este servicio ya no admite cambios.")
+                raise ValueError(
+                    f"El especialista no puede cambiar el estado "
+                    f"'{contrato.estado}' a '{estado}'."
+                )
+            if descripcion is not None:
+                if (
+                    not isinstance(descripcion, str)
+                    or not descripcion.strip()
+                    or len(descripcion) > 4000
+                ):
+                    raise ValueError(
+                        "La descripción debe tener entre 1 y 4000 caracteres."
+                    )
+                if contrato.estado not in ("pendiente", "activo"):
+                    raise ValueError(
+                        "No se puede editar la descripción de un servicio cerrado."
+                    )
+                contrato = fn_modificar_contrato(
+                    contrato_id,
+                    p_descripcion=descripcion.strip(),
+                )
+            if estado is not None:
+                if estado in ("activo", "completado") and not str(
+                    contrato.descripcion or ""
+                ).strip():
+                    raise ValueError(
+                        "El especialista debe completar la descripción del servicio."
+                    )
+                contrato = fn_cambiar_estado_contrato(contrato_id, estado)
+            if descripcion is None and estado is None:
+                raise ValueError("Indica una descripción o un estado válido.")
+
+        resultado = contrato.a_diccionario()
+        resultado["mi_rol"] = rol
+        return jsonify(resultado)
     except PermissionError as error:
         return jsonify({"error": str(error)}), 403
     except ValueError as error:

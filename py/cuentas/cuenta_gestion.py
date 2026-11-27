@@ -14,6 +14,7 @@ from .cuenta_modelo import Cuenta
 
 
 PROFILE_DEFAULTS = {
+    "accountType": "client",
     "name": "",
     "profession": "",
     "city": "",
@@ -30,8 +31,9 @@ PROFILE_DEFAULTS = {
     "hasUnreadMessages": False,
     "shareUrl": "",
 }
-REQUIRED_PROFILE_FIELDS = ("name", "profession", "city", "university")
+REQUIRED_PROFILE_FIELDS = ("name", "city")
 PROFILE_TEXT_LIMITS = {
+    "accountType": 20,
     "name": 120,
     "profession": 160,
     "city": 160,
@@ -71,6 +73,11 @@ def _normalizar_perfil(perfil, existente=None):
     for campo in PROFILE_DEFAULTS:
         if campo in perfil:
             normalizado[campo] = perfil[campo]
+    if "accountType" not in perfil:
+        perfil_previo = existente or perfil
+        normalizado["accountType"] = (
+            "specialist" if perfil_previo.get("profession") else "client"
+        )
 
     for campo, limite in PROFILE_TEXT_LIMITS.items():
         valor = normalizado[campo]
@@ -86,6 +93,10 @@ def _normalizar_perfil(perfil, existente=None):
     for campo in REQUIRED_PROFILE_FIELDS:
         if not normalizado[campo]:
             raise ValueError(f"El campo {campo} es obligatorio.")
+    if normalizado["accountType"] not in ("client", "specialist"):
+        raise ValueError("Selecciona un tipo de cuenta válido.")
+    if normalizado["accountType"] == "specialist" and not normalizado["profession"]:
+        raise ValueError("La profesión es obligatoria para especialistas.")
 
     for campo in ("about", "interests"):
         valores = normalizado[campo]
@@ -161,7 +172,13 @@ def fn_autenticar_cuenta(email, password):
 
 
 def fn_obtener_perfil(cuenta_id):
-    return fn_consultar_cuenta(cuenta_id).perfil
+    perfil = fn_consultar_cuenta(cuenta_id).perfil
+    if "accountType" in perfil:
+        return perfil
+    return {
+        **perfil,
+        "accountType": "specialist" if perfil.get("profession") else "client",
+    }
 
 
 def fn_editar_perfil(cuenta_id, perfil):

@@ -5,14 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Especialistas · WorkNet</title>
   <link rel="stylesheet" href="../css/navegacion.css">
-  <link rel="stylesheet" href="../css/contratacion.css">
+  <link rel="stylesheet" href="../css/especialistas.css">
 </head>
 <body>
   <nav class="worknet-nav" aria-label="Navegación principal">
     <a class="worknet-nav__brand" href="/">WorkNet</a>
     <div class="worknet-nav__links">
       <a href="/">Inicio</a>
-      <a href="/resenas">Reseñas</a>
       <a href="/mensajes" data-worknet-session>Mensajes</a>
       <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
       <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session>Perfil</a>
@@ -21,11 +20,42 @@
       <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-logout>Cerrar sesión</a>
     </div>
   </nav>
-  <main class="pagina">
-    <h1>Especialistas</h1>
-    <p class="descripcion">Elige a quién quieres contratar.</p>
-    <p id="mensaje" class="aviso" role="status">Cargando especialistas...</p>
-    <section id="lista-especialistas" class="lista-especialistas" aria-live="polite"></section>
+  <main class="specialists-page">
+    <header class="specialists-hero">
+      <p class="specialists-hero__eyebrow">Profesionales cerca de ti</p>
+      <h1>Encuentra a la persona indicada</h1>
+      <p>Compara perfiles, conoce a cada especialista y encuentra ayuda para tu próximo proyecto.</p>
+    </header>
+
+    <form id="filtros-especialistas" class="specialist-filters" role="search">
+      <label class="specialist-filters__query" for="busqueda-especialista">
+        <span>¿Qué servicio necesitas?</span>
+        <input id="busqueda-especialista" name="q" type="search"
+          placeholder="Ej. reparar una fuga o instalar una lámpara">
+      </label>
+      <label for="filtro-ciudad">
+        <span>Ciudad</span>
+        <select id="filtro-ciudad" name="city">
+          <option value="">Todas las ciudades</option>
+        </select>
+      </label>
+      <label for="filtro-categoria">
+        <span>Especialidad</span>
+        <select id="filtro-categoria" name="category">
+          <option value="">Todas las especialidades</option>
+          <option value="plomeria">Plomería</option>
+          <option value="electricidad">Electricidad</option>
+          <option value="tecnologia">Tecnología</option>
+          <option value="hogar">Servicios del hogar</option>
+        </select>
+      </label>
+      <button type="submit">Buscar especialistas</button>
+    </form>
+
+    <section class="specialist-results" aria-label="Resultados de especialistas">
+      <p id="mensaje" class="results-message" role="status" aria-live="polite">Cargando especialistas...</p>
+      <div id="lista-especialistas" class="lista-especialistas"></div>
+    </section>
   </main>
   <script src="../js/navegacion_cuenta.js" defer></script>
   <script src="../js/Especialistas.js" defer></script>

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Crea tu perfil profesional en WorkNet.">
-  <title>Crear perfil · WorkNet</title>
+  <meta name="description" content="Crea tu cuenta en WorkNet como cliente o especialista.">
+  <title>Crear cuenta · WorkNet</title>
   <link rel="stylesheet" href="../../css/navegacion.css">
   <link rel="stylesheet" href="../../css/perfil-profesional/Styles_Crear_Perfil.css">
 </head>
@@ -25,14 +25,35 @@
     <section class="create-card" aria-labelledby="create-title">
       <header class="create-card__header">
         <p class="create-card__eyebrow">Únete a WorkNet</p>
-        <h1 id="create-title">Crear perfil</h1>
-        <p>Completa tus datos para crear tu perfil en WorkNet.</p>
+        <h1 id="create-title">Crear cuenta</h1>
+        <p>Elige cómo quieres usar WorkNet. No necesitas estudios para buscar un servicio.</p>
       </header>
 
       <form id="create-profile-form" class="create-form" novalidate>
         <p class="form-message" id="form-message" role="alert" aria-live="polite" hidden></p>
 
         <div class="form-grid">
+          <div class="form-field form-field--full">
+            <label for="account-type">Tipo de cuenta</label>
+            <select id="account-type" name="accountType" required>
+              <option value="client">Quiero buscar un especialista</option>
+              <option value="specialist">Quiero ofrecer mis servicios</option>
+            </select>
+          </div>
+
+          <div class="form-field form-field--full">
+            <label for="profile-photo">Foto de perfil <span>(opcional)</span></label>
+            <div class="photo-upload">
+              <div class="photo-preview" id="photo-preview" aria-hidden="true">Tu foto</div>
+              <div class="photo-upload__details">
+                <input id="profile-photo" name="photo" type="file"
+                  accept="image/jpeg,image/png,image/webp" aria-describedby="photo-hint photo-error">
+                <span class="field-hint" id="photo-hint">JPG, PNG o WebP · máximo 5 MB.</span>
+                <span class="field-error" id="photo-error" role="alert"></span>
+              </div>
+            </div>
+          </div>
+
           <div class="form-field">
             <label for="profile-name">Nombre</label>
             <input id="profile-name" name="name" type="text" autocomplete="name"
@@ -40,10 +61,10 @@
             <span class="field-error" id="name-error" role="alert"></span>
           </div>
 
-          <div class="form-field">
+          <div class="form-field" id="profession-field" hidden>
             <label for="profile-profession">Profesión</label>
             <input id="profile-profession" name="profession" type="text"
-              autocomplete="organization-title" maxlength="160" required
+              autocomplete="organization-title" maxlength="160"
               aria-describedby="profession-error">
             <span class="field-error" id="profession-error" role="alert"></span>
           </div>
@@ -57,11 +78,12 @@
             <span class="field-error" id="city-error" role="alert"></span>
           </div>
 
-          <div class="form-field">
-            <label for="profile-university">Universidad</label>
+          <div class="form-field" id="university-field" hidden>
+            <label for="profile-university">Formación académica <span>(opcional)</span></label>
             <input id="profile-university" name="university" type="text"
-              autocomplete="organization" maxlength="200" required
+              autocomplete="organization" maxlength="200"
               aria-describedby="university-error">
+            <span class="field-hint">No todos los servicios requieren formación universitaria.</span>
             <span class="field-error" id="university-error" role="alert"></span>
           </div>
 
@@ -90,7 +112,7 @@
           </div>
         </div>
 
-        <button class="create-button" id="create-submit" type="submit">Crear perfil</button>
+        <button class="create-button" id="create-submit" type="submit">Crear cuenta</button>
       </form>
     </section>
   </main>

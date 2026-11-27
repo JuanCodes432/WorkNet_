@@ -1,6 +1,7 @@
 
-const ESPECIALISTA = "Carlos Gómez";
-const CLIENTE_ACTUAL = document.getElementById("usuario-actual").textContent.trim();
+let ESPECIALISTA = "";
+let ESPECIALISTA_ID = null;
+let CLIENTE_ACTUAL = "";
 
 let resenas = [];
 let filtro = "todas";
@@ -27,6 +28,8 @@ const totalResenas = document.getElementById("total-resenas");
 const promedioPerfil = document.getElementById("promedio-perfil");
 const estrellasPerfil = document.getElementById("estrellas-perfil");
 const totalPerfil = document.getElementById("total-perfil");
+const botonEnviarMensaje = document.getElementById("btn-enviar-mensaje");
+let especialistaIdChat = null;
 
 function escaparHtml(valor) {
   return String(valor).replace(/[&<>"']/g, (caracter) => ({
@@ -178,7 +181,9 @@ function dibujarLista() {
 async function cargarResenas() {
   lista.textContent = "Cargando reseñas...";
   try {
-    const parametros = new URLSearchParams({ especialista: ESPECIALISTA });
+    const parametros = new URLSearchParams({
+      especialista_id: String(ESPECIALISTA_ID)
+    });
     const respuesta = await fetch(`/api/resenas?${parametros}`);
     const datos = await respuesta.json();
     if (!respuesta.ok) {
@@ -195,8 +200,11 @@ async function cargarResenas() {
 }
 
 async function cargarContratosDisponibles() {
+  if (!CLIENTE_ACTUAL) return;
   try {
-    const parametros = new URLSearchParams({ especialista: ESPECIALISTA });
+    const parametros = new URLSearchParams({
+      especialista_id: String(ESPECIALISTA_ID)
+    });
     const [respuestaContratos, respuestaResenas] = await Promise.all([
       fetch("/api/contratos"),
       fetch(`/api/resenas?${parametros}`)
@@ -251,6 +259,116 @@ function mostrarAviso(texto) {
   cerrarMenu();
   clearTimeout(temporizadorAviso);
   temporizadorAviso = setTimeout(() => aviso.classList.remove("visible"), 2600);
+}
+
+async function cargarDisponibilidadChat() {
+  try {
+    const respuesta = await fetch("/api/especialistas");
+    const especialistas = await respuesta.json();
+    if (!respuesta.ok) {
+      throw new Error(especialistas.error || "No se pudo consultar el perfil.");
+    }
+
+    const especialista = especialistas.find((elemento) => (
+      elemento.id === ESPECIALISTA_ID
+    ));
+    if (!especialista) {
+      throw new Error("No se encontró el perfil profesional.");
+    }
+    if (!especialista.puede_recibir_mensajes) {
+      botonEnviarMensaje.textContent = "Chat no disponible";
+      botonEnviarMensaje.title =
+        "Este perfil de demostración no tiene una cuenta receptora.";
+      return;
+    }
+
+    especialistaIdChat = especialista.id;
+    botonEnviarMensaje.disabled = false;
+  } catch (error) {
+    console.error("No se pudo consultar la disponibilidad del chat:", error);
+    botonEnviarMensaje.textContent = "Chat no disponible";
+    botonEnviarMensaje.title = error.message;
+  }
+}
+
+botonEnviarMensaje.addEventListener("click", () => {
+  if (especialistaIdChat === null) return;
+  const url = `/mensajes?especialista_id=${encodeURIComponent(especialistaIdChat)}`;
+  const ventana = window.open(url, "_blank");
+  if (ventana) ventana.opener = null;
+  else mostrarAviso("Permite ventanas emergentes para abrir el chat.");
+});
+
+async function cargarDatosResenas() {
+  const especialistaId = Number(
+    new URLSearchParams(window.location.search).get("especialista_id")
+  );
+  if (!Number.isSafeInteger(especialistaId) || especialistaId <= 0) {
+    throw new Error("Abre las reseñas desde el perfil de un especialista.");
+  }
+
+  const respuestaEspecialista = await fetch(
+    `/api/especialistas/${encodeURIComponent(especialistaId)}/perfil`
+  );
+  const perfilEspecialista = await respuestaEspecialista.json();
+  if (!respuestaEspecialista.ok) {
+    throw new Error(
+      perfilEspecialista.error || "No se pudo cargar el perfil profesional."
+    );
+  }
+
+  ESPECIALISTA_ID = especialistaId;
+  ESPECIALISTA = perfilEspecialista.name;
+  document.title = `Reseñas de ${ESPECIALISTA} · WorkNet`;
+  document.getElementById("nombre-especialista").textContent = ESPECIALISTA;
+  document.getElementById("nombre-especialista-resumen").textContent = ESPECIALISTA;
+  document.getElementById("profesion-especialista").textContent =
+    perfilEspecialista.profession || "";
+  document.getElementById("ciudad-especialista").textContent =
+    perfilEspecialista.city || "";
+  document.getElementById("descripcion-resenas").textContent =
+    `Lee las opiniones de clientes de ${ESPECIALISTA}.`;
+  const foto = document.getElementById("professional-photo");
+  foto.textContent = ESPECIALISTA
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((parte) => parte[0] || "")
+    .join("")
+    .toUpperCase();
+  foto.setAttribute("aria-label", `Perfil de ${ESPECIALISTA}`);
+
+  const perfilUrl =
+    `/Perfil%20Profesional/Perfil_Profesional.html?especialista_id=${especialistaId}`;
+  document.getElementById("ver-perfil-profesional").href = perfilUrl;
+  document.getElementById("volver-perfil").href = perfilUrl;
+
+  try {
+    const respuestaCuenta = await fetch("/api/me/profile");
+    if (respuestaCuenta.ok) {
+      const perfilCuenta = await respuestaCuenta.json();
+      CLIENTE_ACTUAL = perfilCuenta.accountType === "client"
+        ? perfilCuenta.name || ""
+        : "";
+      formularioResena.hidden = !CLIENTE_ACTUAL;
+      document.getElementById("usuario-actual").textContent =
+        CLIENTE_ACTUAL || "Mi cuenta";
+      document.getElementById("usuario-profesion").textContent =
+        perfilCuenta.profession || "";
+      document.getElementById("usuario-ciudad").textContent =
+        perfilCuenta.city || "";
+      const universidad = document.getElementById("usuario-universidad");
+      universidad.textContent = perfilCuenta.university || "";
+      universidad.hidden = !perfilCuenta.university;
+    } else {
+      if (respuestaCuenta.status !== 401) {
+        console.error("No se pudo cargar la cuenta actual.");
+      }
+      formularioResena.hidden = true;
+    }
+  } catch (error) {
+    console.error("No se pudo cargar la cuenta actual:", error);
+    formularioResena.hidden = true;
+  }
 }
 
 function abrirMenu() {
@@ -447,5 +565,20 @@ document.querySelectorAll("[data-prevenir]").forEach((enlace) => {
   enlace.addEventListener("click", (evento) => evento.preventDefault());
 });
 
-cargarResenas();
-cargarContratosDisponibles();
+async function iniciarResenas() {
+  try {
+    await cargarDatosResenas();
+    await Promise.all([
+      cargarResenas(),
+      cargarContratosDisponibles(),
+      cargarDisponibilidadChat(),
+    ]);
+  } catch (error) {
+    console.error("No se pudieron cargar las reseñas:", error);
+    lista.textContent = error.message;
+    formularioResena.hidden = true;
+    botonEnviarMensaje.disabled = true;
+  }
+}
+
+iniciarResenas();

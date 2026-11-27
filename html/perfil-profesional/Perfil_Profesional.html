@@ -17,7 +17,6 @@
     <a class="worknet-nav__brand" href="/">WorkNet</a>
     <div class="worknet-nav__links">
       <a href="/">Inicio</a>
-      <a href="/resenas">Reseñas</a>
       <a href="/mensajes" data-worknet-session>Mensajes</a>
       <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
       <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session aria-current="page">Perfil</a>
@@ -76,14 +75,6 @@
             <span class="menu__dot" id="unread-dot" role="img" aria-label="Mensajes nuevos"></span>
           </a>
         </nav>
-
-        <div class="tools">
-          <p class="tools__label">ACTIVIDAD</p>
-          <a class="tools__link" data-page="receipt" href="generar-recibo.html">
-            <svg class="icon icon--19" aria-hidden="true"><use href="#i-chart-combined"/></svg>
-            Generar recibo
-          </a>
-        </div>
 
       </div>
     </aside>
@@ -165,7 +156,7 @@
                   <svg class="icon icon--14" aria-hidden="true"><use href="#i-map-pin"/></svg>
                   <span id="profile-city">Popayán, Cauca</span>
                 </li>
-                <li>
+                <li id="university-fact">
                   <svg class="icon icon--15" aria-hidden="true"><use href="#i-graduation-cap"/></svg>
                   <span id="profile-university">Universidad del Cauca</span>
                 </li>
@@ -185,6 +176,7 @@
           <button type="button" class="tab is-active" role="tab" id="tab-general" aria-selected="true" aria-controls="panel-general" data-tab="general">Información general</button>
           <button type="button" class="tab" role="tab" id="tab-experience" aria-selected="false" aria-controls="panel-experience" data-tab="experience" tabindex="-1">Experiencia y formación</button>
           <button type="button" class="tab" role="tab" id="tab-activity" aria-selected="false" aria-controls="panel-activity" data-tab="activity" tabindex="-1">Actividad</button>
+          <button type="button" class="tab" role="tab" id="tab-reviews" aria-selected="false" aria-controls="panel-reviews" data-tab="reviews" tabindex="-1" hidden>Reseñas</button>
         </div>
 
         <!-- Panel: Información general -->
@@ -245,6 +237,19 @@
           </section>
         </div>
 
+        <div class="info info--single" id="panel-reviews" role="tabpanel" aria-labelledby="tab-reviews" hidden>
+          <section class="card card--gap20">
+            <div class="card__head">
+              <h2>Reseñas de clientes</h2>
+              <span class="reviews-summary" id="reviews-summary">Cargando reseñas...</span>
+            </div>
+            <div class="profile-reviews" id="profile-reviews" aria-live="polite"></div>
+            <a class="btn btn--outline btn--sm" id="all-profile-reviews" href="#" hidden>
+              Ver todas las reseñas
+            </a>
+          </section>
+        </div>
+
         <section class="account-danger" aria-labelledby="delete-account-title">
           <div>
             <h2 id="delete-account-title">Eliminar cuenta</h2>
@@ -285,16 +290,22 @@
       </label>
 
       <div class="account-form__registration" id="registration-fields" hidden>
+        <label class="account-form__field">Tipo de cuenta
+          <select id="auth-account-type">
+            <option value="client">Quiero buscar un especialista</option>
+            <option value="specialist">Quiero ofrecer mis servicios</option>
+          </select>
+        </label>
         <label class="account-form__field">Nombre
           <input type="text" id="auth-name" autocomplete="name" maxlength="120">
         </label>
-        <label class="account-form__field">Profesión
+        <label class="account-form__field" id="auth-profession-field" hidden>Profesión
           <input type="text" id="auth-profession" maxlength="160">
         </label>
         <label class="account-form__field">Ciudad
           <input type="text" id="auth-city" maxlength="160">
         </label>
-        <label class="account-form__field">Universidad
+        <label class="account-form__field" id="auth-university-field" hidden>Formación académica (opcional)
           <input type="text" id="auth-university" maxlength="200">
         </label>
       </div>

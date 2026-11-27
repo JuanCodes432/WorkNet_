@@ -1,9 +1,11 @@
 const API_ESPECIALISTAS = "/api/especialistas";
 const API_PERFIL = "/api/me/profile";
 const API_MIS_CONTRATOS = "/api/me/contratos";
+const API_MENSAJES = "/api/mensajes";
 
 let especialistaSeleccionado = null;
 let perfilCliente = null;
+let conversacionAcordada = null;
 
 document.addEventListener("DOMContentLoaded", iniciarFormulario);
 
@@ -29,13 +31,15 @@ async function iniciarFormulario() {
     formulario.addEventListener("submit", crearContrato);
 
     try {
-        const [respuestaPerfil, respuestaEspecialistas] = await Promise.all([
+        const [respuestaPerfil, respuestaEspecialistas, respuestaMensajes] = await Promise.all([
             fetch(API_PERFIL),
-            fetch(API_ESPECIALISTAS)
+            fetch(API_ESPECIALISTAS),
+            fetch(API_MENSAJES),
         ]);
-        const [perfil, especialistas] = await Promise.all([
+        const [perfil, especialistas, conversaciones] = await Promise.all([
             leerRespuestaJson(respuestaPerfil),
-            leerRespuestaJson(respuestaEspecialistas)
+            leerRespuestaJson(respuestaEspecialistas),
+            leerRespuestaJson(respuestaMensajes),
         ]);
 
         if (respuestaPerfil.status === 401) {
@@ -55,16 +59,41 @@ async function iniciarFormulario() {
 
         const especialistaId = new URLSearchParams(window.location.search)
             .get("especialista_id");
+        const conversacionId = new URLSearchParams(window.location.search)
+            .get("conversacion_id");
         especialistaSeleccionado = especialistas.find(
             elemento => String(elemento.id) === especialistaId
         );
-        if (!especialistaSeleccionado) {
-            mostrarError("El especialista seleccionado no está disponible.");
+        conversacionAcordada = conversaciones.find(
+            conversacion => conversacion.id === conversacionId
+        );
+        if (!especialistaSeleccionado || !conversacionAcordada) {
+            mostrarError("Abre la contratación desde un chat con el precio acordado.");
+            return;
+        }
+        if (
+            !conversacionAcordada.puede_contratar &&
+            !conversacionAcordada.contrato_id
+        ) {
+            mostrarError("El precio debe ser acordado en el chat antes de contratar.");
             return;
         }
 
         document.getElementById("especialista-seleccionado").textContent =
             `${especialistaSeleccionado.nombre} · ${especialistaSeleccionado.profesion} · ${especialistaSeleccionado.ciudad}`;
+        formulario.elements.servicio.value = especialistaSeleccionado.profesion;
+        formulario.elements.precio.value = conversacionAcordada.precio_acordado;
+        formulario.elements.precio.disabled = true;
+        document.getElementById("precio-acordado").textContent =
+            `Precio acordado en el chat: ${new Intl.NumberFormat("es-CO", {
+                style: "currency",
+                currency: "COP",
+                maximumFractionDigits: 2,
+            }).format(conversacionAcordada.precio_acordado)}.`;
+        if (conversacionAcordada.contrato_id) {
+            mostrarError("Ya existe un contrato para este acuerdo.");
+            return;
+        }
         document.getElementById("enviar-contratacion").disabled = false;
     } catch (error) {
         console.error(error);
@@ -84,8 +113,8 @@ async function crearContrato(evento) {
 
     const datos = {
         especialista_id: especialistaSeleccionado.id,
+        conversacion_id: conversacionAcordada.id,
         servicio: formulario.elements.servicio.value.trim(),
-        descripcion: formulario.elements.descripcion.value.trim(),
         precio: Number(formulario.elements.precio.value),
         fecha_acordada: formulario.elements.fecha_acordada.value || null
     };

@@ -536,6 +536,21 @@ body.is-loading .page { opacity: 0.55; }
 /* Puntualidad */
 .card__head { display: flex; align-items: center; gap: 9px; }
 .card__head h2 { font-size: 17px; }
+.reviews-summary { margin-left: auto; color: var(--muted); font-size: 12px; }
+.profile-reviews { display: flex; flex-direction: column; gap: 14px; }
+.profile-review {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-soft);
+}
+.profile-review__heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.profile-review__rating { color: var(--primary); font-weight: 600; }
+.profile-review__date { color: var(--muted); font-size: 11px; }
+.profile-review > p { line-height: 1.6; color: var(--muted); }
 .stat-big { font-size: 34px; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .stat-detail { font-size: 13px; line-height: 1.6; color: var(--muted); }
 .stat-note { font-size: 11px; line-height: 1.5; color: var(--muted); }
@@ -592,7 +607,8 @@ body.is-loading .page { opacity: 0.55; }
 }
 .account-form__mode.is-active { background: var(--white); color: var(--primary); box-shadow: var(--shadow-card); }
 .account-form__field { display: flex; flex-direction: column; gap: 7px; color: var(--ink); font-size: 12px; font-weight: 600; }
-.account-form__field input {
+.account-form__field input,
+.account-form__field select {
   width: 100%;
   min-height: 40px;
   padding: 9px 11px;

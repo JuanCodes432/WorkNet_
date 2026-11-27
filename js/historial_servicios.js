@@ -4,6 +4,9 @@
   const lista = document.getElementById("services-list");
   const contador = document.getElementById("services-count");
   const filtroEstado = document.getElementById("filter-status");
+  const titulo = document.getElementById("services-title");
+  const introduccion = document.getElementById("services-intro");
+  const enlaceNuevo = document.getElementById("new-service");
   const etiquetasEstado = {
     pendiente: "Pendiente",
     activo: "Activo",
@@ -13,6 +16,7 @@
     eliminado: "Eliminado",
   };
   let servicios = [];
+  let esEspecialista = false;
 
   function formatearFecha(fecha) {
     if (!fecha) return "Fecha no disponible";
@@ -55,7 +59,10 @@
     titulo.textContent = servicio.servicio;
     const meta = document.createElement("p");
     meta.className = "service-meta";
-    meta.textContent = `Especialista: ${servicio.especialista} · ${formatearPrecio(servicio.precio)}`;
+    const contraparte = servicio.mi_rol === "especialista"
+      ? `Cliente: ${servicio.cliente}`
+      : `Especialista: ${servicio.especialista}`;
+    meta.textContent = `${contraparte} · ${formatearPrecio(servicio.precio)}`;
     contenido.append(titulo, meta);
 
     const estado = document.createElement("span");
@@ -73,7 +80,116 @@
       descripcion.textContent = servicio.descripcion;
       tarjeta.append(descripcion);
     }
+
+    if (servicio.mi_rol === "especialista" &&
+      ["pendiente", "activo"].includes(servicio.estado)) {
+      agregarAccionesEspecialista(tarjeta, servicio);
+    } else if (servicio.mi_rol === "cliente" &&
+      ["pendiente", "activo"].includes(servicio.estado)) {
+      const cancelar = document.createElement("button");
+      cancelar.type = "button";
+      cancelar.className = "service-action service-action--secondary";
+      cancelar.textContent = "Cancelar servicio";
+      cancelar.addEventListener("click", () => {
+        if (window.confirm("¿Quieres cancelar este servicio?")) {
+          actualizarServicio(servicio, { estado: "cancelado" }, cancelar);
+        }
+      });
+      tarjeta.append(cancelar);
+    }
     return tarjeta;
+  }
+
+  function agregarAccionesEspecialista(tarjeta, servicio) {
+    const formulario = document.createElement("form");
+    formulario.className = "service-actions";
+    const etiqueta = document.createElement("label");
+    etiqueta.textContent = "Descripción del servicio";
+    const descripcion = document.createElement("textarea");
+    descripcion.name = "descripcion";
+    descripcion.rows = 3;
+    descripcion.maxLength = 4000;
+    descripcion.value = servicio.descripcion || "";
+    descripcion.required = true;
+    etiqueta.append(descripcion);
+
+    const guardar = document.createElement("button");
+    guardar.type = "submit";
+    guardar.className = "service-action";
+    guardar.textContent = servicio.estado === "pendiente"
+      ? "Aceptar solicitud"
+      : "Guardar descripción";
+    formulario.append(etiqueta, guardar);
+    formulario.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const cambios = { descripcion: descripcion.value.trim() };
+      if (servicio.estado === "pendiente") cambios.estado = "activo";
+      actualizarServicio(servicio, cambios, guardar);
+    });
+    tarjeta.append(formulario);
+
+    if (servicio.estado === "pendiente") {
+      const rechazar = document.createElement("button");
+      rechazar.type = "button";
+      rechazar.className = "service-action service-action--secondary";
+      rechazar.textContent = "Rechazar solicitud";
+      rechazar.addEventListener("click", () => {
+        if (window.confirm("¿Quieres rechazar esta solicitud?")) {
+          actualizarServicio(servicio, { estado: "rechazado" }, rechazar);
+        }
+      });
+      tarjeta.append(rechazar);
+    } else {
+      const completar = document.createElement("button");
+      completar.type = "button";
+      completar.className = "service-action";
+      completar.textContent = "Marcar servicio como completado";
+      completar.addEventListener("click", () => {
+        if (!descripcion.value.trim()) {
+          descripcion.reportValidity();
+          return;
+        }
+        if (window.confirm("¿Confirmas que el servicio fue completado?")) {
+          actualizarServicio(servicio, {
+            descripcion: descripcion.value.trim(),
+            estado: "completado",
+          }, completar);
+        }
+      });
+      tarjeta.append(completar);
+    }
+  }
+
+  async function actualizarServicio(servicio, cambios, boton) {
+    boton.disabled = true;
+    const errorAnterior = lista.querySelector(".service-error");
+    if (errorAnterior) errorAnterior.remove();
+    try {
+      const respuesta = await fetch(`/api/me/contratos/${encodeURIComponent(servicio.id)}`, {
+        method: "PATCH",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        credentials: "same-origin",
+        body: JSON.stringify(cambios),
+      });
+      const resultado = await respuesta.json();
+      if (!respuesta.ok) {
+        throw new Error(resultado.error || "No se pudo actualizar el servicio.");
+      }
+      servicios = servicios.map((actual) => (
+        actual.id === resultado.id ? resultado : actual
+      ));
+      mostrarServicios();
+    } catch (error) {
+      const mensaje = document.createElement("p");
+      mensaje.className = "service-error";
+      mensaje.setAttribute("role", "alert");
+      mensaje.textContent = error.message;
+      boton.closest(".service-card").append(mensaje);
+      boton.disabled = false;
+    }
   }
 
   function mostrarServicios() {
@@ -87,9 +203,11 @@
     if (visibles.length === 0) {
       mostrarMensaje(
         servicios.length === 0
-          ? "Todavía no tienes servicios en tu historial."
+          ? esEspecialista
+            ? "Todavía no has recibido solicitudes de servicio."
+            : "Todavía no tienes servicios en tu historial."
           : "No hay servicios con ese estado.",
-        servicios.length === 0
+        servicios.length === 0 && !esEspecialista
           ? { href: "/especialistas", texto: "Explorar especialistas" }
           : null,
       );
@@ -117,6 +235,22 @@
       }
       if (!respuesta.ok) {
         throw new Error(resultado.error || "No se pudo cargar el historial.");
+      }
+
+      const respuestaPerfil = await fetch("/api/me/profile", {
+        headers: { Accept: "application/json" },
+        credentials: "same-origin",
+      });
+      const perfil = await respuestaPerfil.json();
+      if (!respuestaPerfil.ok) {
+        throw new Error(perfil.error || "No se pudo consultar el perfil.");
+      }
+      esEspecialista = perfil.accountType === "specialist";
+      if (esEspecialista) {
+        titulo.textContent = "Solicitudes recibidas";
+        introduccion.textContent =
+          "Revisa las solicitudes, describe el trabajo y actualiza su estado.";
+        enlaceNuevo.hidden = true;
       }
 
       servicios = resultado.sort((a, b) =>

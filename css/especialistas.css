@@ -1,0 +1,341 @@
+:root {
+  --specialist-ink: #17263c;
+  --specialist-muted: #6d7b90;
+  --specialist-line: #e4eaf2;
+  --specialist-blue: #2463eb;
+  --specialist-page: #f5f8fc;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--specialist-page);
+  color: var(--specialist-ink);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(36, 99, 235, 0.35);
+  outline-offset: 3px;
+}
+
+.specialists-page {
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 38px 0 72px;
+}
+
+.specialists-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(30px, 6vw, 58px);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(166, 218, 255, 0.48), transparent 25%),
+    linear-gradient(120deg, #102d54, #1d5bb0 72%, #3278ce);
+  color: #fff;
+}
+
+.specialists-hero::after {
+  position: absolute;
+  right: 7%;
+  bottom: -120px;
+  width: 260px;
+  height: 260px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  box-shadow: 0 0 0 32px rgba(255, 255, 255, 0.04), 0 0 0 64px rgba(255, 255, 255, 0.035);
+  content: "";
+}
+
+.specialists-hero__eyebrow {
+  margin: 0 0 13px;
+  color: #c4e4ff;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.specialists-hero h1 {
+  max-width: 650px;
+  margin: 0;
+  font-size: clamp(30px, 5vw, 48px);
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.specialists-hero > p:last-child {
+  max-width: 560px;
+  margin: 16px 0 0;
+  color: #e1edfc;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.specialist-filters {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(240px, 1.6fr) minmax(155px, 0.8fr) minmax(175px, 0.9fr) auto;
+  align-items: end;
+  gap: 14px;
+  margin: -22px 24px 34px;
+  padding: 20px;
+  border: 1px solid rgba(222, 230, 240, 0.9);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(20, 45, 80, 0.12);
+}
+
+.specialist-filters label {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  color: #43536b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.specialist-filters input,
+.specialist-filters select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--specialist-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--specialist-ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.specialist-filters input::placeholder {
+  color: #96a2b3;
+}
+
+.specialist-filters button,
+.boton-contratar,
+.boton-secundario {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.specialist-filters button {
+  padding: 0 18px;
+  border: 0;
+  background: var(--specialist-blue);
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.specialist-filters button:hover,
+.boton-contratar:hover {
+  background: #194fca;
+  box-shadow: 0 6px 16px rgba(36, 99, 235, 0.2);
+  transform: translateY(-1px);
+}
+
+.specialist-results {
+  min-height: 220px;
+}
+
+.results-message {
+  margin: 0 0 17px;
+  color: var(--specialist-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lista-especialistas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 20px;
+}
+
+.tarjeta-especialista {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 22px;
+  border: 1px solid var(--specialist-line);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(28, 54, 87, 0.045);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.tarjeta-especialista:hover {
+  transform: translateY(-3px);
+  border-color: #c8d8f6;
+  box-shadow: 0 14px 30px rgba(28, 54, 87, 0.1);
+}
+
+.tarjeta-especialista__identidad {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 19px;
+}
+
+.foto-especialista {
+  display: grid;
+  width: 76px;
+  height: 76px;
+  flex: 0 0 76px;
+  place-items: center;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #dceeff, #b6d6fc);
+  box-shadow: 0 0 0 1px #dce7f5, 0 5px 12px rgba(32, 71, 123, 0.12);
+  color: #28558c;
+  font-size: 22px;
+  font-weight: 750;
+}
+
+.foto-especialista img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tarjeta-especialista__nombre {
+  min-width: 0;
+}
+
+.tarjeta-especialista h2 {
+  overflow-wrap: anywhere;
+  margin: 0 0 5px;
+  font-size: 17px;
+  letter-spacing: -0.015em;
+}
+
+.tarjeta-especialista__profesion {
+  margin: 0;
+  color: var(--specialist-blue);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.especialista-ubicacion {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: #f1f6fc;
+  color: #53647b;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.especialista-ubicacion::before {
+  color: #4b79b7;
+  content: "•";
+  font-size: 16px;
+  line-height: 10px;
+}
+
+.tarjeta-especialista__descripcion {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: 63px;
+  margin: 0 0 20px;
+  color: #637187;
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.acciones-especialista {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: auto;
+}
+
+.boton-contratar,
+.boton-secundario {
+  padding: 0 10px;
+}
+
+.boton-contratar {
+  background: var(--specialist-blue);
+  color: #fff;
+}
+
+.boton-secundario {
+  border: 1px solid #dce5f0;
+  background: #fff;
+  color: #35475f;
+}
+
+.boton-secundario:hover {
+  background: #f4f7fb;
+}
+
+@media (max-width: 860px) {
+  .specialist-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .specialist-filters__query {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .specialists-page {
+    width: min(100% - 24px, 1120px);
+    padding: 22px 0 44px;
+  }
+
+  .specialists-hero {
+    padding: 30px 24px 48px;
+    border-radius: 18px;
+  }
+
+  .specialists-hero > p:last-child {
+    font-size: 14px;
+  }
+
+  .specialist-filters {
+    grid-template-columns: 1fr;
+    gap: 13px;
+    margin: -24px 10px 28px;
+    padding: 16px;
+  }
+
+  .specialist-filters__query {
+    grid-column: auto;
+  }
+
+  .specialist-filters button {
+    width: 100%;
+  }
+
+  .lista-especialistas {
+    gap: 14px;
+  }
+
+  .tarjeta-especialista {
+    padding: 19px;
+  }
+}

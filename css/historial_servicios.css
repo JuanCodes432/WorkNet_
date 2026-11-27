@@ -132,6 +132,61 @@ h1 {
   grid-column: 1 / -1;
 }
 
+.service-actions {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 10px;
+}
+
+.service-actions label {
+  display: grid;
+  gap: 6px;
+  color: #58647b;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.service-actions textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #d8deea;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.service-action {
+  justify-self: start;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #3158c8;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.service-action--secondary {
+  background: #fff;
+  border: 1px solid #d8deea;
+  color: #46536b;
+}
+
+.service-action:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.service-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #a33b3b;
+}
+
 .service-date {
   text-align: right;
   white-space: nowrap;

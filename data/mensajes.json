@@ -74,5 +74,491 @@
     "de": "yo",
     "texto": "me gustaria agendar algo",
     "fecha": "2026-11-22T01:14:19+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "b5262ab6d4b54fefb3471dab226e9b53",
+    "conversacion_id": "1:juan",
+    "remitente_id": 1,
+    "texto": "hola",
+    "fecha": "2026-11-27T20:31:17+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "bf61756132e34a94ba67de98e2fc21a3",
+    "conversacion_id": "1:juan",
+    "remitente_id": 1,
+    "texto": "Quiero concretar un trabajo",
+    "fecha": "2026-11-27T20:31:28+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "2f89ff602f92488ea9810fb9f9f82a61",
+    "conversacion_id": "1:carlos",
+    "remitente_id": 1,
+    "texto": "hola",
+    "fecha": "2026-11-27T20:32:19+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "6d3f72a78858497a8eee74e5c79196f9",
+    "conversacion_id": "1:carlos",
+    "remitente_id": 1,
+    "texto": "Quiero volverte a contratar",
+    "fecha": "2026-11-27T20:32:27+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "c9b890dc97694d5a8ef38ae797802add",
+    "conversacion_id": "1:carlos",
+    "remitente_id": 1,
+    "texto": "Cuanto me cobrarias por algunos trabajos?",
+    "fecha": "2026-11-27T20:32:42+00:00"
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "4c1e7621920c465388375898fcbec676",
+    "participantes": [
+      2,
+      1
+    ],
+    "cliente_id": 2,
+    "cliente_nombre": "Maria",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "",
+    "especialista_cuenta_id": 1,
+    "especialista_id": 11,
+    "nombre": "Juan Jose",
+    "oficio": "Plomero",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "",
+    "inicio": "2026-11-27T20:36:59+00:00",
+    "precio_propuesto": 100000,
+    "propuesto_por": 1,
+    "precio_acordado": 100000,
+    "contrato_id": 10,
+    "acuerdo_confirmado_por": 2
+  },
+  {
+    "tipo": "mensaje",
+    "id": "378979c946504644bd9c290e48a0b576",
+    "conversacion_id": "4c1e7621920c465388375898fcbec676",
+    "remitente_id": 2,
+    "texto": "Hola",
+    "fecha": "2026-11-27T20:37:10+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "c90a99afeded44d284d3a923fb193ee3",
+    "conversacion_id": "4c1e7621920c465388375898fcbec676",
+    "remitente_id": 2,
+    "texto": "Como estas",
+    "fecha": "2026-11-27T20:37:12+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "93274186553b47dfaa19b5464a195b8a",
+    "conversacion_id": "4c1e7621920c465388375898fcbec676",
+    "remitente_id": 2,
+    "texto": "Quiero concretar un servicio",
+    "fecha": "2026-11-27T20:37:17+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "4b77e82a6c814f34bb4a75c6f562ade4",
+    "conversacion_id": "4c1e7621920c465388375898fcbec676",
+    "remitente_id": 2,
+    "texto": "para mañana en la mañana",
+    "fecha": "2026-11-27T20:37:22+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "fecf888014264d1f9001e4d9793aac7e",
+    "conversacion_id": "4c1e7621920c465388375898fcbec676",
+    "remitente_id": 2,
+    "texto": "Cuanto me cobrarias por ello",
+    "fecha": "2026-11-27T20:37:27+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "60da6bf74d17409c9a4d81a82177b797",
+    "conversacion_id": "4c1e7621920c465388375898fcbec676",
+    "remitente_id": 1,
+    "texto": "LIsto seria para mañana",
+    "fecha": "2026-11-27T20:41:01+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "83cead840f0948e593dd132ac210b535",
+    "conversacion_id": "4c1e7621920c465388375898fcbec676",
+    "remitente_id": 1,
+    "texto": "Me puede enviar imagenes para yo poder cotisarle?",
+    "fecha": "2026-11-27T20:41:17+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "propuesta_precio",
+    "id": "fff36a01fce241f083bdbd742e9aa7d0",
+    "conversacion_id": "4c1e7621920c465388375898fcbec676",
+    "remitente_id": 1,
+    "precio": 100000,
+    "texto": "Propuso un precio de $100,000.00 COP.",
+    "fecha": "2026-11-27T20:42:47+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "precio_acordado",
+    "id": "188bee07dc7446f2affc76d700b53c41",
+    "conversacion_id": "4c1e7621920c465388375898fcbec676",
+    "remitente_id": 2,
+    "precio": 100000,
+    "texto": "Aceptó el precio acordado de $100,000.00 COP.",
+    "fecha": "2026-11-27T20:43:41+00:00"
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "6147a24e28684e838220317012c458ac",
+    "participantes": [
+      3,
+      1
+    ],
+    "cliente_id": 3,
+    "cliente_nombre": "mara",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "",
+    "especialista_cuenta_id": 1,
+    "especialista_id": 11,
+    "nombre": "Juan Jose",
+    "oficio": "Plomero",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "",
+    "inicio": "2026-11-27T21:17:20+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null
+  },
+  {
+    "tipo": "mensaje",
+    "id": "33cf7536d1364354bb429c22a88624ca",
+    "conversacion_id": "6147a24e28684e838220317012c458ac",
+    "remitente_id": 3,
+    "texto": "hola",
+    "fecha": "2026-11-27T21:17:29+00:00"
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "1d47b3a93b014a62a4ba406cc7d550d9",
+    "participantes": [
+      3,
+      4
+    ],
+    "cliente_id": 3,
+    "cliente_nombre": "mara",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "",
+    "especialista_cuenta_id": 4,
+    "especialista_id": 14,
+    "nombre": "Roberto Martinez",
+    "oficio": "Electricista",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "",
+    "inicio": "2026-11-27T21:20:26+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null
+  },
+  {
+    "tipo": "mensaje",
+    "id": "ab455e723c4f46bfb6f8540d5fdf3b0c",
+    "conversacion_id": "1d47b3a93b014a62a4ba406cc7d550d9",
+    "remitente_id": 3,
+    "texto": "hola",
+    "fecha": "2026-11-27T21:20:56+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "5b861252a63444f8991bb5956df95ac2",
+    "conversacion_id": "1d47b3a93b014a62a4ba406cc7d550d9",
+    "remitente_id": 3,
+    "texto": "como estas",
+    "fecha": "2026-11-27T21:20:58+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "5d2efc4ba1ff4b0a978273aa61071518",
+    "conversacion_id": "1d47b3a93b014a62a4ba406cc7d550d9",
+    "remitente_id": 3,
+    "texto": "adfafadf",
+    "fecha": "2026-11-27T21:21:03+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "db4164e49f8047ee9fcb076a36d12916",
+    "conversacion_id": "6147a24e28684e838220317012c458ac",
+    "remitente_id": 3,
+    "texto": "hola",
+    "fecha": "2026-11-27T21:21:07+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "55ed1833dd7f4413aae405f3bde82d32",
+    "conversacion_id": "6147a24e28684e838220317012c458ac",
+    "remitente_id": 3,
+    "texto": "afakfjakfad",
+    "fecha": "2026-11-27T21:21:09+00:00"
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "f84a643b73524825aef6cde3b8d4e91b",
+    "participantes": [
+      6,
+      5
+    ],
+    "cliente_id": 6,
+    "cliente_nombre": "juan",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "",
+    "especialista_cuenta_id": 5,
+    "especialista_id": 15,
+    "nombre": "Roben",
+    "oficio": "Plomero",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "/profile-photos/66aac12c4f4b42a789ceb1c997be49e7.webp",
+    "inicio": "2026-11-27T21:27:09+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "d151c20b20434a1dbab81f46839ee083",
+    "participantes": [
+      6,
+      4
+    ],
+    "cliente_id": 6,
+    "cliente_nombre": "juan",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "",
+    "especialista_cuenta_id": 4,
+    "especialista_id": 14,
+    "nombre": "Roberto Martinez",
+    "oficio": "Electricista",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "",
+    "inicio": "2026-11-27T21:28:00+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "7667e8b984f240cdb1f5f9b53f1df308",
+    "participantes": [
+      7,
+      5
+    ],
+    "cliente_id": 7,
+    "cliente_nombre": "JuanJose",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "",
+    "especialista_cuenta_id": 5,
+    "especialista_id": 15,
+    "nombre": "Roben",
+    "oficio": "Plomero",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "/profile-photos/66aac12c4f4b42a789ceb1c997be49e7.webp",
+    "inicio": "2026-11-27T21:51:56+00:00",
+    "precio_propuesto": 500000,
+    "propuesto_por": 5,
+    "precio_acordado": null,
+    "contrato_id": null,
+    "acuerdo_confirmado_por": null
+  },
+  {
+    "tipo": "mensaje",
+    "id": "eebc8cec00904965a9222044333475d2",
+    "conversacion_id": "7667e8b984f240cdb1f5f9b53f1df308",
+    "remitente_id": 7,
+    "texto": "Buenas noches",
+    "fecha": "2026-11-27T21:52:14+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "9a9ce127a20b41ad8d299ab166c87850",
+    "conversacion_id": "7667e8b984f240cdb1f5f9b53f1df308",
+    "remitente_id": 7,
+    "texto": "Como esta don roben",
+    "fecha": "2026-11-27T21:52:21+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "79dbbc6ea0724296a0ae38e2382d4a3f",
+    "conversacion_id": "7667e8b984f240cdb1f5f9b53f1df308",
+    "remitente_id": 7,
+    "texto": "Habria alguna posibilidad de que venga el domingo a mi casa?",
+    "fecha": "2026-11-27T21:52:36+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "50e048deb6324847a89c07e8be272236",
+    "conversacion_id": "7667e8b984f240cdb1f5f9b53f1df308",
+    "remitente_id": 7,
+    "texto": "Ya le adjunto el daño que se genero en mi casa",
+    "fecha": "2026-11-27T21:52:53+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "0ee4569bc8dc44e9a6a46f1ccaae402e",
+    "conversacion_id": "7667e8b984f240cdb1f5f9b53f1df308",
+    "remitente_id": 7,
+    "texto": "muchas gracias",
+    "fecha": "2026-11-27T21:52:55+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "29d25dc745e54873aa4e52652b6d647d",
+    "conversacion_id": "7667e8b984f240cdb1f5f9b53f1df308",
+    "remitente_id": 5,
+    "texto": "SI, si señor",
+    "fecha": "2026-11-27T21:53:46+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "39e40d14e9f849c8b8ab6ba5c3a333e0",
+    "conversacion_id": "7667e8b984f240cdb1f5f9b53f1df308",
+    "remitente_id": 5,
+    "texto": "Eso le costaria mas o menos",
+    "fecha": "2026-11-27T21:53:53+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "73487c31ea46432bbac895bab472a422",
+    "conversacion_id": "7667e8b984f240cdb1f5f9b53f1df308",
+    "remitente_id": 5,
+    "texto": "500K le parece bien?",
+    "fecha": "2026-11-27T21:54:02+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "propuesta_precio",
+    "id": "038d70f6bffc47a4adc101915e026b66",
+    "conversacion_id": "7667e8b984f240cdb1f5f9b53f1df308",
+    "remitente_id": 5,
+    "precio": 500000,
+    "texto": "Propuso un precio de $500,000.00 COP.",
+    "fecha": "2026-11-27T21:54:11+00:00"
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "a1ad01b2a3c7446687aa197d81bee41d",
+    "participantes": [
+      8,
+      9
+    ],
+    "cliente_id": 8,
+    "cliente_nombre": "Angel Dimaria",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "",
+    "especialista_cuenta_id": 9,
+    "especialista_id": 19,
+    "nombre": "Manuel ordoñez",
+    "oficio": "Electricista",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "",
+    "inicio": "2026-11-27T22:07:41+00:00",
+    "precio_propuesto": 200000,
+    "propuesto_por": 9,
+    "precio_acordado": 200000,
+    "contrato_id": 11,
+    "acuerdo_confirmado_por": 8
+  },
+  {
+    "tipo": "mensaje",
+    "id": "5244453e2526472982e58022831df4f8",
+    "conversacion_id": "a1ad01b2a3c7446687aa197d81bee41d",
+    "remitente_id": 8,
+    "texto": "Hola",
+    "fecha": "2026-11-27T22:07:53+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "9fba175a3dec461a9f3a55b2130f900f",
+    "conversacion_id": "a1ad01b2a3c7446687aa197d81bee41d",
+    "remitente_id": 8,
+    "texto": "como estas",
+    "fecha": "2026-11-27T22:07:54+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "251baffb5417498c83693ada5d020b53",
+    "conversacion_id": "a1ad01b2a3c7446687aa197d81bee41d",
+    "remitente_id": 8,
+    "texto": "Tengo un problema con un toma corriente",
+    "fecha": "2026-11-27T22:08:05+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "4716ce9ffe064702aae1da19e2b4c599",
+    "conversacion_id": "a1ad01b2a3c7446687aa197d81bee41d",
+    "remitente_id": 8,
+    "texto": "Y necesito que me ayudes a repartlo",
+    "fecha": "2026-11-27T22:08:12+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "57e55486c9aa4a95ba9450aaace22643",
+    "conversacion_id": "a1ad01b2a3c7446687aa197d81bee41d",
+    "remitente_id": 9,
+    "texto": "Buenos dias",
+    "fecha": "2026-11-27T22:08:57+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "1f6834c9ebbb4751b7658a2708b69324",
+    "conversacion_id": "a1ad01b2a3c7446687aa197d81bee41d",
+    "remitente_id": 9,
+    "texto": "Claro señora",
+    "fecha": "2026-11-27T22:09:01+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "54c7b4e4bc714b74bf8e7c7b33fbd60d",
+    "conversacion_id": "a1ad01b2a3c7446687aa197d81bee41d",
+    "remitente_id": 9,
+    "texto": "Le costaria un total 10000",
+    "fecha": "2026-11-27T22:09:11+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "propuesta_precio",
+    "id": "7d8b3ec03d6d4bb489af73b6bb4a7889",
+    "conversacion_id": "a1ad01b2a3c7446687aa197d81bee41d",
+    "remitente_id": 9,
+    "precio": 200000,
+    "texto": "Propuso un precio de $200,000.00 COP.",
+    "fecha": "2026-11-27T22:09:21+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "precio_acordado",
+    "id": "fe80a0d7c4794a748b3806447cc3d9f5",
+    "conversacion_id": "a1ad01b2a3c7446687aa197d81bee41d",
+    "remitente_id": 8,
+    "precio": 200000,
+    "texto": "Aceptó el precio acordado de $200,000.00 COP.",
+    "fecha": "2026-11-27T22:09:52+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "c6b27d69a7644df38bdbc19e847567ea",
+    "conversacion_id": "a1ad01b2a3c7446687aa197d81bee41d",
+    "remitente_id": 9,
+    "texto": "ok",
+    "fecha": "2026-11-27T22:11:42+00:00"
   }
 ]

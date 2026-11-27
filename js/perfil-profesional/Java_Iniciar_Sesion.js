@@ -8,6 +8,15 @@
   const submitButton = document.querySelector("#login-submit");
   let enviando = false;
 
+  function destinoDespuesDeIniciarSesion() {
+    const destino = new URLSearchParams(window.location.search).get("next");
+    if (!destino) return "/Perfil%20Profesional/Perfil_Profesional.html";
+    const url = new URL(destino, window.location.origin);
+    return url.origin === window.location.origin
+      ? `${url.pathname}${url.search}${url.hash}`
+      : "/Perfil%20Profesional/Perfil_Profesional.html";
+  }
+
   function mostrarMensaje(texto) {
     message.textContent = texto;
     message.hidden = false;
@@ -66,7 +75,7 @@
       }
 
       if (response.ok) {
-        window.location.assign("/Perfil%20Profesional/Perfil_Profesional.html");
+        window.location.assign(destinoDespuesDeIniciarSesion());
         return;
       }
 
@@ -89,7 +98,7 @@
 
   comprobarSesion().then((sesionActiva) => {
     if (sesionActiva) {
-      window.location.assign("/Perfil%20Profesional/Perfil_Profesional.html");
+      window.location.assign(destinoDespuesDeIniciarSesion());
     }
   });
 })();

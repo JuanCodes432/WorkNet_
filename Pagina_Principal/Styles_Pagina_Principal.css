@@ -276,6 +276,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .btn--primary { background: var(--primary); color: var(--white); }
 .btn--primary:hover { background: var(--primary-hover); }
+.btn--secondary {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.btn--secondary:hover:not(:disabled) { background: var(--tint); }
+.btn--secondary:disabled { color: var(--muted); cursor: not-allowed; }
 .btn--lg { height: 46px; padding: 0 20px; }
 .btn--sm { height: 38px; padding: 0 14px; }
 
@@ -389,10 +396,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .card__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-top: auto;
+}
+.card__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
 }
 .card__stats { display: flex; align-items: center; gap: 14px; color: var(--muted); }
 .card__stats .icon { width: 18px; height: 18px; }

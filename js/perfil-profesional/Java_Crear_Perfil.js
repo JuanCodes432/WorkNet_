@@ -4,7 +4,15 @@
   const form = document.querySelector("#create-profile-form");
   const submitButton = document.querySelector("#create-submit");
   const formMessage = document.querySelector("#form-message");
+  const accountTypeSelect = document.querySelector("#account-type");
+  const professionField = document.querySelector("#profession-field");
+  const universityField = document.querySelector("#university-field");
   const citySelect = document.querySelector("#profile-city");
+  const photoInput = document.querySelector("#profile-photo");
+  const photoPreview = document.querySelector("#photo-preview");
+  const photoError = document.querySelector("#photo-error");
+  const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+  let photoPreviewUrl = "";
   let enviando = false;
   let errorCargaCiudades = false;
 
@@ -25,12 +33,6 @@
       input: citySelect,
       error: document.querySelector("#city-error"),
       label: "La ciudad",
-    },
-    university: {
-      input: document.querySelector("#profile-university"),
-      error: document.querySelector("#university-error"),
-      label: "La universidad",
-      isText: true,
     },
     email: {
       input: document.querySelector("#account-email"),
@@ -74,6 +76,22 @@
     });
   }
 
+  function actualizarTipoDeCuenta() {
+    const esEspecialista = accountTypeSelect.value === "specialist";
+    professionField.hidden = !esEspecialista;
+    universityField.hidden = !esEspecialista;
+    campos.profession.input.required = esEspecialista;
+    if (!esEspecialista) {
+      campos.profession.input.value = "";
+      campos.profession.input.setCustomValidity("");
+      campos.profession.input.removeAttribute("aria-invalid");
+      campos.profession.error.textContent = "";
+    }
+    submitButton.textContent = esEspecialista
+      ? "Crear perfil de especialista"
+      : "Crear cuenta de cliente";
+  }
+
   function validarContrasenas() {
     const passwordCampo = campos.password;
     const confirmacionCampo = campos.confirmation;
@@ -101,6 +119,9 @@
     let valido = true;
 
     Object.entries(campos).forEach(([nombre, campo]) => {
+      if (nombre === "profession" && accountTypeSelect.value !== "specialist") {
+        return;
+      }
       const valor = campo.input.value;
       if (campo.isText && !valor.trim()) {
         establecerError(campo, `${campo.label} es obligatorio.`);
@@ -175,6 +196,44 @@
     }
   }
 
+  function validarFoto() {
+    const archivo = photoInput.files[0];
+    photoError.textContent = "";
+    photoInput.removeAttribute("aria-invalid");
+    if (!archivo) return true;
+
+    const tiposPermitidos = ["image/jpeg", "image/png", "image/webp"];
+    if (!tiposPermitidos.includes(archivo.type)) {
+      photoError.textContent = "Selecciona una imagen JPG, PNG o WebP.";
+    } else if (archivo.size > MAX_PHOTO_BYTES) {
+      photoError.textContent = "La imagen debe pesar 5 MB o menos.";
+    } else {
+      return true;
+    }
+    photoInput.setAttribute("aria-invalid", "true");
+    return false;
+  }
+
+  function actualizarVistaPrevia() {
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    photoPreviewUrl = "";
+    photoError.textContent = "";
+    const archivo = photoInput.files[0];
+    if (!archivo) {
+      photoPreview.textContent = "Tu foto";
+      return;
+    }
+    if (!validarFoto()) {
+      photoPreview.textContent = "Tu foto";
+      return;
+    }
+    photoPreviewUrl = URL.createObjectURL(archivo);
+    const imagen = document.createElement("img");
+    imagen.src = photoPreviewUrl;
+    imagen.alt = "";
+    photoPreview.replaceChildren(imagen);
+  }
+
   async function enviarFormulario(event) {
     event.preventDefault();
     if (enviando) return;
@@ -184,31 +243,37 @@
       form.reportValidity();
       return;
     }
+    if (!validarFoto()) {
+      photoInput.focus();
+      return;
+    }
 
     enviando = true;
     submitButton.disabled = true;
     submitButton.textContent = "Creando perfil…";
 
-    const solicitud = {
-      email: campos.email.input.value.trim(),
-      password: campos.password.input.value,
-      profile: {
+    const solicitud = new FormData();
+    solicitud.append("email", campos.email.input.value.trim());
+    solicitud.append("password", campos.password.input.value);
+    solicitud.append("profile", JSON.stringify({
+        accountType: accountTypeSelect.value,
         name: campos.name.input.value.trim(),
         profession: campos.profession.input.value.trim(),
         city: campos.city.input.value,
-        university: campos.university.input.value.trim(),
-      },
-    };
+        university: document.querySelector("#profile-university").value.trim(),
+    }));
+    if (photoInput.files[0]) {
+      solicitud.append("photo", photoInput.files[0]);
+    }
 
     try {
       const response = await fetch("/api/accounts", {
         method: "POST",
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/json",
         },
         credentials: "same-origin",
-        body: JSON.stringify(solicitud),
+        body: solicitud,
       });
 
       let resultado;
@@ -234,7 +299,7 @@
     } finally {
       enviando = false;
       submitButton.disabled = false;
-      submitButton.textContent = "Crear perfil";
+      actualizarTipoDeCuenta();
     }
   }
 
@@ -273,5 +338,8 @@
   }
 
   form.addEventListener("submit", enviarFormulario);
+  accountTypeSelect.addEventListener("change", actualizarTipoDeCuenta);
+  photoInput.addEventListener("change", actualizarVistaPrevia);
+  actualizarTipoDeCuenta();
   iniciarPagina();
 })();

@@ -4,21 +4,24 @@
     "nombre": "Carlos Gómez",
     "profesion": "Plomero",
     "ciudad": "Popayán, Cauca",
-    "descripcion": "Reparación de fugas, cambio de grifos y mantenimiento de tuberías para el hogar."
+    "descripcion": "Reparación de fugas, cambio de grifos y mantenimiento de tuberías para el hogar.",
+    "foto": "/Pagina_Principal/img/carlos-gomez.png"
   },
   {
     "id": 4,
     "nombre": "Juan David Almeria",
     "profesion": "Electricista",
     "ciudad": "Popayán, Cauca",
-    "descripcion": "Instalación de lámparas, revisión de cables, enchufes e interruptores."
+    "descripcion": "Instalación de lámparas, revisión de cables, enchufes e interruptores.",
+    "foto": "/Pagina_Principal/img/juan-david-almeria.png"
   },
   {
     "id": 6,
     "nombre": "David Ruiz",
     "profesion": "Ingeniero de sistemas",
     "ciudad": "Popayán, Cauca",
-    "descripcion": "Soporte para computadores, reparación de software y desarrollo web."
+    "descripcion": "Soporte para computadores, reparación de software y desarrollo web.",
+    "foto": "/Pagina_Principal/img/david-ruiz.png"
   },
   {
     "id": 2,
