@@ -560,5 +560,106 @@
     "remitente_id": 9,
     "texto": "ok",
     "fecha": "2026-11-27T22:11:42+00:00"
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "22442b0771164eb4a9e215d44a1bf680",
+    "participantes": [
+      8,
+      2
+    ],
+    "cliente_id": 8,
+    "cliente_nombre": "Angel Dimaria",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "",
+    "especialista_cuenta_id": 2,
+    "especialista_id": 12,
+    "nombre": "Maria",
+    "oficio": "Doctora",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "",
+    "inicio": "2026-11-27T22:39:36+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null
+  },
+  {
+    "tipo": "mensaje",
+    "id": "f5743d02d03649ed929f645fb656d1db",
+    "conversacion_id": "22442b0771164eb4a9e215d44a1bf680",
+    "remitente_id": 8,
+    "texto": "Hola",
+    "fecha": "2026-11-27T22:39:43+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "ea816732ea244821b15770c255e4e52f",
+    "conversacion_id": "a1ad01b2a3c7446687aa197d81bee41d",
+    "remitente_id": 8,
+    "texto": "esta bien",
+    "fecha": "2026-11-27T22:39:50+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "6fb00d84779e4704bd9839a75c8b9763",
+    "conversacion_id": "a1ad01b2a3c7446687aa197d81bee41d",
+    "remitente_id": 8,
+    "texto": "vale verga",
+    "fecha": "2026-11-28T01:02:17+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "2c564621d27c4615a0d7273c6728a6a6",
+    "conversacion_id": "22442b0771164eb4a9e215d44a1bf680",
+    "remitente_id": 8,
+    "texto": "Como estas?",
+    "fecha": "2026-11-28T01:08:40+00:00"
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "984204ba11f94fc6a0a9101762fb141f",
+    "participantes": [
+      8,
+      4
+    ],
+    "cliente_id": 8,
+    "cliente_nombre": "Angel Dimaria",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "",
+    "especialista_cuenta_id": 4,
+    "especialista_id": 14,
+    "nombre": "Roberto Martinez",
+    "oficio": "Electricista",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "",
+    "inicio": "2026-11-28T01:09:31+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "1da8427b111647bfb86c6a4918822cfe",
+    "participantes": [
+      8,
+      1
+    ],
+    "cliente_id": 8,
+    "cliente_nombre": "Angel Dimaria",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "",
+    "especialista_cuenta_id": 1,
+    "especialista_id": 11,
+    "nombre": "Juan Jose",
+    "oficio": "Plomero",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "",
+    "inicio": "2026-11-28T01:10:29+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null
   }
 ]

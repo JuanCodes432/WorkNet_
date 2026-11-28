@@ -25,9 +25,9 @@ def _crear_paginas(datos, numero):
     precio = f"{datos['precio']:,.0f}".replace(",", ".")
     secciones = [
         _linea("WORKNET", "F2", 20, "0.12 0.27 0.55"),
-        _linea("ACUERDO DE SERVICIO", "F2", 10, "0.38 0.44 0.54"),
+        _linea("CONSTANCIA DE SERVICIO COMPLETADO", "F2", 10, "0.38 0.44 0.54"),
         _linea(""),
-        _linea(f"Recibo de acuerdo REC-{numero}", "F2", 17),
+        _linea(f"Recibo de servicio REC-{numero}", "F2", 17),
         _linea(f"Elaborado el {fecha_elaboracion}", "F1", 10,
                "0.38 0.44 0.54"),
         _linea(""),
@@ -60,10 +60,9 @@ def _crear_paginas(datos, numero):
 
     secciones.extend([
         _linea(""),
-        _linea("Este documento no es un comprobante de pago.", "F2", 10),
-        _linea("Registra únicamente las condiciones del servicio."),
-        _linea("No acredita entrega de dinero ni reemplaza una factura."),
-        _linea("Su generación no implica la aceptación de la otra parte."),
+        _linea("Este documento no es comprobante de pago ni factura.", "F2", 10),
+        _linea("Registra un servicio marcado como completado en WorkNet."),
+        _linea("Los datos corresponden al acuerdo registrado por las partes."),
     ])
 
     paginas = []
@@ -82,7 +81,7 @@ def _crear_paginas(datos, numero):
 
 
 def generar_pdf_recibo(datos, numero):
-    """Construye el PDF del acuerdo usando solo la biblioteca estándar."""
+    """Construye una constancia PDF de servicio completado."""
     paginas = _crear_paginas(datos, numero)
     objetos = [b"", b"", b"", b""]
     ids_paginas = []

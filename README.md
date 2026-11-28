@@ -99,6 +99,8 @@ agrupadas en subcarpetas con el mismo nombre en cada tipo de archivo.
 - `POST /api/me/contratos`: crea una solicitud con el precio previamente
   acordado en el chat.
 - `GET /api/me/contratos`: consulta los servicios de la cuenta activa.
+- `GET /api/me/contratos/<id>/recibo`: descarga la constancia PDF del servicio
+  cuando está completado; solo el cliente del contrato puede descargarla.
 - `PATCH /api/me/contratos/<id>`: el especialista completa la descripción,
   acepta la solicitud y marca el servicio como finalizado.
 - `GET`, `PATCH`, `DELETE /api/contratos/<id>`

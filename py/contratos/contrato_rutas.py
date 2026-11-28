@@ -1,4 +1,6 @@
-from flask import Blueprint, jsonify, request, session
+from io import BytesIO
+
+from flask import Blueprint, jsonify, request, send_file, session
 
 import almacenamiento
 from cuentas.cuenta_gestion import PROFILE_DEFAULTS, fn_obtener_perfil
@@ -20,6 +22,7 @@ from .contrato_gestion import (
     fn_modificar_contrato,
 )
 from .contrato_historial import fn_historial_contratos
+from .contrato_pdf import generar_pdf_recibo
 
 
 contrato_bp = Blueprint("contratos", __name__, url_prefix="/api/contratos")
@@ -333,6 +336,56 @@ def consultar_mi_contrato(contrato_id):
         datos = contrato.a_diccionario()
         datos["mi_rol"] = rol
         return jsonify(datos)
+    except PermissionError as error:
+        return jsonify({"error": str(error)}), 403
+    except LookupError as error:
+        return jsonify({"error": str(error)}), 404
+
+
+@mis_contratos_bp.get("/<int:contrato_id>/recibo")
+def descargar_recibo_servicio_completado(contrato_id):
+    cuenta_id = _cuenta_id_actual()
+    if cuenta_id is None:
+        return _error_sin_sesion()
+    try:
+        contrato = fn_consultar_contrato(contrato_id)
+        rol = _rol_en_contrato(contrato, cuenta_id)
+        if rol != "cliente":
+            return jsonify(
+                {"error": "Solo el cliente puede descargar este recibo."}
+            ), 403
+        if contrato.estado != "completado":
+            return jsonify(
+                {
+                    "error": (
+                        "El recibo estará disponible cuando el servicio "
+                        "esté completado."
+                    )
+                }
+            ), 409
+
+        fecha_completado = contrato.fecha_actualizacion or contrato.fecha_creacion
+        fecha, _, hora = fecha_completado.partition(" ")
+        pdf = generar_pdf_recibo(
+            {
+                "cliente": contrato.cliente,
+                "especialista": contrato.especialista,
+                "servicio": contrato.servicio,
+                "alcance": contrato.descripcion,
+                "fecha": fecha,
+                "hora": hora,
+                "direccion": "No registrada",
+                "precio": contrato.precio,
+                "condiciones": "Servicio registrado como completado en WorkNet.",
+            },
+            contrato.id,
+        )
+        return send_file(
+            BytesIO(pdf),
+            mimetype="application/pdf",
+            as_attachment=True,
+            download_name=f"recibo-worknet-{contrato.id}.pdf",
+        )
     except PermissionError as error:
         return jsonify({"error": str(error)}), 403
     except LookupError as error:

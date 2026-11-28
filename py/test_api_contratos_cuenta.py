@@ -140,6 +140,58 @@ class ApiContratosCuentaTests(unittest.TestCase):
         )
         self.assertEqual(respuesta.status_code, 404)
 
+    def test_cliente_descarga_recibo_pdf_al_completarse_el_servicio(self):
+        self.contrato.estado = "completado"
+        with self.cliente.session_transaction() as sesion:
+            sesion["cuenta_id"] = 17
+        with (
+            patch(
+                "contratos.contrato_rutas.fn_consultar_contrato",
+                return_value=self.contrato,
+            ),
+            patch(
+                "contratos.contrato_rutas.generar_pdf_recibo",
+                return_value=b"%PDF-1.4\n",
+            ) as generar_pdf,
+        ):
+            respuesta = self.cliente.get("/api/me/contratos/501/recibo")
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.mimetype, "application/pdf")
+        self.assertIn(
+            "recibo-worknet-501.pdf",
+            respuesta.headers["Content-Disposition"],
+        )
+        self.assertEqual(respuesta.data, b"%PDF-1.4\n")
+        self.assertEqual(generar_pdf.call_args.args[1], 501)
+
+    def test_no_se_descarga_recibo_antes_de_completar_el_servicio(self):
+        with self.cliente.session_transaction() as sesion:
+            sesion["cuenta_id"] = 17
+        with patch(
+            "contratos.contrato_rutas.fn_consultar_contrato",
+            return_value=self.contrato,
+        ):
+            respuesta = self.cliente.get("/api/me/contratos/501/recibo")
+
+        self.assertEqual(respuesta.status_code, 409)
+
+    def test_especialista_no_puede_descargar_recibo_del_cliente(self):
+        self.contrato.estado = "completado"
+        with (
+            patch(
+                "contratos.contrato_rutas.fn_consultar_contrato",
+                return_value=self.contrato,
+            ),
+            patch(
+                "contratos.contrato_rutas.buscar_especialista",
+                return_value=self.especialista,
+            ),
+        ):
+            respuesta = self.cliente.get("/api/me/contratos/501/recibo")
+
+        self.assertEqual(respuesta.status_code, 403)
+
 
 if __name__ == "__main__":
     unittest.main()

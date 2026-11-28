@@ -97,6 +97,14 @@
       });
       tarjeta.append(cancelar);
     }
+    if (servicio.mi_rol === "cliente" && servicio.estado === "completado") {
+      const recibo = document.createElement("button");
+      recibo.type = "button";
+      recibo.className = "service-action service-action--secondary";
+      recibo.textContent = "Descargar recibo";
+      recibo.addEventListener("click", () => descargarRecibo(servicio, recibo));
+      tarjeta.append(recibo);
+    }
     return tarjeta;
   }
 
@@ -188,6 +196,55 @@
       mensaje.setAttribute("role", "alert");
       mensaje.textContent = error.message;
       boton.closest(".service-card").append(mensaje);
+      boton.disabled = false;
+    }
+  }
+
+  async function descargarRecibo(servicio, boton) {
+    boton.disabled = true;
+    try {
+      const respuesta = await fetch(
+        `/api/me/contratos/${encodeURIComponent(servicio.id)}/recibo`,
+        { headers: { Accept: "application/pdf" }, credentials: "same-origin" },
+      );
+      if (!respuesta.ok) {
+        let detalle = null;
+        try {
+          detalle = await respuesta.json();
+        } catch {
+          detalle = null;
+        }
+        const mensajeError = detalle?.error || (
+          respuesta.status === 404
+            ? "El servidor de esta página no reconoce la ruta de recibos. Abre WorkNet " +
+              "desde http://127.0.0.1:5000 (no desde Live Server) e inicia el backend " +
+              "con ./.venv/bin/python py/api.py desde la raíz del proyecto."
+            : `No se pudo descargar el recibo (HTTP ${respuesta.status}).`
+        );
+        throw new Error(mensajeError);
+      }
+      if (!(respuesta.headers.get("Content-Type") || "").includes("application/pdf")) {
+        throw new Error("El servidor no devolvió un recibo PDF válido.");
+      }
+
+      const archivo = await respuesta.blob();
+      const url = URL.createObjectURL(archivo);
+      const enlace = document.createElement("a");
+      enlace.href = url;
+      enlace.download = `recibo-worknet-${servicio.id}.pdf`;
+      document.body.append(enlace);
+      enlace.click();
+      enlace.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      const mensaje = document.createElement("p");
+      mensaje.className = "service-error";
+      mensaje.setAttribute("role", "alert");
+      mensaje.textContent = error instanceof Error
+        ? error.message
+        : "No se pudo descargar el recibo.";
+      boton.closest(".service-card").append(mensaje);
+    } finally {
       boton.disabled = false;
     }
   }

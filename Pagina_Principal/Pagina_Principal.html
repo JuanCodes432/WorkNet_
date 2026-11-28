@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/navegacion.css">
   <link rel="stylesheet" href="Styles_Pagina_Principal.css">
+  <link rel="stylesheet" href="../css/publicidad.css">
 </head>
 <body>
 
@@ -78,7 +79,13 @@
     </div>
   </header>
 
-  <main class="page">
+  <div class="page-ad-layout">
+    <aside class="ad-rail ad-rail--left" aria-label="Publicidad">
+      <img class="material-ad__image" src="/img/publicidad/anuncio-crecimiento.png"
+        alt="Anuncio: haz crecer tu negocio con estrategias profesionales" loading="lazy" decoding="async">
+    </aside>
+
+    <main class="page page-ad-layout__main">
 
     <!-- Bienvenida -->
     <section class="welcome" aria-labelledby="welcome-title">
@@ -159,7 +166,9 @@
       </p>
     </aside>
 
-  </main>
+    </main>
+
+  </div>
 
   <script src="Java_Pagina_Principal.js"></script>
   <script src="../js/navegacion_cuenta.js" defer></script>

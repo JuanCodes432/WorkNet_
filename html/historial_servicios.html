@@ -6,6 +6,7 @@
   <title>Historial de servicios | WorkNet</title>
   <link rel="stylesheet" href="/css/navegacion.css">
   <link rel="stylesheet" href="/css/historial_servicios.css">
+  <link rel="stylesheet" href="/css/publicidad.css">
 </head>
 <body>
   <nav class="worknet-nav" aria-label="Navegación principal">
@@ -22,37 +23,45 @@
   </nav>
   <script src="/js/navegacion_cuenta.js" defer></script>
 
-  <main class="services-page">
-    <header class="services-heading">
-      <div>
-        <p class="eyebrow">TU ACTIVIDAD</p>
-        <h1>Historial de servicios</h1>
-        <p id="services-intro">Consulta los servicios que has solicitado y el estado de cada uno.</p>
-      </div>
-      <a class="new-service" id="new-service" href="/especialistas">＋ Solicitar un servicio</a>
-    </header>
+  <div class="page-ad-layout">
+    <aside class="ad-rail ad-rail--left" aria-label="Publicidad">
+      <img class="material-ad__image" src="/img/publicidad/anuncio-crecimiento.png"
+        alt="Anuncio: haz crecer tu negocio con estrategias profesionales" loading="lazy" decoding="async">
+    </aside>
 
-    <section class="services-panel" aria-labelledby="services-title">
-      <div class="panel-heading">
+    <main class="services-page page-ad-layout__main">
+      <header class="services-heading">
         <div>
-          <h2 id="services-title">Mis servicios</h2>
-          <p id="services-count" aria-live="polite">Cargando servicios…</p>
+          <p class="eyebrow">TU ACTIVIDAD</p>
+          <h1>Historial de servicios</h1>
+          <p id="services-intro">Consulta los servicios que has solicitado y el estado de cada uno.</p>
         </div>
-        <label class="filter-label" for="filter-status">Filtrar por estado</label>
-        <select id="filter-status">
-          <option value="">Todos los estados</option>
-          <option value="pendiente">Pendiente</option>
-          <option value="activo">Activo</option>
-          <option value="completado">Completado</option>
-          <option value="cancelado">Cancelado</option>
-          <option value="rechazado">Rechazado</option>
-        </select>
-      </div>
-      <div id="services-list" class="services-list" aria-live="polite">
-        <p class="message">Cargando servicios…</p>
-      </div>
-    </section>
-  </main>
+        <a class="new-service" id="new-service" href="/especialistas">＋ Solicitar un servicio</a>
+      </header>
+
+      <section class="services-panel" aria-labelledby="services-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="services-title">Mis servicios</h2>
+            <p id="services-count" aria-live="polite">Cargando servicios…</p>
+          </div>
+          <label class="filter-label" for="filter-status">Filtrar por estado</label>
+          <select id="filter-status">
+            <option value="">Todos los estados</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="activo">Activo</option>
+            <option value="completado">Completado</option>
+            <option value="cancelado">Cancelado</option>
+            <option value="rechazado">Rechazado</option>
+          </select>
+        </div>
+        <div id="services-list" class="services-list" aria-live="polite">
+          <p class="message">Cargando servicios…</p>
+        </div>
+      </section>
+    </main>
+
+  </div>
 
   <script src="/js/historial_servicios.js" defer></script>
 </body>
