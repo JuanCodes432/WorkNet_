@@ -79,7 +79,10 @@ def create_app():
 
     @flask_app.get("/historial-contratos")
     def pagina_historial_contratos():
-        return redirect("/historial-servicios")
+        return send_from_directory(
+            RAIZ_PROYECTO / "html",
+            "historial_contratos.html",
+        )
 
     @flask_app.get("/historial-servicios")
     def pagina_historial_servicios():

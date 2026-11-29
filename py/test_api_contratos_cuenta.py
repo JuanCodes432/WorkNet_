@@ -129,11 +129,18 @@ class ApiContratosCuentaTests(unittest.TestCase):
         self.assertEqual(respuesta.status_code, 400)
         self.assertIn("descripción", respuesta.get_json()["error"])
 
-    def test_rutas_antiguas_de_contratos_redirigen_al_historial_de_servicios(self):
-        for ruta in ("/contrato", "/historial-contratos"):
-            respuesta = self.cliente.get(ruta)
-            self.assertEqual(respuesta.status_code, 302)
-            self.assertEqual(respuesta.headers["Location"], "/historial-servicios")
+    def test_ruta_antigua_de_contrato_redirige_al_historial_de_servicios(self):
+        respuesta = self.cliente.get("/contrato")
+
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(respuesta.headers["Location"], "/historial-servicios")
+
+    def test_historial_de_recibos_sirve_su_pagina(self):
+        respuesta = self.cliente.get("/historial-contratos")
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn("Historial de recibos", respuesta.get_data(as_text=True))
+        respuesta.close()
 
     def _datos_recibo(self):
         return {
