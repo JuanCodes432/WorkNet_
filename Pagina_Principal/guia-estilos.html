@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía de estilos · WorkNet</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <style>
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: var(--fuente);
+      font-size: var(--texto-cuerpo);
+    }
+
+    .guia {
+      width: min(var(--ancho-contenido-guia), calc(100% - var(--margen-guia-escritorio)));
+      margin: 0 auto;
+      padding: var(--espacio-8) 0 var(--espacio-9);
+    }
+
+    .guia__encabezado {
+      margin-bottom: var(--espacio-7);
+    }
+
+    .guia__encabezado h1 {
+      margin: 0 0 var(--espacio-2);
+      font-size: var(--texto-titulo-pagina);
+      line-height: 1.2;
+    }
+
+    .guia__encabezado p,
+    .guia__nota {
+      margin: 0;
+      color: var(--texto-suave);
+      line-height: 1.6;
+    }
+
+    .guia__seccion {
+      display: grid;
+      gap: var(--espacio-4);
+      margin-top: var(--espacio-7);
+    }
+
+    .guia__seccion > h2 {
+      margin: 0;
+      font-size: var(--texto-titulo-seccion);
+    }
+
+    .guia__muestra {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--espacio-3);
+    }
+
+    .guia__rejilla {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--espacio-4);
+    }
+
+    .guia__rejilla--estados {
+      grid-template-columns: repeat(auto-fit, minmax(var(--ancho-tarjeta-guia), 1fr));
+    }
+
+    .guia__campo {
+      max-width: var(--ancho-campo-guia);
+    }
+
+    .guia__enlace {
+      display: inline-flex;
+      align-items: center;
+      color: var(--azul);
+      font-size: var(--texto-boton);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .guia__enlace:hover {
+      text-decoration: underline;
+    }
+
+    .guia__tarjeta-demo {
+      display: grid;
+      gap: var(--espacio-2);
+    }
+
+    .guia__dialogo-demo {
+      padding: var(--espacio-5);
+      border: var(--borde-ancho) solid var(--borde);
+      border-radius: var(--radio-tarjeta);
+      background: var(--blanco);
+    }
+
+    .guia__dialogo-demo h3 {
+      margin: 0 0 var(--espacio-2);
+      font-size: var(--texto-cuerpo);
+    }
+
+    .guia__dialogo-demo p {
+      margin: 0 0 var(--espacio-4);
+      color: var(--texto-suave);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 600px) {
+      .guia {
+        width: min(100% - var(--margen-guia-movil), var(--ancho-contenido-guia));
+        padding-top: var(--espacio-6);
+      }
+
+      .guia__rejilla {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="guia">
+    <header class="guia__encabezado">
+      <h1>Sistema visual WorkNet</h1>
+      <p>Componentes base para mantener una experiencia clara, consistente y accesible.</p>
+    </header>
+
+    <section class="guia__seccion" aria-labelledby="botones-title">
+      <h2 id="botones-title">Botones y enlaces</h2>
+      <div class="wn-card guia__muestra">
+        <button class="wn-button wn-button--primary" type="button">Primario</button>
+        <button class="wn-button wn-button--secondary" type="button">Secundario</button>
+        <a class="wn-button wn-button--link" href="#campos">Enlace</a>
+        <button class="wn-button wn-button--danger" type="button">Peligro</button>
+        <button class="wn-button wn-button--primary wn-button--large" type="button">Acción principal</button>
+        <button class="wn-button wn-button--secondary" type="button" disabled>Deshabilitado</button>
+        <button class="wn-button wn-button--primary" type="button" aria-busy="true">
+          <span class="wn-spinner" aria-hidden="true"></span>
+          Cargando
+        </button>
+      </div>
+      <p class="guia__nota">Usa Tab para revisar el foco visible y el anillo azul de los controles.</p>
+    </section>
+
+    <section class="guia__seccion" aria-labelledby="tarjetas-title">
+      <h2 id="tarjetas-title">Tarjeta, chips y estados</h2>
+      <div class="guia__rejilla">
+        <article class="wn-card guia__tarjeta-demo">
+          <h3 class="wn-card__title">Tarjeta de ejemplo</h3>
+          <p class="wn-card__body">Contenedor blanco con borde suave, radio de 18 px y sombra discreta.</p>
+          <div class="guia__muestra" aria-label="Filtros de ejemplo">
+            <button class="wn-chip" type="button" aria-pressed="true">Todos</button>
+            <button class="wn-chip" type="button" aria-pressed="false">Activos</button>
+            <button class="wn-chip" type="button" aria-pressed="false">Completados</button>
+          </div>
+        </article>
+        <article class="wn-card guia__tarjeta-demo">
+          <h3 class="wn-card__title">Etiquetas de estado</h3>
+          <div class="guia__muestra">
+            <span class="wn-status wn-status--pending">Pendiente</span>
+            <span class="wn-status wn-status--active">Activo</span>
+            <span class="wn-status wn-status--completed">Completado</span>
+            <span class="wn-status wn-status--cancelled">Cancelado</span>
+            <span class="wn-status wn-status--success">Éxito</span>
+            <span class="wn-status wn-status--warning">Advertencia</span>
+            <span class="wn-status wn-status--error">Error</span>
+          </div>
+          <p class="guia__nota">Estados suaves: azul para activo, ámbar para pendiente/advertencia, verde para éxito/completado, gris para cancelado y rojo para error.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="guia__seccion" id="campos" aria-labelledby="campos-title">
+      <h2 id="campos-title">Campos de formulario</h2>
+      <div class="wn-card guia__rejilla">
+        <label class="wn-field guia__campo">
+          <span class="wn-field__label">Nombre del servicio</span>
+          <input class="wn-input" type="text" placeholder="Ej. Reparación de una fuga">
+          <span class="wn-field__help">Describe brevemente el trabajo acordado.</span>
+        </label>
+        <label class="wn-field guia__campo">
+          <span class="wn-field__label">Estado</span>
+          <select class="wn-select">
+            <option>Selecciona una opción</option>
+            <option>Pendiente</option>
+            <option>Completado</option>
+          </select>
+          <span class="wn-field__help">Elige el estado actual.</span>
+        </label>
+        <label class="wn-field guia__campo">
+          <span class="wn-field__label">Descripción</span>
+          <textarea class="wn-textarea" placeholder="Añade los detalles necesarios"></textarea>
+        </label>
+        <div class="wn-field guia__campo">
+          <label class="wn-field__label" for="campo-error">Correo electrónico</label>
+          <input class="wn-input" id="campo-error" type="email" aria-invalid="true" aria-describedby="ayuda-error">
+          <p class="wn-field__error" id="ayuda-error" role="alert">Escribe una dirección de correo válida.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="guia__seccion" aria-labelledby="listas-title">
+      <h2 id="listas-title">Listas, tablas y paginación</h2>
+      <div class="guia__rejilla">
+        <ul class="wn-list wn-card" aria-label="Lista de ejemplo">
+          <li class="wn-list__item">Servicio de plomería</li>
+          <li class="wn-list__item">Instalación eléctrica</li>
+          <li class="wn-list__item">Revisión de equipos</li>
+        </ul>
+        <div class="wn-table-wrap">
+          <table class="wn-table">
+            <thead>
+              <tr><th scope="col">Servicio</th><th scope="col">Estado</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Reparación de fuga</td><td><span class="wn-status wn-status--completed">Completado</span></td></tr>
+              <tr><td>Revisión de instalación</td><td><span class="wn-status wn-status--pending">Pendiente</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <nav class="wn-pagination" aria-label="Paginación de ejemplo">
+        <span>Mostrando 1–2 de 10</span>
+        <button type="button">Mostrar más</button>
+      </nav>
+    </section>
+
+    <section class="guia__seccion" aria-labelledby="avisos-title">
+      <h2 id="avisos-title">Avisos y estados de pantalla</h2>
+      <div class="wn-toast" role="status">
+        <span>Los cambios se guardaron correctamente.</span>
+        <button class="wn-toast__close" type="button" aria-label="Cerrar aviso">×</button>
+      </div>
+      <div class="guia__rejilla guia__rejilla--estados">
+        <section class="wn-state" aria-labelledby="vacio-title">
+          <span class="wn-state__icon" aria-hidden="true">⌕</span>
+          <h3 class="wn-state__title" id="vacio-title">Aún no hay resultados</h3>
+          <p class="wn-state__message">Prueba con otros términos o amplía la búsqueda.</p>
+          <button class="wn-button wn-button--secondary" type="button">Buscar especialistas</button>
+        </section>
+        <section class="wn-state" aria-label="Contenido cargando" aria-busy="true">
+          <span class="wn-skeleton wn-skeleton--title" aria-hidden="true"></span>
+          <span class="wn-skeleton wn-skeleton--text" aria-hidden="true"></span>
+          <span class="wn-skeleton wn-skeleton--text" aria-hidden="true"></span>
+          <span class="wn-state__message">Cargando información…</span>
+        </section>
+        <section class="wn-state" aria-labelledby="error-title">
+          <span class="wn-status wn-status--error">Error</span>
+          <h3 class="wn-state__title" id="error-title">No se pudo cargar la información</h3>
+          <p class="wn-state__message">Comprueba tu conexión e inténtalo de nuevo.</p>
+          <button class="wn-button wn-button--secondary" type="button">Reintentar</button>
+        </section>
+      </div>
+    </section>
+
+    <section class="guia__seccion" aria-labelledby="dialogo-title">
+      <h2 id="dialogo-title">Confirmación de acción destructiva</h2>
+      <div class="guia__dialogo-demo">
+        <h3>¿Eliminar este elemento?</h3>
+        <p>Esta acción no se puede deshacer. Revisa antes de continuar.</p>
+        <button class="wn-button wn-button--danger" id="abrir-dialogo" type="button">Vista previa del diálogo</button>
+      </div>
+    </section>
+
+    <dialog class="wn-dialog" id="dialogo-confirmacion" aria-labelledby="dialogo-confirmacion-title">
+      <form method="dialog">
+        <header class="wn-dialog__header">
+          <h2 class="wn-dialog__title" id="dialogo-confirmacion-title">¿Eliminar este elemento?</h2>
+          <button class="wn-dialog__close" type="submit" aria-label="Cerrar diálogo">×</button>
+        </header>
+        <p class="wn-dialog__body">Esta acción no se puede deshacer. ¿Quieres continuar?</p>
+        <div class="wn-dialog__actions">
+          <button class="wn-button wn-button--secondary" type="submit">Cancelar</button>
+          <button class="wn-button wn-button--danger" type="submit" value="confirmar">Eliminar</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script>
+    const dialogoConfirmacion = document.querySelector("#dialogo-confirmacion");
+    document.querySelector("#abrir-dialogo").addEventListener("click", () => {
+      dialogoConfirmacion.showModal();
+    });
+    document.addEventListener("keydown", (evento) => {
+      if (evento.key === "Escape" && dialogoConfirmacion.open) {
+        dialogoConfirmacion.close();
+      }
+    });
+  </script>
+</body>
+</html>

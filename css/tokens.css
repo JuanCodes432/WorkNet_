@@ -1,0 +1,93 @@
+:root {
+  --fondo: #f5f7fb;
+  --blanco: #ffffff;
+  --borde: #e7ecf3;
+  --texto: #17263c;
+  --texto-suave: #6d7b90;
+  --texto-claro: #a1adbf;
+  --azul: #2463eb;
+  --azul-claro: #edf3ff;
+  --avatar: #e3f4fc;
+  --cuenta: #f9fafd;
+  --estrella: #f6b73c;
+
+  --fuente: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sombra-tarjeta: 0 4px 20px rgba(30, 59, 104, 0.06);
+  --anillo-foco: 0 0 0 3px rgba(36, 99, 235, 0.24);
+  --fondo-modal: rgba(23, 38, 60, 0.48);
+
+  --texto-titulo-pagina: 28px;
+  --texto-titulo-seccion: 22px;
+  --texto-titulo-tarjeta: 18px;
+  --texto-cuerpo: 13px;
+  --texto-boton: 13px;
+  --texto-secundario: 12px;
+  --texto-detalle: 11px;
+
+  --radio-tarjeta: 18px;
+  --radio-bloque: 24px;
+  --radio-boton: 12px;
+  --radio-chip: 8px;
+  --radio-circulo: 999px;
+
+  --borde-ancho: 1px;
+  --borde-icono-ancho: 2px;
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 20px;
+  --espacio-6: 24px;
+  --espacio-7: 28px;
+  --espacio-8: 32px;
+  --espacio-9: 40px;
+  --espacio-10: 48px;
+
+  --alto-boton: 38px;
+  --alto-boton-grande: 46px;
+  --alto-campo: 44px;
+  --alto-chip: 30px;
+  --alto-etiqueta: 26px;
+  --alto-control-icono: 32px;
+  --alto-icono-estado: 44px;
+  --alto-textarea: 96px;
+  --alto-esqueleto: 16px;
+  --alto-esqueleto-titulo: 22px;
+  --ancho-spinner: 16px;
+  --ancho-dialogo: 440px;
+  --ancho-contenido-guia: 1120px;
+  --ancho-campo-guia: 520px;
+  --ancho-tarjeta-guia: 220px;
+  --margen-guia-movil: 32px;
+  --margen-guia-escritorio: 48px;
+  --desplazamiento-hover: -1px;
+  --duracion-spinner: 700ms;
+  --duracion-esqueleto: 1.4s;
+  --duracion-reducida: 0.01ms;
+  --duracion-transicion: 180ms;
+
+  --estado-activo-texto: #1d4ed8;
+  --estado-activo-fondo: #edf3ff;
+  --estado-activo-borde: #bfd2ff;
+  --estado-pendiente-texto: #815600;
+  --estado-pendiente-fondo: #fff5d9;
+  --estado-pendiente-borde: #f0d48a;
+  --estado-completado-texto: #176b45;
+  --estado-completado-fondo: #eaf7ef;
+  --estado-completado-borde: #b9dfc5;
+  --estado-cancelado-texto: #586579;
+  --estado-cancelado-fondo: #f0f2f5;
+  --estado-cancelado-borde: #d7dde6;
+  --estado-exito-texto: #176b45;
+  --estado-exito-fondo: #eaf7ef;
+  --estado-exito-borde: #b9dfc5;
+  --estado-advertencia-texto: #815600;
+  --estado-advertencia-fondo: #fff5d9;
+  --estado-advertencia-borde: #f0d48a;
+  --estado-error-texto: #a52822;
+  --estado-error-fondo: #fff0ee;
+  --estado-error-borde: #edc3bf;
+
+  --esqueleto-base: #edf0f5;
+  --esqueleto-brillo: #f8f9fb;
+}
