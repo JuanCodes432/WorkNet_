@@ -3,23 +3,8 @@
    Estilos copiados del diseño de Figma.
    ========================================================= */
 
-/* ---------- Variables: colores y valores sacados de Figma ----------
-   Si cambia un color en Figma, se cambia SOLO aquí. */
 :root {
-  --texto: #17263c;
-  --texto-suave: #6d7b90;
-  --texto-claro: #a1adbf;
-  --fondo: #f5f7fb;
-  --fondo-tarjeta: #ffffff;
-  --fondo-suave: #f9fafd;
-  --borde: #e7ecf3;
-  --marca: #1957d2; /* azul de la marca Worknet (el de la maleta del logo original) */
-  --primario: #2463eb;
-  --primario-claro: #edf3ff;
-  --celeste: #e3f4fc;
-  --estrella: #f6b73c;
-
-  font-family: "Inter", Arial, sans-serif;
+  font-family: var(--fuente);
   font-synthesis: none;
   color: var(--texto);
   background: var(--fondo);
@@ -67,9 +52,11 @@ h3 {
 
 button:focus-visible,
 select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
 a:focus-visible {
-  outline: 3px solid rgb(36 99 235 / 24%);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--anillo-foco);
 }
 
 /* ---------- Estructura general: barra lateral + contenido ---------- */
@@ -380,9 +367,10 @@ a:focus-visible {
 .professional-card,
 .summary-card,
 .review-card {
-  border: 1px solid var(--borde);
-  border-radius: 18px;
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
   background: var(--fondo-tarjeta);
+  box-shadow: var(--sombra-tarjeta);
 }
 
 /* ---------- Tarjeta del profesional ---------- */
@@ -494,7 +482,7 @@ a:focus-visible {
 
 .button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgb(36 99 235 / 10%);
+  box-shadow: var(--sombra-tarjeta);
 }
 
 .button.secondary {
@@ -506,7 +494,7 @@ a:focus-visible {
 .button.primary {
   border: 1px solid var(--primario);
   background: var(--primario);
-  color: #fff;
+  color: var(--blanco);
 }
 
 .review-count {
@@ -658,17 +646,17 @@ a:focus-visible {
   padding: 10px 16px;
   border-radius: 10px;
   background: var(--primario);
-  color: #fff;
+  color: var(--blanco);
   font-size: 13px;
   font-weight: 600;
 }
 
 .review-form-message {
-  color: #18794e;
+  color: var(--estado-exito-texto);
 }
 
 .review-form-message.error {
-  color: #b42318;
+  color: var(--estado-error-texto);
 }
 
 /* ---------- Filtros ---------- */
@@ -816,17 +804,17 @@ a:focus-visible {
 }
 
 .review-action.delete {
-  color: #b42318;
+  color: var(--estado-error-texto);
 }
 
 .review-action.delete:hover {
-  background: #fff1f0;
+  background: var(--estado-error-fondo);
 }
 
 .review-action.save {
   border-color: var(--primario);
   background: var(--primario);
-  color: #fff;
+  color: var(--blanco);
 }
 
 .review-edit-form {
@@ -922,11 +910,11 @@ a:focus-visible {
   max-width: calc(100vw - 48px);
   padding: 13px 18px;
   transform: translateY(18px);
-  border: 1px solid #d9e3f4;
+  border: var(--borde-ancho) solid var(--borde);
   border-radius: 12px;
   background: var(--texto);
-  box-shadow: 0 14px 40px rgb(23 38 60 / 18%);
-  color: #fff;
+  box-shadow: var(--sombra-dialogo);
+  color: var(--blanco);
   font-weight: 500;
   font-size: 13px;
   opacity: 0;
@@ -993,7 +981,7 @@ a:focus-visible {
     border: 1px solid var(--borde);
     border-radius: 12px;
     background: var(--fondo-tarjeta);
-    box-shadow: 0 6px 20px rgb(23 38 60 / 8%);
+    box-shadow: var(--sombra-tarjeta);
   }
 
   .mobile-menu-button span {
@@ -1012,7 +1000,7 @@ a:focus-visible {
 
   .sidebar.open {
     transform: translateX(0);
-    box-shadow: 14px 0 40px rgb(23 38 60 / 12%);
+    box-shadow: var(--sombra-dialogo);
   }
 
   .menu-backdrop.visible {
@@ -1021,7 +1009,7 @@ a:focus-visible {
     inset: 0;
     display: block;
     border: 0;
-    background: rgb(23 38 60 / 22%);
+    background: var(--fondo-modal);
   }
 
   .main-area {

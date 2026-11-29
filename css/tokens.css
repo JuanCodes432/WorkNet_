@@ -11,6 +11,13 @@
   --cuenta: #f9fafd;
   --estrella: #f6b73c;
 
+  --fondo-tarjeta: var(--blanco);
+  --fondo-suave: var(--cuenta);
+  --marca: var(--azul);
+  --primario: var(--azul);
+  --primario-claro: var(--azul-claro);
+  --celeste: var(--avatar);
+
   --fuente: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --sombra-tarjeta: 0 4px 20px rgba(30, 59, 104, 0.06);
   --sombra-dialogo: 0 20px 60px rgba(23, 38, 60, 0.2);

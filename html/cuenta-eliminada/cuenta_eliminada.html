@@ -4,27 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cuenta eliminada · WorkNet</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/componentes.css">
   <link rel="stylesheet" href="../../css/cuenta-eliminada/Styles_cuenta_eliminada.css">
-  <link rel="stylesheet" href="../../css/navegacion.css">
 </head>
 <body>
-  <nav class="worknet-nav" aria-label="Navegación principal">
-    <a class="worknet-nav__brand" href="/">WorkNet</a>
-    <div class="worknet-nav__links">
-      <a href="/">Inicio</a>
-      <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
-      <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session>Perfil</a>
-      <a href="/Perfil%20Profesional/Crear_Perfil.html" data-worknet-guest>Crear perfil</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-guest>Iniciar sesión</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-logout>Cerrar sesión</a>
-    </div>
-    <script src="../../js/navegacion_cuenta.js" defer></script>
-  </nav>
   <header class="encabezado">
     <a class="encabezado__marca" href="/" aria-label="Worknet, ir al inicio">Worknet</a>
     <a class="encabezado__enlace-ayuda" href="/Cuenta%20Eliminada/seccion_no_disponible.html">Centro de ayuda</a>
@@ -34,9 +18,9 @@
     <section class="tarjeta-confirmacion" aria-labelledby="titulo-confirmacion">
       <div class="tarjeta-confirmacion__icono" aria-hidden="true">
         <svg viewBox="0 0 80 80" width="80" height="80" xmlns="http://www.w3.org/2000/svg" focusable="false">
-          <circle cx="40" cy="40" r="40" fill="#EDF3FF"/>
-          <circle cx="40" cy="40" r="19" fill="none" stroke="#2463EB" stroke-width="1.6"/>
-          <path d="M31.5 40.5 L37.5 46.5 L49 34.5" fill="none" stroke="#2463EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="40" cy="40" r="40" fill="var(--azul-claro)"/>
+          <circle cx="40" cy="40" r="19" fill="none" stroke="var(--azul)" stroke-width="1.6"/>
+          <path d="M31.5 40.5 L37.5 46.5 L49 34.5" fill="none" stroke="var(--azul)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
 
@@ -54,7 +38,7 @@
       </div>
 
       <div class="tarjeta-confirmacion__acciones">
-        <a class="boton-principal" id="boton-volver-al-inicio" href="/">Volver al inicio</a>
+        <a class="wn-button wn-button--primary wn-button--large boton-principal" id="boton-volver-al-inicio" href="/">Volver al inicio</a>
         <p class="tarjeta-confirmacion__despedida">Gracias por el tiempo que compartiste con nosotros.</p>
       </div>
     </section>
@@ -66,13 +50,13 @@
   </main>
 
   <footer class="pie-de-pagina">
-    <p class="pie-de-pagina__derechos">© <span id="anio-actual">2026</span> Espacio</p>
+    <p class="pie-de-pagina__derechos">© <span id="anio-actual"></span> WorkNet</p>
     <nav class="pie-de-pagina__enlaces-legales" aria-label="Enlaces legales">
       <a href="/Cuenta%20Eliminada/seccion_no_disponible.html">Privacidad</a>
       <a href="/Cuenta%20Eliminada/seccion_no_disponible.html">Términos de uso</a>
     </nav>
   </footer>
 
-  <script src="../../js/cuenta-eliminada/Java_cuenta_eliminada.js"></script>
+  <script src="../../js/cuenta-eliminada/Java_cuenta_eliminada.js" defer></script>
 </body>
 </html>

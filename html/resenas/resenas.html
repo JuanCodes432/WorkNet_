@@ -4,241 +4,148 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Reseñas de clientes · WorkNet</title>
-
-  <!-- Tipografía del diseño de Figma: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/componentes.css">
+  <link rel="stylesheet" href="../../css/shell.css">
   <link rel="stylesheet" href="../../css/pagina-resenas/resenas.css">
-  <link rel="stylesheet" href="../../css/navegacion.css">
 </head>
-<body>
+<body data-worknet-shell="reviews" data-worknet-section="Reseñas">
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-messages-square" viewBox="0 0 24 24"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></symbol>
+      <symbol id="i-user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M12 16v5"/><path d="M16 14v7"/><path d="M20 10v11"/><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/><path d="M4 18v3"/><path d="M8 14v7"/></symbol>
+      <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+    </defs>
+  </svg>
 
-  <nav class="worknet-nav" aria-label="Navegación principal">
-    <a class="worknet-nav__brand" href="/">WorkNet</a>
-    <div class="worknet-nav__links">
-      <a href="/">Inicio</a>
-      <a href="/mensajes" data-worknet-session>Mensajes</a>
-      <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
-      <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session>Perfil</a>
-      <a href="/Perfil%20Profesional/Crear_Perfil.html" data-worknet-guest>Crear perfil</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-guest>Iniciar sesión</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-logout>Cerrar sesión</a>
-    </div>
-    <script src="../../js/navegacion_cuenta.js" defer></script>
-  </nav>
-
-  <div class="app-shell">
-
-    <!-- Botón de menú (solo se ve en celular) -->
-    <button class="mobile-menu-button" id="btn-menu" type="button" aria-label="Abrir menú" aria-expanded="false">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-
-    <!-- ============ BARRA LATERAL ============ -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-content">
-        <!-- Logo: solo el nombre, en el azul de la marca (variable --marca en el CSS) -->
-        <a class="worknet-logo" href="#inicio" data-prevenir>WORKNET</a>
-
-        <!-- Tarjeta de la cuenta -->
-        <section class="account-card">
-          <span class="avatar-fallback large" aria-hidden="true"></span>
-          <strong id="usuario-actual">Tu cuenta</strong>
-          <span id="usuario-profesion"></span>
-          <span class="inline-location" id="usuario-ciudad"></span>
-          <a id="usuario-universidad" hidden></a>
-        </section>
-
-        <!-- Navegación principal -->
-        <nav class="main-nav" aria-label="Accesos rápidos">
-          <a href="/mensajes" data-worknet-session>
-            <span>Mensajes</span>
-          </a>
-        </nav>
-
-      </div>
-    </aside>
-
-    <!-- ============ ÁREA PRINCIPAL ============ -->
-    <main class="main-area">
-
-      <!-- Barra superior -->
-      <header class="topbar">
-        <div class="breadcrumb">
-          <span>Worknet</span>
-          <strong>Reseñas de clientes</strong>
-        </div>
-
-        <div class="account-actions">
-          <button class="location-button" type="button" data-aviso="Zona: Popayán, Cauca">
-            <span>Popayán, Cauca</span>
-          </button>
-          <span class="top-separator"></span>
-          <button class="icon-button" type="button" aria-label="Notificaciones" data-aviso="No tienes notificaciones nuevas">
-            <span aria-hidden="true">•</span>
-          </button>
-          <button class="mini-avatar" type="button" aria-label="Cuenta" data-aviso="Opciones de cuenta">
-          </button>
-        </div>
+  <div class="page-ad-layout">
+    <main class="page page-ad-layout__main">
+      <header class="page-heading">
+        <h1>Reseñas de clientes</h1>
+        <p id="descripcion-resenas">Opiniones de clientes de este especialista.</p>
       </header>
 
-      <div class="page">
-
-        <!-- Título de la página -->
-        <header class="page-heading">
-          <h1>Reseñas de clientes</h1>
-          <p id="descripcion-resenas">Opiniones de clientes de este especialista.</p>
-        </header>
-
-        <div class="content-grid">
-
-          <!-- Columna izquierda: el profesional -->
-          <aside class="professional-column">
-
-            <section class="professional-card">
-              <span class="professional-photo" id="professional-photo" role="img" aria-label="Foto del especialista"></span>
-
-              <div class="professional-identity">
-                <div class="verified-name">
-                  <h2 id="nombre-especialista">Especialista</h2>
-                </div>
-                <span id="profesion-especialista"></span>
-                <span class="inline-location" id="ciudad-especialista"></span>
+      <div class="content-grid">
+        <aside class="professional-column">
+          <section class="professional-card" aria-label="Perfil del especialista">
+            <span class="professional-photo" id="professional-photo" role="img" aria-label="Foto del especialista"></span>
+            <div class="professional-identity">
+              <div class="verified-name">
+                <h2 id="nombre-especialista">Especialista</h2>
               </div>
-
-              <div class="card-separator"></div>
-
-              <div class="rating-row">
-                <span class="stars" id="estrellas-perfil" aria-label="0 de 5 estrellas">
-                  <span class="star-empty">★</span><span class="star-empty">★</span><span class="star-empty">★</span><span class="star-empty">★</span><span class="star-empty">★</span>
-                </span>
-                <strong id="promedio-perfil">0.0/5</strong>
-              </div>
-
-              <a class="button secondary" id="ver-perfil-profesional" href="#">
-                Ver perfil profesional
-              </a>
-              <span class="review-count" id="total-perfil">0 reseñas de clientes</span>
-
-              <button class="button primary" id="btn-enviar-mensaje" type="button" disabled>
-                Enviar mensaje
-              </button>
-            </section>
-
-            <section class="help-card">
-              <h3>Cada experiencia cuenta.</h3>
-              <p>
-                Lee las opiniones y conversa con el especialista para resolver tus dudas antes de
-                contratar.
-              </p>
-            </section>
-          </aside>
-
-          <!-- Columna derecha: las reseñas -->
-          <section class="reviews-column">
-
-            <!-- Resumen de la valoración -->
-            <section class="summary-card">
-              <div class="global-score">
-                <div>
-                  <strong id="promedio-resenas">0.0</strong>
-                  <span>/ 5</span>
-                </div>
-                <p>Valoración general</p>
-              </div>
-
-              <span class="summary-separator"></span>
-
-              <div class="score-detail">
-                <div class="rating-row">
-                  <span class="stars" id="estrellas-resumen" aria-label="0 de 5 estrellas"></span>
-                  <strong id="promedio-detalle">0.0/5</strong>
-                </div>
-                <strong id="total-resenas">Basado en 0 reseñas</strong>
-                <p>Opiniones de clientes de <span id="nombre-especialista-resumen">este especialista</span>.</p>
-              </div>
-            </section>
-
-            <form class="review-form" id="form-resena" hidden>
-              <h2>Dejar una reseña</h2>
-              <p>
-                Elige uno de tus servicios completados para dejar tu opinión.
-              </p>
-              <div class="review-form-fields">
-                <label>
-                  Contrato y cliente
-                  <select name="contrato_id" required>
-                    <option value="">Cargando contratos...</option>
-                  </select>
-                </label>
-                <label>
-                  Calificación
-                  <select name="calificacion" required>
-                    <option value="">Elige una calificación</option>
-                    <option value="5">5 estrellas</option>
-                    <option value="4">4 estrellas</option>
-                    <option value="3">3 estrellas</option>
-                    <option value="2">2 estrellas</option>
-                    <option value="1">1 estrella</option>
-                  </select>
-                </label>
-                <label class="review-comment">
-                  Comentario
-                  <textarea name="comentario" rows="3" maxlength="1000" required></textarea>
-                </label>
-              </div>
-              <button class="review-submit" type="submit">Publicar reseña</button>
-              <p class="review-form-message" id="mensaje-form-resena" role="status" aria-live="polite" hidden></p>
-            </form>
-
-            <!-- Filtros y orden -->
-            <div class="filters">
-              <div class="filter-buttons" id="filtros" aria-label="Filtrar reseñas">
-                <button class="active" type="button" data-filtro="todas">Todas</button>
-                <button type="button" data-filtro="5">5 estrellas</button>
-                <button type="button" data-filtro="4">4 estrellas</button>
-              </div>
-
-              <label class="sort-control">
-                <span class="sr-only">Ordenar reseñas</span>
-                <select id="orden">
-                  <option value="destacadas">Destacadas</option>
-                  <option value="mayor">Mayor valoración</option>
-                  <option value="menor">Menor valoración</option>
-                </select>
-              </label>
+              <span id="profesion-especialista"></span>
+              <span class="inline-location" id="ciudad-especialista"></span>
             </div>
+            <div class="card-separator"></div>
+            <div class="rating-row">
+              <span class="stars" id="estrellas-perfil" aria-label="0 de 5 estrellas">
+                <span class="star-empty">★</span><span class="star-empty">★</span><span class="star-empty">★</span><span class="star-empty">★</span><span class="star-empty">★</span>
+              </span>
+              <strong id="promedio-perfil">0.0/5</strong>
+            </div>
+            <a class="button secondary" id="ver-perfil-profesional" href="#">Ver perfil profesional</a>
+            <span class="review-count" id="total-perfil">0 reseñas de clientes</span>
+            <button class="button primary" id="btn-enviar-mensaje" type="button" disabled>Enviar mensaje</button>
+          </section>
 
-            <!-- Las tarjetas de reseñas las dibuja js/resenas.js -->
-            <div class="review-list" id="lista-resenas"></div>
+          <section class="help-card">
+            <h3>Cada experiencia cuenta.</h3>
+            <p>Lee las opiniones y conversa con el especialista para resolver tus dudas antes de contratar.</p>
+          </section>
+        </aside>
 
-            <!-- Contador y botón "Mostrar más" -->
-            <div class="pagination">
-              <span id="contador"></span>
-              <button type="button" id="btn-mas">
-                Mostrar más
-              </button>
+        <section class="reviews-column" aria-label="Reseñas">
+          <section class="summary-card" aria-label="Resumen de valoraciones">
+            <div class="global-score">
+              <div><strong id="promedio-resenas">0.0</strong><span>/ 5</span></div>
+              <p>Valoración general</p>
+            </div>
+            <span class="summary-separator"></span>
+            <div class="score-detail">
+              <div class="rating-row">
+                <span class="stars" id="estrellas-resumen" aria-label="0 de 5 estrellas"></span>
+                <strong id="promedio-detalle">0.0/5</strong>
+              </div>
+              <strong id="total-resenas">Basado en 0 reseñas</strong>
+              <p>Opiniones de clientes de <span id="nombre-especialista-resumen">este especialista</span>.</p>
             </div>
           </section>
-        </div>
 
-        <a class="back-button" id="volver-perfil" href="#">
-          Volver al perfil profesional
-        </a>
+          <div class="filters">
+            <div class="filter-buttons" id="filtros" aria-label="Filtrar reseñas">
+              <button class="active" type="button" data-filtro="todas">Todas</button>
+              <button type="button" data-filtro="5">5 estrellas</button>
+              <button type="button" data-filtro="4">4 estrellas</button>
+            </div>
+            <label class="sort-control">
+              <span class="sr-only">Ordenar reseñas</span>
+              <select id="orden">
+                <option value="destacadas">Destacadas</option>
+                <option value="mayor">Mayor valoración</option>
+                <option value="menor">Menor valoración</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="review-list" id="lista-resenas" aria-live="polite"></div>
+          <div class="pagination">
+            <span id="contador" role="status" aria-live="polite"></span>
+            <button type="button" id="btn-mas" aria-label="Cargar más reseñas" hidden></button>
+          </div>
+
+          <form class="review-form" id="form-resena" hidden>
+            <h2>Dejar una reseña</h2>
+            <p>Elige uno de tus servicios completados para dejar tu opinión.</p>
+            <div class="review-form-fields">
+              <label>
+                Contrato y cliente
+                <select name="contrato_id" required>
+                  <option value="">Cargando contratos...</option>
+                </select>
+              </label>
+              <label>
+                Calificación
+                <select name="calificacion" required>
+                  <option value="">Elige una calificación</option>
+                  <option value="5">5 estrellas</option>
+                  <option value="4">4 estrellas</option>
+                  <option value="3">3 estrellas</option>
+                  <option value="2">2 estrellas</option>
+                  <option value="1">1 estrella</option>
+                </select>
+              </label>
+              <label class="review-comment">
+                Comentario
+                <textarea name="comentario" rows="3" maxlength="1000" required></textarea>
+              </label>
+            </div>
+            <button class="review-submit" type="submit">Publicar reseña</button>
+            <p class="review-form-message" id="mensaje-form-resena" role="status" aria-live="polite" hidden></p>
+          </form>
+        </section>
       </div>
+
+      <a class="back-button" id="volver-perfil" href="#">Volver al perfil profesional</a>
+
+      <div hidden aria-hidden="true">
+        <span id="usuario-actual"></span>
+        <span id="usuario-profesion"></span>
+        <span id="usuario-ciudad"></span>
+        <a id="usuario-universidad" hidden></a>
+      </div>
+      <div class="notice" id="aviso" role="status" aria-live="polite"></div>
     </main>
-
-    <!-- Fondo oscuro del menú en celular -->
-    <button class="menu-backdrop" id="fondo-menu" type="button" aria-label="Cerrar menú"></button>
-
-    <!-- Mensaje flotante -->
-    <div class="notice" id="aviso" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="../../js/resenas.js"></script>
+  <script src="../../js/shell.js" defer></script>
+  <script src="../../js/navegacion_cuenta.js" defer></script>
+  <script src="../../js/resenas.js" defer></script>
 </body>
 </html>

@@ -1,264 +1,150 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Generar recibo</title>
-    <link rel="stylesheet" href="/css/GenerarRecibo.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generar recibo · WorkNet</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/shell.css">
+  <link rel="stylesheet" href="/css/generar-recibo.css">
 </head>
-<body>
-    <div class="page-container">
-        <main class="contenedor-principal">
-            <section class="contenedor-formulario">
-                <div class="encabezado">
-                    <div>
-                        <h1>Generar recibo</h1>
-                    </div>
-                </div>
-
-                <div class="distribucion">
-
-                    <!-- FORMULARIO -->
-                    <section class="formulario">
-
-                        <form id="formRecibo">
-
-                            <!-- SECCION 1 -->
-                            <div class="seccion">
-
-                                <h3><span>1</span> ¿Quiénes acuerdan el servicio?</h3>
-
-                                <div class="fila">
-
-                                    <div class="campo">
-                                        <label>Cliente</label>
-                                        <input type="text" id="R0" readonly>
-                                    </div>
-
-                                    <div class="campo">
-                                        <label>Profesional</label>
-
-                                        <input type="text" id="R1" >
-                                    </div>
-
-                                </div>
-
-                                <p class="ubicacion-perfil">
-                                    📍 Plomero - Popayán, Cauca
-                                </p>
-
-                            </div>
-
-
-                            <!-- SECCION 2 -->
-                            <div class="seccion">
-
-                                <h3><span>2</span> Servicio y alcance</h3>
-
-                                <div class="campo">
-                                    <label>Servicio acordado</label>
-                                    <input type="text" id="R2"
-                                        >
-                                </div>
-
-                                <div class="campo">
-                                    <label>¿Qué se va a realizar?</label>
-
-                                    <textarea id="R3" rows="3"></textarea>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- SECCION 3 -->
-                            <div class="seccion">
-
-                                <h3><span>3</span> Fecha y lugar del servicio</h3>
-
-                                <div class="fila">
-
-                                    <div class="campo">
-                                        <label>Fecha del servicio</label>
-                                        <input type="date" id="R4">
-                                    </div>
-
-                                    <div class="campo">
-                                        <label>Hora acordada</label>
-                                        <input type="time" id="R5" >
-                                    </div>
-
-                                </div>
-
-                                <div class="campo">
-                                    <label>Dirección</label>
-                                    <input type="text" id="R6"
-                                        >
-                                </div>
-
-                            </div>
-
-
-                            <!-- SECCION 4 -->
-                            <div class="seccion">
-
-                                <h3><span>4</span> Importe y condiciones acordadas</h3>
-
-                                <div class="fila">
-
-                                    <div class="campo">
-                                        <label>Importe total acordado</label>
-                                        <input type="number" id="R7" min="0"
-                                            >
-                                    </div>
-
-                                    
-
-                                </div>
-
-                                <div class="campo">
-                                    <label>Materiales, exclusiones y otras condiciones</label>
-
-                                    <textarea id="R9" rows="4"></textarea>
-
-                                </div>
-
-                            </div>
-
-
-                            <div class="nota-final">
-                                Revisa que los datos coincidan con lo conversado.
-                                Generar el recibo no implica la aceptación de la otra persona.
-                            </div>
-
-
-                            <div class="botones">
-                                <input type="button" value="Cancelar" id="cancelar"
-                                    onclick="cancelarRecibo()">
-
-                                <input type="button" value="Generar recibo"
-                                    id="generar" onclick="generarRecibo()">
-                            </div>
-
-                        </form>
-
-                    </section>
-
-
-                    <!-- VISTA PREVIA -->
-                    <section class="vista-previa">
-
-                        <h3>◉ &nbsp; Vista previa del recibo</h3>
-
-                        <div class="recibo">
-
-                            <div class="recibo-encabezado">
-
-                                <h2>worknet</h2>
-                                <span>ACUERDO DE SERVICIO</span>
-
-                            </div>
-
-                            <div class="linea-azul"></div>
-
-                            <h2>Recibo de acuerdo</h2>
-
-                            <p class="fecha-elaboracion">
-                                Elaborado el <span id="Pfecha"></span>
-                            </p>
-
-
-                            <div class="fila-recibo">
-
-                                <div>
-                                    <label>CLIENTE</label>
-                                    <p id="Pcliente"></p>
-                                </div>
-
-                                <div>
-                                    <label>PROFESIONAL</label>
-                                    <p id="Pprofesional"></p>
-                                    
-                                </div>
-
-                            </div>
-
-                            <hr>
-
-
-                            <div class="dato-recibo">
-                                <label>SERVICIO ACORDADO</label>
-                                <p id="Pservicio"></p>
-                            </div>
-
-
-                            <div class="dato-recibo">
-                                <label>ALCANCE DEL SERVICIO</label>
-                                <p id="Palcance">
-                                   
-                                </p>
-                            </div>
-
-
-                            <div class="fila-recibo">
-
-                                <div>
-                                    <label>FECHA DEL SERVICIO</label>
-                                    <p id="PfechaServicio"></p>
-                                </div>
-
-                                <div>
-                                    <label>HORA</label>
-                                    <p id="Phora"></p>
-                                </div>
-
-                            </div>
-
-
-                            <div class="dato-recibo">
-                                <label>LUGAR DEL SERVICIO</label>
-                                <p id="Plugar"></p>
-                            </div>
-
-
-                            <div class="importe">
-                                <span>Importe total acordado</span>
-                                <strong id="Pimporte"> <small>COP</small></strong>
-                            </div>
-
-
-                            <div class="dato-recibo">
-                                <label>CONDICIONES ACORDADAS</label>
-                                <p id="Pcondiciones">
-                                    
-                                </p>
-                            </div>
-
-                            <hr>
-
-                            <div class="advertencia-recibo">
-                                <strong>Este documento no es un comprobante de pago.</strong>
-
-                                <p>
-                                    Registra únicamente las condiciones del servicio.
-                                    No acredita entrega de dinero ni reemplaza una factura.
-                                    Su generación no implica la aceptación de la otra parte.
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                        <input type="button" value="Exportar a PDF"
-                            id="descargar" onclick="descargarRecibo()">
-
-                    </section>
-
-                </div>
+<body data-worknet-shell="receipt" data-worknet-section="Generar recibo">
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-messages-square" viewBox="0 0 24 24"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></symbol>
+      <symbol id="i-user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M12 16v5"/><path d="M16 14v7"/><path d="M20 10v11"/><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/><path d="M4 18v3"/><path d="M8 14v7"/></symbol>
+      <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="page-ad-layout">
+    <main class="page-ad-layout__main receipt-page">
+      <header class="receipt-heading">
+        <h1>Generar recibo</h1>
+        <p>Registra por escrito las condiciones acordadas para el servicio.</p>
+      </header>
+
+      <div class="receipt-layout">
+        <section class="receipt-form-card wn-card" aria-labelledby="receipt-form-title">
+          <form id="formRecibo">
+            <h2 class="receipt-card-title" id="receipt-form-title">Datos del acuerdo</h2>
+
+            <section class="receipt-section" aria-labelledby="receipt-parties-title">
+              <h3 id="receipt-parties-title"><span>1</span> ¿Quiénes acuerdan el servicio?</h3>
+              <div class="receipt-fields receipt-fields--two">
+                <label class="wn-field">
+                  <span class="wn-field__label">Cliente</span>
+                  <input class="wn-input" type="text" id="R0" readonly>
+                </label>
+                <label class="wn-field">
+                  <span class="wn-field__label">Profesional</span>
+                  <input class="wn-input" type="text" id="R1">
+                </label>
+              </div>
             </section>
-        </main>
-    </div>
 
-    <script src="/js/GenerarRecibo.js"></script>
+            <section class="receipt-section" aria-labelledby="receipt-service-title">
+              <h3 id="receipt-service-title"><span>2</span> Servicio y alcance</h3>
+              <label class="wn-field">
+                <span class="wn-field__label">Servicio acordado</span>
+                <input class="wn-input" type="text" id="R2">
+              </label>
+              <label class="wn-field">
+                <span class="wn-field__label">¿Qué se va a realizar?</span>
+                <textarea class="wn-textarea" id="R3" rows="3"></textarea>
+              </label>
+            </section>
+
+            <section class="receipt-section" aria-labelledby="receipt-date-title">
+              <h3 id="receipt-date-title"><span>3</span> Fecha y lugar del servicio</h3>
+              <div class="receipt-fields receipt-fields--two">
+                <label class="wn-field">
+                  <span class="wn-field__label">Fecha del servicio</span>
+                  <input class="wn-input" type="date" id="R4">
+                </label>
+                <label class="wn-field">
+                  <span class="wn-field__label">Hora acordada</span>
+                  <input class="wn-input" type="time" id="R5">
+                </label>
+              </div>
+              <label class="wn-field">
+                <span class="wn-field__label">Dirección</span>
+                <input class="wn-input" type="text" id="R6">
+              </label>
+            </section>
+
+            <section class="receipt-section" aria-labelledby="receipt-price-title">
+              <h3 id="receipt-price-title"><span>4</span> Importe y condiciones</h3>
+              <label class="wn-field">
+                <span class="wn-field__label">Importe total acordado (COP)</span>
+                <input class="wn-input" type="number" id="R7" min="0">
+              </label>
+              <label class="wn-field">
+                <span class="wn-field__label">Materiales, exclusiones y otras condiciones</span>
+                <textarea class="wn-textarea" id="R9" rows="4"></textarea>
+              </label>
+            </section>
+
+            <p class="receipt-note">
+              Revisa que los datos coincidan con lo conversado. Generar el recibo no implica la aceptación de la otra persona.
+            </p>
+            <div class="receipt-actions">
+              <button class="wn-button wn-button--secondary" type="button" id="cancelar" onclick="cancelarRecibo()">Cancelar</button>
+              <button class="wn-button wn-button--primary" type="button" id="generar" onclick="generarRecibo()">Generar recibo</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="receipt-preview" aria-labelledby="receipt-preview-title">
+          <h2 class="receipt-card-title" id="receipt-preview-title">Vista previa del recibo</h2>
+          <article class="receipt-paper">
+            <header class="receipt-paper__header">
+              <strong>WorkNet</strong>
+              <span>ACUERDO DE SERVICIO</span>
+            </header>
+            <div class="receipt-paper__rule" aria-hidden="true"></div>
+            <h3>Recibo de acuerdo</h3>
+            <p class="receipt-paper__date">Elaborado el <span id="Pfecha">—</span></p>
+
+            <div class="receipt-paper__row">
+              <div><label>CLIENTE</label><p id="Pcliente">—</p></div>
+              <div><label>PROFESIONAL</label><p id="Pprofesional">—</p></div>
+            </div>
+            <hr>
+            <div class="receipt-paper__datum"><label>SERVICIO ACORDADO</label><p id="Pservicio">—</p></div>
+            <div class="receipt-paper__datum"><label>ALCANCE DEL SERVICIO</label><p id="Palcance">—</p></div>
+            <div class="receipt-paper__row">
+              <div><label>FECHA DEL SERVICIO</label><p id="PfechaServicio">—</p></div>
+              <div><label>HORA</label><p id="Phora">—</p></div>
+            </div>
+            <div class="receipt-paper__datum"><label>LUGAR DEL SERVICIO</label><p id="Plugar">—</p></div>
+            <div class="receipt-paper__amount">
+              <span>Importe total acordado</span>
+              <strong><span id="Pimporte">0</span> <small>COP</small></strong>
+            </div>
+            <div class="receipt-paper__datum"><label>CONDICIONES ACORDADAS</label><p id="Pcondiciones">—</p></div>
+            <hr>
+            <div class="receipt-paper__disclaimer">
+              <strong>Este documento no es un comprobante de pago.</strong>
+              <p>Registra únicamente las condiciones del servicio. No acredita entrega de dinero ni reemplaza una factura. Su generación no implica la aceptación de la otra parte.</p>
+            </div>
+          </article>
+          <button class="wn-button wn-button--secondary receipt-export" type="button" id="descargar" onclick="descargarRecibo()">Exportar a PDF</button>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/shell.js" defer></script>
+  <script src="/js/navegacion_cuenta.js" defer></script>
+  <script src="/js/GenerarRecibo.js" defer></script>
 </body>
 </html>

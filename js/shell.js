@@ -2,6 +2,7 @@
   "use strict";
 
   const esPerfil = document.body.dataset.worknetShell === "profile";
+  const esResenas = document.body.dataset.worknetShell === "reviews";
   const esPerfilPublico = esPerfil &&
     new URLSearchParams(window.location.search).has("especialista_id");
   const pagina = document.querySelector(esPerfil ? ".page" : ".page-ad-layout__main");
@@ -13,6 +14,9 @@
   const seccion = document.body.dataset.worknetSection || "Inicio";
   const idCuenta = esPerfil ? "shell-account-toggle" : "btn-account";
   const idNotificaciones = esPerfil ? "shell-notifications" : "btn-notifications";
+  const idSidebar = esResenas ? "sidebar" : "wn-sidebar";
+  const idFondoMenu = esResenas ? "fondo-menu" : "shell-backdrop";
+  const idMenuMovil = esResenas ? "btn-menu" : "shell-mobile-toggle";
   const cuenta = `
     <section class="wn-shell__account-card" aria-label="Cuenta">
       <div class="wn-shell__avatar avatar avatar--lg">
@@ -35,12 +39,13 @@
       </div>
     </section>`;
   const indicadorMensajes = '<span class="wn-shell__unread" data-worknet-unread-indicator hidden></span>';
-  const inicioActivo = esPerfil ? "" : 'aria-current="page"';
+  const inicioActivo = seccion === "Inicio" ? 'aria-current="page"' : "";
   const perfilActivo = esPerfil && !esPerfilPublico ? 'aria-current="page"' : "";
+  const reciboActivo = seccion === "Generar recibo" ? 'aria-current="page"' : "";
   const shell = document.createElement("div");
   shell.className = "wn-shell";
   shell.innerHTML = `
-    <aside class="wn-shell__sidebar" id="wn-sidebar" aria-label="Navegación lateral">
+    <aside class="wn-shell__sidebar" id="${idSidebar}" aria-label="Navegación lateral">
       <a class="wn-shell__logo" href="/" aria-label="WorkNet, ir al inicio">
         <svg viewBox="0 0 157 105" role="img" aria-label="WorkNet">
           <path class="wn-shell__logo-handle" d="M56 22v-8a5 5 0 0 1 5-5h35a5 5 0 0 1 5 5v8"/>
@@ -70,7 +75,7 @@
           <a class="wn-shell__nav-link" href="/historial-servicios" data-worknet-session hidden>
             <svg aria-hidden="true"><use href="#i-chart"/></svg><span>Historial de servicios</span>
           </a>
-          <a class="wn-shell__nav-link" href="/generar-recibo" data-worknet-session hidden>
+          <a class="wn-shell__nav-link" href="/generar-recibo" data-worknet-session hidden ${reciboActivo}>
             <svg aria-hidden="true"><use href="#i-file-text"/></svg><span>Generar recibo</span>
           </a>
         </div>
@@ -78,11 +83,11 @@
       <div class="wn-shell__ad" role="group" aria-label="Publicidad"></div>
     </aside>
 
-    <button class="wn-shell__backdrop" type="button" aria-label="Cerrar menú" hidden></button>
+    <button class="wn-shell__backdrop" id="${idFondoMenu}" type="button" aria-label="Cerrar menú" hidden></button>
 
     <div class="wn-shell__workspace">
       <header class="wn-shell__topbar">
-        <button class="wn-shell__mobile-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="wn-sidebar">
+        <button class="wn-shell__mobile-toggle" id="${idMenuMovil}" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="${idSidebar}">
           <svg aria-hidden="true"><use href="#i-menu"/></svg>
         </button>
         <nav class="wn-shell__breadcrumb" aria-label="Ruta de navegación">
@@ -166,8 +171,8 @@
   document.body.insertBefore(shell, disposicion);
   disposicion.remove();
 
-  const sidebar = shell.querySelector("#wn-sidebar");
-  const backdrop = shell.querySelector(".wn-shell__backdrop");
+  const sidebar = shell.querySelector(`#${idSidebar}`);
+  const backdrop = shell.querySelector(`#${idFondoMenu}`);
   const mobileToggle = shell.querySelector(".wn-shell__mobile-toggle");
   const accountToggle = shell.querySelector(`#${idCuenta}`);
   const accountMenu = shell.querySelector("#account-menu");

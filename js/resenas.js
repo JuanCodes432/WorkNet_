@@ -21,6 +21,7 @@ const fondoMenu = document.getElementById("fondo-menu");
 const formularioResena = document.getElementById("form-resena");
 const mensajeFormulario = document.getElementById("mensaje-form-resena");
 const selectorContrato = formularioResena.elements.contrato_id;
+const usaCascara = document.body.dataset.worknetShell === "reviews";
 const promedioResenas = document.getElementById("promedio-resenas");
 const promedioDetalle = document.getElementById("promedio-detalle");
 const estrellasResumen = document.getElementById("estrellas-resumen");
@@ -167,9 +168,11 @@ function dibujarLista() {
 
   const visibles = expandido ? resultado : resultado.slice(0, 3);
   lista.innerHTML = visibles.map(dibujarResena).join("");
-  contador.textContent = (
-    `Mostrando ${textoResenas(visibles.length)} de ${textoResenas(resultado.length)}`
-  );
+  contador.textContent = `Mostrando ${visibles.length} de ${resultado.length} ${
+    resultado.length === 1 ? "reseña" : "reseñas"
+  }`;
+  botonMas.textContent = "Mostrar más";
+  botonMas.setAttribute("aria-label", "Mostrar más reseñas");
   botonMas.hidden = visibles.length >= resultado.length;
   actualizarResumen();
 
@@ -378,6 +381,15 @@ function abrirMenu() {
 }
 
 function cerrarMenu() {
+  if (usaCascara) {
+    barraLateral.classList.remove("is-open");
+    fondoMenu.hidden = true;
+    botonMenu.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("wn-sidebar-open");
+    document.querySelector(".wn-shell__workspace").removeAttribute("inert");
+    return;
+  }
+
   barraLateral.classList.remove("open");
   fondoMenu.classList.remove("visible");
   botonMenu.setAttribute("aria-expanded", "false");
@@ -385,11 +397,13 @@ function cerrarMenu() {
 
 let temporizadorAviso;
 
-botonMenu.addEventListener("click", () => {
-  if (barraLateral.classList.contains("open")) cerrarMenu();
-  else abrirMenu();
-});
-fondoMenu.addEventListener("click", cerrarMenu);
+if (!usaCascara) {
+  botonMenu.addEventListener("click", () => {
+    if (barraLateral.classList.contains("open")) cerrarMenu();
+    else abrirMenu();
+  });
+  fondoMenu.addEventListener("click", cerrarMenu);
+}
 
 contenedorFiltros.addEventListener("click", (evento) => {
   const boton = evento.target.closest("button[data-filtro]");

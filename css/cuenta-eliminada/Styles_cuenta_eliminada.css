@@ -1,16 +1,4 @@
 
-:root {
-  --color-fondo-pagina: #f5f7fb;
-  --color-fondo-tarjeta: #ffffff;
-  --color-borde-tarjeta: #e7ecf3;
-  --color-texto-principal: #17263c;
-  --color-texto-secundario: #6d7b90;
-  --color-azul-principal: #2463eb;
-  --color-azul-principal-oscuro: #1d52c7;
-  --color-azul-suave: #edf3ff;
-  --fuente-principal: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-
 *,
 *::before,
 *::after {
@@ -22,9 +10,9 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-fondo-pagina);
-  color: var(--color-texto-principal);
-  font-family: var(--fuente-principal);
+  background-color: var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente);
   line-height: 1.5;
 }
 
@@ -34,7 +22,7 @@ a {
 }
 
 a:focus-visible {
-  outline: 2px solid var(--color-azul-principal);
+  outline: var(--ancho-anillo-foco) solid var(--azul);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -47,8 +35,8 @@ h1:focus {
 /* ---------- Encabezado ---------- */
 
 .encabezado {
-  height: 96px;
-  padding: 0 64px;
+  height: var(--alto-topbar);
+  padding: 0 var(--espacio-9);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -57,18 +45,18 @@ h1:focus {
 .encabezado__marca {
   font-size: 25px;
   font-weight: 600;
-  color: var(--color-texto-principal);
+  color: var(--texto);
 }
 
 .encabezado__enlace-ayuda {
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-texto-secundario);
+  color: var(--texto-suave);
   transition: color 0.15s ease;
 }
 
 .encabezado__enlace-ayuda:hover {
-  color: var(--color-azul-principal);
+  color: var(--azul);
 }
 
 /* ---------- Contenido principal ---------- */
@@ -78,7 +66,7 @@ h1:focus {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 90px 24px 64px;
+  padding: var(--espacio-10) var(--espacio-6) var(--espacio-8);
 }
 
 /* ---------- Tarjeta de confirmación ---------- */
@@ -91,10 +79,10 @@ h1:focus {
   flex-direction: column;
   align-items: center;
   gap: 20px;
-  background-color: var(--color-fondo-tarjeta);
-  border: 1px solid var(--color-borde-tarjeta);
-  border-radius: 24px;
-  box-shadow: 0 12px 40px rgba(23, 38, 61, 0.04);
+  background-color: var(--blanco);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-bloque);
+  box-shadow: var(--sombra-tarjeta);
 }
 
 .tarjeta-confirmacion__icono {
@@ -121,24 +109,24 @@ h1:focus {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 1.3px;
-  color: var(--color-azul-principal);
+  color: var(--azul);
 }
 
 .tarjeta-confirmacion__titulo {
   margin: 0;
-  font-size: 36px;
+  font-size: var(--texto-titulo-pagina);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -1.1px;
-  color: var(--color-texto-principal);
+  color: var(--texto);
 }
 
 .tarjeta-confirmacion__descripcion {
   margin: 0;
   max-width: 460px;
-  font-size: 15px;
+  font-size: var(--texto-cuerpo);
   font-weight: 400;
-  color: var(--color-texto-secundario);
+  color: var(--texto-suave);
 }
 
 /* ---------- Invitación a volver ---------- */
@@ -152,8 +140,8 @@ h1:focus {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  background-color: var(--color-azul-suave);
-  border-radius: 12px;
+  background-color: var(--azul-claro);
+  border-radius: var(--radio-boton);
   text-align: center;
 }
 
@@ -161,14 +149,14 @@ h1:focus {
   margin: 0;
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-texto-principal);
+  color: var(--texto);
 }
 
 .invitacion-a-volver__respuesta {
   margin: 0;
   font-size: 13px;
   font-weight: 400;
-  color: var(--color-texto-secundario);
+  color: var(--texto-suave);
 }
 
 /* ---------- Acciones ---------- */
@@ -183,20 +171,20 @@ h1:focus {
 
 .boton-principal {
   width: 100%;
-  height: 50px;
+  height: var(--alto-boton-grande);
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-azul-principal);
-  border-radius: 10px;
-  font-size: 14px;
+  background-color: var(--azul);
+  border-radius: var(--radio-boton);
+  font-size: var(--texto-boton);
   font-weight: 600;
-  color: #ffffff;
+  color: var(--blanco);
   transition: background-color 0.15s ease, transform 0.1s ease;
 }
 
 .boton-principal:hover {
-  background-color: var(--color-azul-principal-oscuro);
+  background-color: var(--estado-activo-texto);
 }
 
 .boton-principal:active {
@@ -206,7 +194,7 @@ h1:focus {
 .tarjeta-confirmacion__despedida {
   margin: 0;
   font-size: 12px;
-  color: var(--color-texto-secundario);
+  color: var(--texto-suave);
   text-align: center;
 }
 
@@ -215,14 +203,14 @@ h1:focus {
 .ayuda-soporte {
   margin: 32px 0 0;
   font-size: 13px;
-  color: var(--color-texto-secundario);
+  color: var(--texto-suave);
   text-align: center;
 }
 
 .ayuda-soporte__enlace {
   margin-left: 4px;
   font-weight: 500;
-  color: var(--color-azul-principal);
+  color: var(--azul);
 }
 
 .ayuda-soporte__enlace:hover {
@@ -232,13 +220,13 @@ h1:focus {
 /* ---------- Pie de página ---------- */
 
 .pie-de-pagina {
-  height: 96px;
-  padding: 0 64px;
+  min-height: var(--alto-topbar);
+  padding: 0 var(--espacio-9);
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: 12px;
-  color: var(--color-texto-secundario);
+  color: var(--texto-suave);
 }
 
 .pie-de-pagina__derechos {
@@ -248,11 +236,11 @@ h1:focus {
 .pie-de-pagina__enlaces-legales {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: var(--espacio-7);
 }
 
 .pie-de-pagina__enlaces-legales a:hover {
-  color: var(--color-azul-principal);
+  color: var(--azul);
 }
 
 /* ---------- Adaptación a pantallas pequeñas ---------- */

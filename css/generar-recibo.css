@@ -1,0 +1,311 @@
+.receipt-page {
+  width: 100%;
+  max-width: var(--ancho-contenido);
+  margin: 0 auto;
+  padding: var(--espacio-8) var(--espacio-9) var(--espacio-10);
+}
+
+.receipt-heading {
+  margin-bottom: var(--espacio-7);
+}
+
+.receipt-heading h1 {
+  margin: 0 0 var(--espacio-2);
+  color: var(--texto);
+  font-size: var(--texto-titulo-pagina);
+  font-weight: 700;
+}
+
+.receipt-heading p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--texto-cuerpo);
+}
+
+.receipt-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  align-items: start;
+  gap: var(--espacio-7);
+}
+
+.receipt-form-card {
+  min-width: 0;
+  padding: var(--espacio-6);
+}
+
+.receipt-card-title {
+  margin: 0 0 var(--espacio-5);
+  color: var(--texto);
+  font-size: var(--texto-titulo-tarjeta);
+  font-weight: 700;
+}
+
+.receipt-section {
+  display: grid;
+  gap: var(--espacio-4);
+  padding-bottom: var(--espacio-5);
+  margin-bottom: var(--espacio-5);
+  border-bottom: var(--borde-ancho) solid var(--borde);
+}
+
+.receipt-section h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0;
+  color: var(--texto);
+  font-size: var(--texto-cuerpo);
+  font-weight: 700;
+}
+
+.receipt-section h3 span {
+  display: grid;
+  width: var(--alto-chip);
+  height: var(--alto-chip);
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: var(--radio-chip);
+  background: var(--azul-claro);
+  color: var(--azul);
+  font-size: var(--texto-secundario);
+}
+
+.receipt-fields {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.receipt-fields--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.receipt-section .wn-field + .wn-field {
+  margin-top: var(--espacio-4);
+}
+
+.receipt-section .wn-textarea {
+  min-height: 96px;
+}
+
+.receipt-note {
+  margin: 0 0 var(--espacio-5);
+  color: var(--texto-suave);
+  font-size: var(--texto-secundario);
+  line-height: 1.6;
+}
+
+.receipt-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.receipt-preview {
+  min-width: 0;
+  position: sticky;
+  top: calc(var(--alto-topbar) + var(--espacio-5));
+}
+
+.receipt-preview > .receipt-card-title {
+  margin-bottom: var(--espacio-3);
+}
+
+.receipt-paper {
+  padding: var(--espacio-6);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--blanco);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.receipt-paper__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.receipt-paper__header strong {
+  color: var(--texto);
+  font-size: var(--texto-titulo-tarjeta);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.receipt-paper__header span {
+  color: var(--texto-suave);
+  font-size: var(--texto-detalle);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.receipt-paper__rule {
+  width: var(--espacio-8);
+  height: 3px;
+  margin: var(--espacio-4) 0;
+  border-radius: var(--radio-circulo);
+  background: var(--azul);
+}
+
+.receipt-paper h3 {
+  margin: 0 0 var(--espacio-2);
+  color: var(--texto);
+  font-size: var(--texto-titulo-seccion);
+  font-weight: 700;
+}
+
+.receipt-paper__date {
+  margin: 0 0 var(--espacio-5);
+  color: var(--texto-suave);
+  font-size: var(--texto-detalle);
+}
+
+.receipt-paper__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-4);
+  margin: var(--espacio-4) 0;
+}
+
+.receipt-paper__datum {
+  margin: var(--espacio-4) 0;
+}
+
+.receipt-paper label {
+  color: var(--texto-suave);
+  font-size: var(--texto-detalle);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.receipt-paper p {
+  overflow-wrap: anywhere;
+  margin: var(--espacio-1) 0 0;
+  color: var(--texto);
+  font-size: var(--texto-cuerpo);
+  line-height: 1.6;
+}
+
+.receipt-paper hr {
+  border: 0;
+  border-top: var(--borde-ancho) solid var(--borde);
+  margin: var(--espacio-4) 0;
+}
+
+.receipt-paper__amount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  margin: var(--espacio-5) 0;
+  border-radius: var(--radio-chip);
+  background: var(--azul-claro);
+  color: var(--texto);
+  font-size: var(--texto-secundario);
+  font-weight: 600;
+}
+
+.receipt-paper__amount strong {
+  color: var(--azul);
+  font-size: var(--texto-titulo-tarjeta);
+}
+
+.receipt-paper__amount small {
+  font-size: var(--texto-detalle);
+}
+
+.receipt-paper__disclaimer strong {
+  color: var(--texto);
+  font-size: var(--texto-secundario);
+}
+
+.receipt-paper__disclaimer p {
+  color: var(--texto-suave);
+  font-size: var(--texto-detalle);
+}
+
+.receipt-export {
+  width: 100%;
+  margin-top: var(--espacio-3);
+}
+
+@media (max-width: 1100px) {
+  .receipt-page {
+    padding-inline: var(--espacio-6);
+  }
+
+  .receipt-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.9fr);
+    gap: var(--espacio-5);
+  }
+}
+
+@media (max-width: 900px) {
+  .receipt-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .receipt-preview {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .receipt-page {
+    padding: var(--espacio-6) var(--espacio-4);
+  }
+
+  .receipt-fields--two {
+    grid-template-columns: 1fr;
+  }
+
+  .receipt-form-card,
+  .receipt-paper {
+    padding: var(--espacio-4);
+  }
+
+  .receipt-actions {
+    flex-direction: column-reverse;
+  }
+
+  .receipt-actions .wn-button {
+    width: 100%;
+  }
+}
+
+@media print {
+  .wn-shell__sidebar,
+  .wn-shell__topbar,
+  .receipt-heading,
+  .receipt-form-card,
+  .receipt-preview > .receipt-card-title,
+  .receipt-export {
+    display: none !important;
+  }
+
+  .wn-shell__workspace {
+    width: 100%;
+  }
+
+  .receipt-page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .receipt-layout {
+    display: block;
+  }
+
+  .receipt-paper {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .receipt-paper__amount {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

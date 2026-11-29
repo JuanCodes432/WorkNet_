@@ -31,6 +31,8 @@
     const universidad = document.querySelector("#cuentaUniversidad");
     const foto = document.querySelector("#cuentaFoto");
     const saludo = document.querySelector("#user-name");
+    const ciudadHeader = document.querySelector("#city-header");
+    const grupoCiudadHeader = ciudadHeader?.closest(".wn-shell__location");
 
     if (nombre) nombre.textContent = profile.name || "Mi cuenta";
     if (profesion) {
@@ -38,6 +40,20 @@
       profesion.hidden = !profile.profession;
     }
     if (ciudad) ciudad.textContent = profile.city || "";
+    if (ciudadHeader && grupoCiudadHeader) {
+      if (profile.city) {
+        const existeCiudad = Array.from(ciudadHeader.options).some(
+          (opcion) => opcion.value === profile.city,
+        );
+        if (!existeCiudad) {
+          ciudadHeader.add(new Option(profile.city, profile.city));
+        }
+        ciudadHeader.value = profile.city;
+        grupoCiudadHeader.hidden = false;
+      } else if (ciudadHeader.options.length === 0) {
+        grupoCiudadHeader.hidden = true;
+      }
+    }
     if (universidad) {
       universidad.textContent = profile.university || "";
       universidad.hidden = !profile.university;
@@ -74,6 +90,13 @@
       ? "authenticated"
       : "guest";
     if (activa && profile) actualizarTarjetaCuenta(profile);
+    if (!activa) {
+      const ciudadHeader = document.querySelector("#city-header");
+      const grupoCiudadHeader = ciudadHeader?.closest(".wn-shell__location");
+      if (ciudadHeader && grupoCiudadHeader && ciudadHeader.options.length === 0) {
+        grupoCiudadHeader.hidden = true;
+      }
+    }
     document.querySelectorAll("[data-worknet-guest]").forEach((elemento) => {
       elemento.hidden = activa;
     });
