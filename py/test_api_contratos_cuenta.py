@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from api import create_app
+from contratos.contrato_pdf import generar_pdf_recibo
 
 
 class ContratoPrueba:
@@ -128,17 +129,119 @@ class ApiContratosCuentaTests(unittest.TestCase):
         self.assertEqual(respuesta.status_code, 400)
         self.assertIn("descripción", respuesta.get_json()["error"])
 
-    def test_rutas_antiguas_de_recibos_no_crean_recibos(self):
+    def test_rutas_antiguas_de_contratos_redirigen_al_historial_de_servicios(self):
         for ruta in ("/contrato", "/historial-contratos"):
             respuesta = self.cliente.get(ruta)
             self.assertEqual(respuesta.status_code, 302)
             self.assertEqual(respuesta.headers["Location"], "/historial-servicios")
 
+    def _datos_recibo(self):
+        return {
+            "cliente": "Cliente",
+            "especialista": "Especialista",
+            "servicio": "Plomería",
+            "alcance": "Reparación de una fuga",
+            "fecha": "2026-12-01",
+            "hora": "10:30",
+            "direccion": "Calle 10",
+            "precio": 80000,
+            "condiciones": "Materiales incluidos",
+        }
+
+    def test_generar_recibo_guarda_acuerdo_y_devuelve_pdf(self):
+        with (
+            patch(
+                "contratos.contrato_rutas.fn_obtener_perfil",
+                return_value={"name": "Cliente"},
+            ),
+            patch(
+                "contratos.contrato_rutas.fn_crear_contrato",
+                return_value=self.contrato,
+            ) as crear_contrato,
+            patch(
+                "contratos.contrato_rutas.generar_pdf_recibo",
+                return_value=b"%PDF-1.4\n",
+            ) as generar_pdf,
+        ):
+            respuesta = self.cliente.post(
+                "/api/contratos/recibo",
+                json=self._datos_recibo(),
+            )
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.mimetype, "application/pdf")
+        self.assertEqual(respuesta.headers["X-Contrato-Id"], "501")
+        self.assertEqual(respuesta.data, b"%PDF-1.4\n")
+        self.assertEqual(crear_contrato.call_args.kwargs["p_estado"], "pendiente")
+        self.assertEqual(generar_pdf.call_args.args[1], 501)
+        self.assertFalse(generar_pdf.call_args.kwargs["servicio_completado"])
+
+    def test_exportar_recibo_no_crea_otro_acuerdo(self):
+        with (
+            patch(
+                "contratos.contrato_rutas.fn_obtener_perfil",
+                return_value={"name": "Cliente"},
+            ),
+            patch(
+                "contratos.contrato_rutas.fn_crear_contrato",
+            ) as crear_contrato,
+            patch(
+                "contratos.contrato_rutas.generar_pdf_recibo",
+                return_value=b"%PDF-1.4\n",
+            ) as generar_pdf,
+        ):
+            respuesta = self.cliente.post(
+                "/api/contratos/recibo/pdf",
+                json=self._datos_recibo(),
+            )
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.mimetype, "application/pdf")
+        self.assertEqual(respuesta.data, b"%PDF-1.4\n")
+        crear_contrato.assert_not_called()
+        self.assertEqual(generar_pdf.call_args.args[1], "BORRADOR")
+
+    def test_pdf_de_acuerdo_no_lo_presenta_como_servicio_completado(self):
+        datos = {
+            "cliente": "Cliente",
+            "especialista": "Especialista",
+            "servicio": "Plomería",
+            "precio": 80000,
+        }
+        pdf = generar_pdf_recibo(datos, "BORRADOR", servicio_completado=False)
+        pdf_completado = generar_pdf_recibo(datos, 501)
+
+        self.assertIn(b"ACUERDO DE SERVICIO", pdf)
+        self.assertIn(b"Su generaci", pdf)
+        self.assertNotIn(b"CONSTANCIA DE SERVICIO COMPLETADO", pdf)
+        self.assertIn(b"CONSTANCIA DE SERVICIO COMPLETADO", pdf_completado)
+
+    def test_generar_recibo_requiere_sesion(self):
+        with self.cliente.session_transaction() as sesion:
+            sesion.clear()
+
         respuesta = self.cliente.post(
             "/api/contratos/recibo",
-            json={"cliente": "Cliente", "especialista": "Especialista"},
+            json=self._datos_recibo(),
         )
-        self.assertEqual(respuesta.status_code, 404)
+
+        self.assertEqual(respuesta.status_code, 401)
+
+    def test_generar_recibo_rechaza_precio_invalido(self):
+        datos = self._datos_recibo()
+        datos["precio"] = 0
+
+        with (
+            patch(
+                "contratos.contrato_rutas.fn_obtener_perfil",
+                return_value={"name": "Cliente"},
+            ),
+            patch("contratos.contrato_rutas.fn_crear_contrato") as crear_contrato,
+        ):
+            respuesta = self.cliente.post("/api/contratos/recibo", json=datos)
+
+        self.assertEqual(respuesta.status_code, 400)
+        crear_contrato.assert_not_called()
 
     def test_cliente_descarga_recibo_pdf_al_completarse_el_servicio(self):
         self.contrato.estado = "completado"

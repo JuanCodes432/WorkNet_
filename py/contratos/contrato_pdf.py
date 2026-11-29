@@ -20,14 +20,24 @@ def _linea(texto, fuente="F1", tamano=11, color="0.15 0.22 0.33"):
     return (texto, fuente, tamano, color)
 
 
-def _crear_paginas(datos, numero):
+def _crear_paginas(datos, numero, servicio_completado):
     fecha_elaboracion = datetime.now().strftime("%d/%m/%Y")
     precio = f"{datos['precio']:,.0f}".replace(",", ".")
+    tipo_documento = (
+        "CONSTANCIA DE SERVICIO COMPLETADO"
+        if servicio_completado
+        else "ACUERDO DE SERVICIO"
+    )
+    titulo_recibo = (
+        "Recibo de servicio"
+        if servicio_completado
+        else "Recibo de acuerdo"
+    )
     secciones = [
         _linea("WORKNET", "F2", 20, "0.12 0.27 0.55"),
-        _linea("CONSTANCIA DE SERVICIO COMPLETADO", "F2", 10, "0.38 0.44 0.54"),
+        _linea(tipo_documento, "F2", 10, "0.38 0.44 0.54"),
         _linea(""),
-        _linea(f"Recibo de servicio REC-{numero}", "F2", 17),
+        _linea(f"{titulo_recibo} REC-{numero}", "F2", 17),
         _linea(f"Elaborado el {fecha_elaboracion}", "F1", 10,
                "0.38 0.44 0.54"),
         _linea(""),
@@ -58,12 +68,20 @@ def _crear_paginas(datos, numero):
         ):
             secciones.append(_linea(linea))
 
-    secciones.extend([
-        _linea(""),
-        _linea("Este documento no es comprobante de pago ni factura.", "F2", 10),
-        _linea("Registra un servicio marcado como completado en WorkNet."),
-        _linea("Los datos corresponden al acuerdo registrado por las partes."),
-    ])
+    if servicio_completado:
+        secciones.extend([
+            _linea(""),
+            _linea("Este documento no es comprobante de pago ni factura.", "F2", 10),
+            _linea("Registra un servicio marcado como completado en WorkNet."),
+            _linea("Los datos corresponden al acuerdo registrado por las partes."),
+        ])
+    else:
+        secciones.extend([
+            _linea(""),
+            _linea("Este documento no es comprobante de pago.", "F2", 10),
+            _linea("Registra las condiciones indicadas para el servicio."),
+            _linea("Su generación no implica la aceptación de la otra parte."),
+        ])
 
     paginas = []
     pagina = []
@@ -80,9 +98,9 @@ def _crear_paginas(datos, numero):
     return paginas
 
 
-def generar_pdf_recibo(datos, numero):
-    """Construye una constancia PDF de servicio completado."""
-    paginas = _crear_paginas(datos, numero)
+def generar_pdf_recibo(datos, numero, servicio_completado=True):
+    """Construye un PDF para un acuerdo o un servicio completado."""
+    paginas = _crear_paginas(datos, numero, servicio_completado)
     objetos = [b"", b"", b"", b""]
     ids_paginas = []
 

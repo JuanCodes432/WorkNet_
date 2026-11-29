@@ -1,4 +1,6 @@
 from io import BytesIO
+import math
+from datetime import datetime
 
 from flask import Blueprint, jsonify, request, send_file, session
 
@@ -211,6 +213,139 @@ def _leer_datos_json():
 
 def _error_datos_invalidos():
     return jsonify({"error": "El cuerpo debe ser un objeto JSON válido"}), 400
+
+
+def _datos_para_recibo():
+    datos = _leer_datos_json()
+    if datos is None:
+        return None, None, _error_datos_invalidos()
+
+    cuenta_id = _cuenta_id_actual()
+    if cuenta_id is None:
+        return None, None, _error_sin_sesion()
+
+    try:
+        perfil = fn_obtener_perfil(cuenta_id)
+    except LookupError as error:
+        return None, None, (jsonify({"error": str(error)}), 404)
+
+    try:
+        texto = {}
+        for campo in (
+            "especialista",
+            "servicio",
+            "alcance",
+            "fecha",
+            "hora",
+            "direccion",
+            "condiciones",
+        ):
+            valor = datos.get(campo, "")
+            if not isinstance(valor, str):
+                raise ValueError(f"El campo {campo} debe ser texto")
+            texto[campo] = valor.strip()
+
+        for campo in ("especialista", "servicio"):
+            if not texto[campo]:
+                raise ValueError(f"El campo {campo} no puede estar vacío")
+
+        precio = datos.get("precio")
+        if (
+            isinstance(precio, bool)
+            or not isinstance(precio, (int, float))
+            or not math.isfinite(precio)
+            or precio <= 0
+        ):
+            raise ValueError("El precio debe ser un número mayor que cero")
+
+        if texto["fecha"]:
+            try:
+                datetime.strptime(texto["fecha"], "%Y-%m-%d")
+            except ValueError as error:
+                raise ValueError(
+                    "La fecha acordada debe tener formato AAAA-MM-DD"
+                ) from error
+        if texto["hora"]:
+            try:
+                datetime.strptime(texto["hora"], "%H:%M")
+            except ValueError as error:
+                raise ValueError("La hora debe tener formato HH:MM") from error
+
+        cliente = perfil.get("name")
+        if not isinstance(cliente, str) or not cliente.strip():
+            raise ValueError("No se pudo consultar el nombre del cliente.")
+    except ValueError as error:
+        return None, None, (jsonify({"error": str(error)}), 400)
+
+    return {
+        **texto,
+        "cliente": cliente.strip(),
+        "precio": precio,
+    }, cuenta_id, None
+
+
+@contrato_bp.post("/recibo")
+def crear_recibo_acuerdo():
+    datos, cuenta_id, error = _datos_para_recibo()
+    if error is not None:
+        return error
+
+    descripcion = "\n".join(
+        f"{etiqueta}: {valor}"
+        for etiqueta, valor in (
+            ("Alcance", datos["alcance"]),
+            ("Hora", datos["hora"]),
+            ("Dirección", datos["direccion"]),
+            ("Condiciones", datos["condiciones"]),
+        )
+        if valor
+    )
+    try:
+        contrato = fn_crear_contrato(
+            datos["cliente"],
+            datos["especialista"],
+            datos["servicio"],
+            datos["precio"],
+            descripcion,
+            p_cliente_id=cuenta_id,
+            p_fecha_acordada=datos["fecha"] or None,
+            p_estado="pendiente",
+        )
+        pdf = generar_pdf_recibo(
+            datos,
+            contrato.id,
+            servicio_completado=False,
+        )
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+    respuesta = send_file(
+        BytesIO(pdf),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"recibo-acuerdo-{contrato.id}.pdf",
+    )
+    respuesta.headers["X-Contrato-Id"] = str(contrato.id)
+    return respuesta
+
+
+@contrato_bp.post("/recibo/pdf")
+def exportar_recibo_acuerdo():
+    datos, _, error = _datos_para_recibo()
+    if error is not None:
+        return error
+
+    pdf = generar_pdf_recibo(
+        datos,
+        "BORRADOR",
+        servicio_completado=False,
+    )
+    return send_file(
+        BytesIO(pdf),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name="recibo-acuerdo.pdf",
+    )
 
 
 @contrato_bp.get("")
