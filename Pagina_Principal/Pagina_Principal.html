@@ -8,24 +8,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/navegacion.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/componentes.css">
   <link rel="stylesheet" href="Styles_Pagina_Principal.css">
   <link rel="stylesheet" href="../css/publicidad.css">
+  <link rel="stylesheet" href="../css/shell.css">
 </head>
-<body>
-
-  <nav class="worknet-nav" aria-label="Navegación principal">
-    <a class="worknet-nav__brand" href="/">WorkNet</a>
-    <div class="worknet-nav__links">
-      <a href="/" aria-current="page">Inicio</a>
-      <a href="/mensajes" data-worknet-session>Mensajes</a>
-      <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
-      <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session>Perfil</a>
-      <a href="/Perfil%20Profesional/Crear_Perfil.html" data-worknet-guest>Crear perfil</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-guest>Iniciar sesión</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-logout>Cerrar sesión</a>
-    </div>
-  </nav>
+<body data-worknet-section="Inicio">
 
   <!-- Iconos (estilo Lucide, los mismos nombres que usa el diseño en Figma) -->
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -46,38 +35,11 @@
     <symbol id="i-chart" viewBox="0 0 24 24"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></symbol>
     <symbol id="i-droplets" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></symbol>
     <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-messages-square" viewBox="0 0 24 24"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></symbol>
+    <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
     <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
   </svg>
-
-  <!-- Barra superior -->
-  <header class="topbar">
-    <nav class="breadcrumb" aria-label="Ruta de navegación">
-      <a href="/">Worknet</a>
-      <svg class="icon icon--13" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-      <span aria-current="page">Inicio</span>
-    </nav>
-
-    <div class="account">
-      <label class="city city--header">
-        <svg class="icon icon--16 icon--primary" aria-hidden="true"><use href="#i-map-pin"/></svg>
-        <select id="city-header" aria-label="Zona" data-city-select></select>
-        <svg class="icon icon--13 icon--muted" aria-hidden="true"><use href="#i-chevron-down"/></svg>
-      </label>
-
-      <span class="account__divider" aria-hidden="true"></span>
-
-      <button type="button" class="icon-btn icon-btn--bell" id="btn-notifications" aria-label="Notificaciones">
-        <svg class="icon icon--20" aria-hidden="true"><use href="#i-bell"/></svg>
-      </button>
-
-      <button type="button" class="avatar-btn" id="btn-account" aria-label="Menú de cuenta" aria-haspopup="menu">
-        <span class="avatar" aria-hidden="true">
-          <svg class="icon icon--20" aria-hidden="true"><use href="#i-user-round"/></svg>
-        </span>
-        <svg class="icon icon--14 icon--muted" aria-hidden="true"><use href="#i-chevron-down"/></svg>
-      </button>
-    </div>
-  </header>
 
   <div class="page-ad-layout">
     <aside class="ad-rail ad-rail--left" aria-label="Publicidad">
@@ -90,7 +52,7 @@
     <!-- Bienvenida -->
     <section class="welcome" aria-labelledby="welcome-title">
       <div class="welcome__text">
-        <h1 id="welcome-title">Hola, <span id="user-name">Pepito</span> 👋</h1>
+        <h1 id="welcome-title">Hola, <span id="user-name"></span> 👋</h1>
         <p>El talento que necesitas está más cerca de lo que crees.</p>
       </div>
       <span class="pill">
@@ -150,7 +112,7 @@
     <section class="block block--tight" aria-labelledby="cat-title">
       <div class="block__head">
         <h2 id="cat-title">¿Qué necesitas resolver?</h2>
-        <a class="link-more" href="#cat-title">
+        <a class="link-more" href="/especialistas">
           Ver especialidades
           <svg class="icon icon--16" aria-hidden="true"><use href="#i-arrow-right"/></svg>
         </a>
@@ -170,7 +132,8 @@
 
   </div>
 
-  <script src="Java_Pagina_Principal.js"></script>
+  <script src="../js/shell.js" defer></script>
+  <script src="Java_Pagina_Principal.js" defer></script>
   <script src="../js/navegacion_cuenta.js" defer></script>
 </body>
 </html>

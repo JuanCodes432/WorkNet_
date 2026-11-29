@@ -27,7 +27,7 @@ const CONFIG = {
 
 /* Datos de ejemplo: se usan solo si el backend no responde */
 const FALLBACK = {
-  me: { name: 'Pepito', city: CONFIG.DEFAULT_CITY },
+  me: { name: '', city: CONFIG.DEFAULT_CITY },
   cities: [
     { id: 'popayan', name: 'Popayán, Cauca' },
     { id: 'cali', name: 'Cali, Valle del Cauca' },
@@ -191,7 +191,7 @@ const Api = {
 const state = { city: CONFIG.DEFAULT_CITY };
 
 function renderUser(me) {
-  const name = (me && me.name) || FALLBACK.me.name;
+  const name = (me && me.name) || '';
   $('#user-name').textContent = name;
 }
 
@@ -369,12 +369,9 @@ function bindEvents() {
     }
   }, true);
 
-  /* Botones de la barra superior: listos para conectar */
+  /* El menú de cuenta lo controla la cáscara compartida. */
   $('#btn-notifications').addEventListener('click', () => {
     window.alert('No tienes notificaciones nuevas.');
-  });
-  $('#btn-account').addEventListener('click', () => {
-    window.location.assign('/Perfil%20Profesional/Perfil_Profesional.html');
   });
 }
 

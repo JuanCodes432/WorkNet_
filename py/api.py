@@ -73,6 +73,10 @@ def create_app():
     def pagina_contratar():
         return send_from_directory(RAIZ_PROYECTO / "html", "contratar.html")
 
+    @flask_app.get("/generar-recibo")
+    def pagina_generar_recibo():
+        return send_from_directory(RAIZ_PROYECTO, "Contrato.html")
+
     @flask_app.get("/historial-contratos")
     def pagina_historial_contratos():
         return redirect("/historial-servicios")
