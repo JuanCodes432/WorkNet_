@@ -35,11 +35,12 @@
     }).format(precio);
   }
 
-  function mostrarMensaje(texto, enlace) {
+  function mostrarMensaje(texto, enlace, esError = false) {
     lista.replaceChildren();
     const mensaje = document.createElement("p");
     mensaje.className = "message";
     mensaje.textContent = texto;
+    if (esError) mensaje.setAttribute("role", "alert");
     if (enlace) {
       mensaje.append(" ");
       const link = document.createElement("a");
@@ -48,6 +49,15 @@
       mensaje.append(link);
     }
     lista.append(mensaje);
+    if (esError) {
+      const reintentar = document.createElement("button");
+      reintentar.type = "button";
+      reintentar.className = "wn-button wn-button--secondary";
+      reintentar.textContent = "Reintentar";
+      reintentar.addEventListener("click", cargarServicios);
+      lista.append(reintentar);
+    }
+    lista.setAttribute("aria-busy", "false");
   }
 
   function crearTarjeta(servicio) {
@@ -256,6 +266,7 @@
     );
     contador.textContent = `${visibles.length} de ${servicios.length} servicios`;
     lista.replaceChildren();
+    lista.setAttribute("aria-busy", "false");
 
     if (visibles.length === 0) {
       mostrarMensaje(
@@ -275,6 +286,12 @@
   }
 
   async function cargarServicios() {
+    lista.setAttribute("aria-busy", "true");
+    lista.replaceChildren();
+    const cargando = document.createElement("p");
+    cargando.className = "message";
+    cargando.textContent = "Cargando servicios…";
+    lista.append(cargando);
     try {
       const respuesta = await fetch("/api/me/contratos", {
         headers: { Accept: "application/json" },
@@ -319,6 +336,8 @@
       contador.textContent = "No se pudo cargar el historial";
       mostrarMensaje(
         error instanceof Error ? error.message : "Error al cargar los servicios.",
+        null,
+        true,
       );
     }
   }

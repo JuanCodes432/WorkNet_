@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Especialistas · WorkNet</title>
+  <link rel="icon" href="/img/iconos/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/componentes.css">
   <link rel="stylesheet" href="/css/shell.css">
@@ -49,8 +50,10 @@
       <button type="submit">Buscar especialistas</button>
     </form>
 
-    <section class="specialist-results" aria-label="Resultados de especialistas">
+    <section class="specialist-results" aria-label="Resultados de especialistas" aria-busy="true">
       <p id="mensaje" class="results-message" role="status" aria-live="polite">Cargando especialistas...</p>
+      <button id="reintentar-especialistas" class="wn-button wn-button--secondary specialist-retry"
+        type="button" hidden>Reintentar</button>
       <div id="lista-especialistas" class="lista-especialistas"></div>
     </section>
     </main>

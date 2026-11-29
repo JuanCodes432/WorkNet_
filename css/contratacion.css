@@ -169,6 +169,10 @@
   font-size: var(--texto-secundario);
 }
 
+.contract-retry {
+  justify-self: start;
+}
+
 .pagina :focus-visible {
   outline: var(--ancho-anillo-foco) solid var(--azul);
   outline-offset: var(--offset-anillo-foco);

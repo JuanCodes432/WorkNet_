@@ -258,6 +258,11 @@
   font-weight: 600;
 }
 
+.services-list > .wn-button {
+  justify-self: center;
+  margin-top: var(--espacio-3);
+}
+
 .services-page :focus-visible,
 .services-page a:focus-visible,
 .services-page button:focus-visible {

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Generar recibo · WorkNet</title>
+  <link rel="icon" href="/img/iconos/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/componentes.css">
   <link rel="stylesheet" href="/css/shell.css">
@@ -33,7 +34,7 @@
       </header>
 
       <div class="receipt-layout">
-        <section class="receipt-form-card wn-card" aria-labelledby="receipt-form-title">
+        <section class="receipt-form-card wn-card" aria-labelledby="receipt-form-title" aria-busy="true">
           <form id="formRecibo">
             <h2 class="receipt-card-title" id="receipt-form-title">Datos del acuerdo</h2>
 
@@ -96,6 +97,7 @@
             <p class="receipt-note">
               Revisa que los datos coincidan con lo conversado. Generar el recibo no implica la aceptación de la otra persona.
             </p>
+            <p class="receipt-feedback" id="receipt-error" role="alert" hidden></p>
             <div class="receipt-actions">
               <button class="wn-button wn-button--secondary" type="button" id="cancelar" onclick="cancelarRecibo()">Cancelar</button>
               <button class="wn-button wn-button--primary" type="button" id="generar" onclick="generarRecibo()">Generar recibo</button>

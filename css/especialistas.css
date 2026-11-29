@@ -125,6 +125,14 @@
   font-size: var(--texto-cuerpo);
 }
 
+.results-message[role="alert"] {
+  color: var(--estado-error-texto);
+}
+
+.specialist-retry {
+  justify-self: start;
+}
+
 .lista-especialistas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
@@ -240,7 +248,8 @@
 }
 
 .specialist-filters :focus-visible,
-.tarjeta-especialista :focus-visible {
+.tarjeta-especialista :focus-visible,
+.specialist-results :focus-visible {
   outline: var(--ancho-anillo-foco) solid var(--azul);
   outline-offset: var(--offset-anillo-foco);
 }

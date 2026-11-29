@@ -14,7 +14,7 @@ let recibos = [];
 document.addEventListener("DOMContentLoaded", cargarRecibos);
 
 async function cargarRecibos() {
-    mostrarMensajeTabla("Cargando recibos...");
+    mostrarMensajeTabla("Cargando recibos...", false, true);
 
     try {
         const respuesta = await fetch(API_CONTRATOS);
@@ -35,13 +35,25 @@ async function cargarRecibos() {
     }
 }
 
-function mostrarMensajeTabla(texto, esError = false) {
+function mostrarMensajeTabla(texto, esError = false, estaCargando = false) {
     const fila = document.createElement("tr");
     const celda = document.createElement("td");
     celda.colSpan = 7;
     celda.className = "tabla-mensaje";
     celda.textContent = texto;
-    if (esError) celda.setAttribute("role", "alert");
+    if (esError) {
+        celda.setAttribute("role", "alert");
+        const reintentar = document.createElement("button");
+        reintentar.type = "button";
+        reintentar.className = "wn-button wn-button--secondary";
+        reintentar.textContent = "Reintentar";
+        reintentar.addEventListener("click", cargarRecibos);
+        celda.append(document.createElement("br"), reintentar);
+    }
+    document.getElementById("listaRecibos").setAttribute(
+        "aria-busy",
+        String(estaCargando),
+    );
     fila.appendChild(celda);
     document.getElementById("listaRecibos").replaceChildren(fila);
 }
@@ -78,6 +90,7 @@ function mostrarRecibos(lista) {
     const tabla = document.getElementById("listaRecibos");
 
     tabla.replaceChildren();
+    tabla.setAttribute("aria-busy", "false");
 
     if (lista.length === 0) {
         const fila = document.createElement("tr");

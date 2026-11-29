@@ -175,13 +175,29 @@ function dibujarLista() {
   botonMas.setAttribute("aria-label", "Mostrar más reseñas");
   botonMas.hidden = visibles.length >= resultado.length;
   actualizarResumen();
+  lista.setAttribute("aria-busy", "false");
 
   if (resultado.length === 0) {
     lista.textContent = "Todavía no hay reseñas para este filtro.";
   }
 }
 
+function mostrarErrorLista(texto, accionReintentar = cargarResenas) {
+  const mensaje = document.createElement("p");
+  mensaje.className = "review-load-state";
+  mensaje.setAttribute("role", "alert");
+  mensaje.textContent = texto;
+  const reintentar = document.createElement("button");
+  reintentar.type = "button";
+  reintentar.className = "wn-button wn-button--secondary";
+  reintentar.textContent = "Reintentar";
+  reintentar.addEventListener("click", accionReintentar);
+  lista.replaceChildren(mensaje, reintentar);
+  lista.setAttribute("aria-busy", "false");
+}
+
 async function cargarResenas() {
+  lista.setAttribute("aria-busy", "true");
   lista.textContent = "Cargando reseñas...";
   try {
     const parametros = new URLSearchParams({
@@ -197,13 +213,17 @@ async function cargarResenas() {
     dibujarLista();
   } catch (error) {
     console.error("No se pudieron cargar las reseñas:", error);
-    lista.textContent = "No se pudieron cargar las reseñas. Intenta actualizar la página.";
+    mostrarErrorLista("No se pudieron cargar las reseñas.", cargarResenas);
     contador.textContent = "";
   }
 }
 
 async function cargarContratosDisponibles() {
   if (!CLIENTE_ACTUAL) return;
+  mensajeFormulario.hidden = true;
+  mensajeFormulario.replaceChildren();
+  mensajeFormulario.classList.remove("error");
+  mensajeFormulario.setAttribute("role", "status");
   try {
     const parametros = new URLSearchParams({
       especialista_id: String(ESPECIALISTA_ID)
@@ -245,14 +265,22 @@ async function cargarContratosDisponibles() {
     );
     if (disponibles.length === 0) {
       mensajeFormulario.textContent = "No hay contratos disponibles para reseñar.";
-      mensajeFormulario.classList.add("error");
+      mensajeFormulario.classList.remove("error");
+      mensajeFormulario.setAttribute("role", "status");
       mensajeFormulario.hidden = false;
     }
   } catch (error) {
     console.error("No se pudieron cargar los contratos disponibles:", error);
     mensajeFormulario.textContent = error.message;
     mensajeFormulario.classList.add("error");
+    mensajeFormulario.setAttribute("role", "alert");
     mensajeFormulario.hidden = false;
+    const reintentar = document.createElement("button");
+    reintentar.type = "button";
+    reintentar.className = "wn-button wn-button--secondary";
+    reintentar.textContent = "Reintentar";
+    reintentar.addEventListener("click", cargarContratosDisponibles);
+    mensajeFormulario.append(document.createTextNode(" "), reintentar);
   }
 }
 
@@ -496,6 +524,7 @@ async function modificarResena(formulario) {
   } catch (error) {
     mensaje.textContent = error.message;
     mensaje.classList.add("error");
+    mensaje.setAttribute("role", "alert");
     mensaje.hidden = false;
   }
 }
@@ -522,7 +551,7 @@ async function eliminarResena(id, boton) {
     if (!mensaje) {
       mensaje = document.createElement("p");
       mensaje.className = "review-form-message error review-delete-message";
-      mensaje.setAttribute("role", "status");
+      mensaje.setAttribute("role", "alert");
       tarjeta.append(mensaje);
     }
     mensaje.textContent = error.message;
@@ -561,12 +590,14 @@ formularioResena.addEventListener("submit", async (evento) => {
     formularioResena.reset();
     mensajeFormulario.textContent = "Reseña publicada.";
     mensajeFormulario.classList.remove("error");
+    mensajeFormulario.setAttribute("role", "status");
     mensajeFormulario.hidden = false;
     await cargarResenas();
     await cargarContratosDisponibles();
   } catch (error) {
     mensajeFormulario.textContent = error.message;
     mensajeFormulario.classList.add("error");
+    mensajeFormulario.setAttribute("role", "alert");
     mensajeFormulario.hidden = false;
   }
 });
@@ -580,6 +611,8 @@ document.querySelectorAll("[data-prevenir]").forEach((enlace) => {
 });
 
 async function iniciarResenas() {
+  lista.setAttribute("aria-busy", "true");
+  lista.textContent = "Cargando reseñas...";
   try {
     await cargarDatosResenas();
     await Promise.all([
@@ -589,7 +622,7 @@ async function iniciarResenas() {
     ]);
   } catch (error) {
     console.error("No se pudieron cargar las reseñas:", error);
-    lista.textContent = error.message;
+    mostrarErrorLista(error.message, iniciarResenas);
     formularioResena.hidden = true;
     botonEnviarMensaje.disabled = true;
   }

@@ -12,6 +12,7 @@ const filtros = document.getElementById("filtros-especialistas");
 const entradaBusqueda = document.getElementById("busqueda-especialista");
 const filtroCiudad = document.getElementById("filtro-ciudad");
 const filtroCategoria = document.getElementById("filtro-categoria");
+const botonReintentar = document.getElementById("reintentar-especialistas");
 
 function normalizar(texto) {
     return String(texto || "")
@@ -24,6 +25,12 @@ function normalizar(texto) {
 async function cargarEspecialistas() {
     const mensaje = document.getElementById("mensaje");
     const lista = document.getElementById("lista-especialistas");
+    const resultados = document.querySelector(".specialist-results");
+    mensaje.textContent = "Cargando especialistas...";
+    mensaje.setAttribute("role", "status");
+    lista.replaceChildren();
+    resultados.setAttribute("aria-busy", "true");
+    botonReintentar.hidden = true;
 
     try {
         const parametros = new URLSearchParams(window.location.search);
@@ -63,6 +70,7 @@ async function cargarEspecialistas() {
             mensaje.textContent = otrosEspecialistas.length === 0
                 ? "No hay especialistas disponibles."
                 : "No encontramos especialistas que coincidan con tu búsqueda.";
+            resultados.setAttribute("aria-busy", "false");
             return;
         }
 
@@ -156,9 +164,13 @@ async function cargarEspecialistas() {
         const cantidad = filtrados.length;
         const plural = cantidad === 1 ? "" : "s";
         mensaje.textContent = `${cantidad} especialista${plural} encontrado${plural}.`;
+        resultados.setAttribute("aria-busy", "false");
     } catch (error) {
         console.error(error);
         mensaje.textContent = error.message;
+        mensaje.setAttribute("role", "alert");
+        resultados.setAttribute("aria-busy", "false");
+        botonReintentar.hidden = false;
     }
 }
 
@@ -186,3 +198,5 @@ filtros.addEventListener("submit", event => {
     const query = parametros.toString();
     window.location.assign(query ? `/especialistas?${query}` : "/especialistas");
 });
+
+botonReintentar.addEventListener("click", cargarEspecialistas);

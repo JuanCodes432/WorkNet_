@@ -294,6 +294,7 @@ body.is-loading .page { opacity: 0.55; }
   background: var(--estado-error-fondo);
   color: var(--estado-error-texto);
 }
+.profile-load-error .wn-button { margin-top: 12px; }
 
 .page__head {
   display: flex;

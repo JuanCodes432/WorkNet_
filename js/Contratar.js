@@ -28,7 +28,12 @@ async function leerRespuestaJson(respuesta) {
 
 async function iniciarFormulario() {
     const formulario = document.getElementById("form-contratacion");
+    const seccion = document.querySelector(".formulario");
     formulario.addEventListener("submit", crearContrato);
+    document.getElementById("reintentar-contratacion").addEventListener(
+        "click",
+        () => window.location.reload(),
+    );
 
     try {
         const [respuestaPerfil, respuestaEspecialistas, respuestaMensajes] = await Promise.all([
@@ -97,8 +102,9 @@ async function iniciarFormulario() {
         document.getElementById("enviar-contratacion").disabled = false;
     } catch (error) {
         console.error(error);
-        mostrarError(error.message);
+        mostrarError(error.message, true);
     }
+    seccion.setAttribute("aria-busy", "false");
 }
 
 async function crearContrato(evento) {
@@ -137,8 +143,11 @@ async function crearContrato(evento) {
     }
 }
 
-function mostrarError(mensaje) {
+function mostrarError(mensaje, permitirReintento = false) {
     const elemento = document.getElementById("mensaje-contratacion");
     elemento.textContent = mensaje;
     elemento.hidden = false;
+    document.getElementById("reintentar-contratacion").hidden =
+        !permitirReintento;
+    document.querySelector(".formulario").setAttribute("aria-busy", "false");
 }

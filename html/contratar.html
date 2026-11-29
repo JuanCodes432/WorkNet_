@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contratar especialista · WorkNet</title>
+  <link rel="icon" href="/img/iconos/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/componentes.css">
   <link rel="stylesheet" href="/css/shell.css">
@@ -18,7 +19,7 @@
         <p class="descripcion">La solicitud se envía al especialista después de acordar el precio en el chat.</p>
       </header>
       <p class="aviso">El especialista revisará la solicitud y completará la descripción del servicio.</p>
-      <section class="formulario" aria-label="Detalles del servicio">
+      <section class="formulario" aria-label="Detalles del servicio" aria-busy="true">
       <p id="especialista-seleccionado" class="seccion" aria-live="polite">Cargando especialista...</p>
       <p id="cliente-actual" class="ubicacion-perfil" aria-live="polite"></p>
       <form id="form-contratacion">
@@ -36,6 +37,8 @@
           <input id="fecha-acordada" name="fecha_acordada" type="date">
         </div>
         <p id="mensaje-contratacion" role="alert" hidden></p>
+        <button id="reintentar-contratacion" class="wn-button wn-button--secondary contract-retry"
+          type="button" hidden>Reintentar</button>
         <div class="botones">
           <a class="boton-secundario" href="/especialistas">Cancelar</a>
           <button id="enviar-contratacion" class="boton-contratar" type="submit" disabled>Solicitar servicio</button>

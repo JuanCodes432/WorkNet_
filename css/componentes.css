@@ -24,6 +24,10 @@
     transform var(--duracion-transicion) ease;
 }
 
+.wn-button[hidden] {
+  display: none;
+}
+
 .wn-button:hover:not(:disabled):not([aria-disabled="true"]) {
   transform: translateY(var(--desplazamiento-hover));
 }

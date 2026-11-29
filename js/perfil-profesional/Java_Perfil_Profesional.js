@@ -736,10 +736,18 @@ function configurarPerfilPublico() {
   $('#btn-notifications').hidden = true;
 }
 
-function mostrarErrorPerfilPublico(message) {
+function mostrarErrorPerfilPublico(message, permitirReintento = false) {
   $('#profile-content').hidden = true;
   const error = $('#profile-load-error');
-  error.textContent = message;
+  error.replaceChildren(document.createTextNode(message));
+  if (permitirReintento) {
+    const reintentar = document.createElement('button');
+    reintentar.type = 'button';
+    reintentar.className = 'wn-button wn-button--secondary';
+    reintentar.textContent = 'Reintentar';
+    reintentar.addEventListener('click', () => window.location.reload());
+    error.append(document.createElement('br'), reintentar);
+  }
   error.hidden = false;
 }
 
@@ -771,6 +779,7 @@ async function cargarPerfilPublico(id) {
       profileResult.error.message === 'HTTP 404'
         ? 'No encontramos ese perfil profesional.'
         : 'No se pudo cargar el perfil. Inténtalo de nuevo.',
+      profileResult.error.message !== 'HTTP 404',
     );
     return;
   }
@@ -782,6 +791,7 @@ async function cargarPerfilPublico(id) {
 }
 
 async function init() {
+  document.body.setAttribute('aria-busy', 'true');
   state.city = readStoredCity() || CONFIG.DEFAULT_CITY;
   applyPageLinks();
   bindEvents();
@@ -793,9 +803,10 @@ async function init() {
       await cargarPerfilPublico(specialistId);
     } catch (error) {
       console.error('[Worknet] No se pudo cargar el perfil profesional:', error);
-      mostrarErrorPerfilPublico('No se pudo cargar el perfil. Inténtalo de nuevo.');
+      mostrarErrorPerfilPublico('No se pudo cargar el perfil. Inténtalo de nuevo.', true);
     } finally {
       document.body.classList.remove('is-loading');
+      document.body.setAttribute('aria-busy', 'false');
     }
     return;
   }
@@ -827,13 +838,14 @@ async function init() {
       clearSessionHint();
       window.location.assign('/Perfil%20Profesional/Iniciar_Sesion.html');
       document.body.classList.remove('is-loading');
+      document.body.setAttribute('aria-busy', 'false');
       return;
     }
-    renderProfile(FALLBACK.profile);
     console.error('[Worknet] No se pudo cargar el perfil:', profileResult.error);
-    showToast('No se pudo conectar. Inicia el servidor con python py\\api.py y abre http://127.0.0.1:5000/.');
+    mostrarErrorPerfilPublico('No se pudo cargar tu perfil. Inténtalo de nuevo.', true);
   }
   document.body.classList.remove('is-loading');
+  document.body.setAttribute('aria-busy', 'false');
 }
 
 document.addEventListener('DOMContentLoaded', init);

@@ -102,12 +102,12 @@
   --estado-cancelado-texto: #586579;
   --estado-cancelado-fondo: #f0f2f5;
   --estado-cancelado-borde: #d7dde6;
-  --estado-exito-texto: #176b45;
-  --estado-exito-fondo: #eaf7ef;
-  --estado-exito-borde: #b9dfc5;
-  --estado-advertencia-texto: #815600;
-  --estado-advertencia-fondo: #fff5d9;
-  --estado-advertencia-borde: #f0d48a;
+  --estado-exito-texto: var(--estado-completado-texto);
+  --estado-exito-fondo: var(--estado-completado-fondo);
+  --estado-exito-borde: var(--estado-completado-borde);
+  --estado-advertencia-texto: var(--estado-pendiente-texto);
+  --estado-advertencia-fondo: var(--estado-pendiente-fondo);
+  --estado-advertencia-borde: var(--estado-pendiente-borde);
   --estado-error-texto: #a52822;
   --estado-error-fondo: #fff0ee;
   --estado-error-borde: #edc3bf;

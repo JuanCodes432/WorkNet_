@@ -24,6 +24,12 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function cargarPerfilCliente() {
+    const formulario = document.querySelector(".receipt-form-card");
+    const mensaje = document.getElementById("receipt-error");
+    formulario.setAttribute("aria-busy", "true");
+    mensaje.hidden = true;
+    mensaje.replaceChildren();
+
     try {
         const respuesta = await fetch(API_PERFIL);
         const perfil = await respuesta.json();
@@ -40,10 +46,32 @@ async function cargarPerfilCliente() {
         document.getElementById("R0").value = perfil.name;
         perfilClienteCargado = true;
         actualizarVistaPrevia();
+        formulario.setAttribute("aria-busy", "false");
     } catch (error) {
         console.error(error);
-        alert(error.message);
+        mostrarErrorRecibo(error.message, true);
+        formulario.setAttribute("aria-busy", "false");
     }
+}
+
+function mostrarErrorRecibo(texto, permitirReintento = false) {
+    const mensaje = document.getElementById("receipt-error");
+    mensaje.replaceChildren(document.createTextNode(texto));
+    if (permitirReintento) {
+        const reintentar = document.createElement("button");
+        reintentar.type = "button";
+        reintentar.className = "wn-button wn-button--secondary";
+        reintentar.textContent = "Reintentar";
+        reintentar.addEventListener("click", cargarPerfilCliente);
+        mensaje.append(document.createElement("br"), reintentar);
+    }
+    mensaje.hidden = false;
+}
+
+function limpiarErrorRecibo() {
+    const mensaje = document.getElementById("receipt-error");
+    mensaje.hidden = true;
+    mensaje.replaceChildren();
 }
 
 function obtenerValor(id) {
@@ -159,6 +187,7 @@ async function solicitarDescargaPdf(ruta, nombreArchivo, datos) {
 async function generarRecibo() {
     const datos = obtenerDatosRecibo();
     if (!validarDatosRecibo(datos)) return;
+    limpiarErrorRecibo();
 
     try {
         const numero = await solicitarDescargaPdf(
@@ -171,13 +200,16 @@ async function generarRecibo() {
 
     } catch (error) {
         console.error(error);
-        alert(error instanceof Error ? error.message : "Error al generar el recibo.");
+        mostrarErrorRecibo(
+            error instanceof Error ? error.message : "Error al generar el recibo.",
+        );
     }
 }
 
 async function descargarRecibo() {
     const datos = obtenerDatosRecibo();
     if (!validarDatosRecibo(datos)) return;
+    limpiarErrorRecibo();
 
     try {
         await solicitarDescargaPdf(
@@ -187,7 +219,9 @@ async function descargarRecibo() {
         );
     } catch (error) {
         console.error(error);
-        alert(error instanceof Error ? error.message : "Error al exportar el PDF.");
+        mostrarErrorRecibo(
+            error instanceof Error ? error.message : "Error al exportar el PDF.",
+        );
     }
 }
 

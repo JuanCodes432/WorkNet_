@@ -720,6 +720,33 @@ a:focus-visible {
   gap: 16px;
 }
 
+.review-load-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-6);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--blanco);
+  color: var(--texto-suave);
+  font-size: var(--texto-cuerpo);
+  text-align: center;
+}
+
+.review-load-state[role="alert"] {
+  border-color: var(--estado-error-borde);
+  background: var(--estado-error-fondo);
+  color: var(--estado-error-texto);
+}
+
+.review-list > .wn-button {
+  align-self: center;
+}
+
+.review-form-message .wn-button {
+  margin-top: var(--espacio-2);
+}
+
 .review-card {
   display: flex;
   min-height: 170px;
