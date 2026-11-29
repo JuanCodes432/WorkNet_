@@ -5,24 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Inicia sesión en WorkNet.">
   <title>Iniciar sesión · WorkNet</title>
-  <link rel="stylesheet" href="../../css/navegacion.css">
-  <link rel="stylesheet" href="../../css/perfil-profesional/Styles_Iniciar_Sesion.css">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/componentes.css">
+  <link rel="stylesheet" href="../../css/perfil-profesional/autenticacion.css">
 </head>
 <body>
-  <nav class="worknet-nav" aria-label="Navegación principal">
+  <nav class="worknet-nav auth-topbar" aria-label="Navegación principal">
     <a class="worknet-nav__brand" href="/">WorkNet</a>
     <div class="worknet-nav__links">
-      <a href="/">Inicio</a>
-      <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
-      <a href="/Perfil%20Profesional/Crear_Perfil.html" data-worknet-guest>Crear perfil</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-guest aria-current="page">Iniciar sesión</a>
-      <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session>Perfil</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-logout>Cerrar sesión</a>
+      <a class="wn-button wn-button--secondary" href="/Perfil%20Profesional/Crear_Perfil.html" data-worknet-guest>Crear perfil</a>
     </div>
   </nav>
 
-  <main class="login-page">
-    <section class="login-card" aria-labelledby="login-title">
+  <main class="auth-main auth-main--login">
+    <section class="auth-card login-card wn-card" aria-labelledby="login-title">
       <header class="login-card__header">
         <p class="login-card__eyebrow">Bienvenido de nuevo</p>
         <h1 id="login-title">Iniciar sesión</h1>
@@ -33,18 +29,18 @@
         <p class="form-message" id="login-message" role="alert" aria-live="polite" hidden></p>
 
         <div class="form-field">
-          <label for="login-email">Correo electrónico</label>
-          <input id="login-email" name="email" type="email" autocomplete="email"
+          <label class="wn-field__label" for="login-email">Correo electrónico</label>
+          <input class="wn-input" id="login-email" name="email" type="email" autocomplete="email"
             maxlength="254" required>
         </div>
 
         <div class="form-field">
-          <label for="login-password">Contraseña</label>
-          <input id="login-password" name="password" type="password"
+          <label class="wn-field__label" for="login-password">Contraseña</label>
+          <input class="wn-input" id="login-password" name="password" type="password"
             autocomplete="current-password" maxlength="1024" required>
         </div>
 
-        <button class="login-button" id="login-submit" type="submit">Iniciar sesión</button>
+        <button class="wn-button wn-button--primary wn-button--large login-button" id="login-submit" type="submit">Iniciar sesión</button>
       </form>
 
       <p class="login-card__footer">

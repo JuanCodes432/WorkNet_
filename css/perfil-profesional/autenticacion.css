@@ -1,0 +1,316 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente);
+  font-size: var(--texto-cuerpo);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--anillo-foco);
+}
+
+.auth-topbar.worknet-nav {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: var(--alto-topbar-movil);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  padding: 0 var(--espacio-8);
+  border: 0;
+  border-bottom: var(--borde-ancho) solid var(--borde);
+  background: var(--blanco);
+  color: var(--texto);
+  font-family: var(--fuente);
+}
+
+.auth-topbar .worknet-nav__brand {
+  color: var(--azul);
+  font-family: var(--fuente);
+  font-size: var(--texto-titulo-tarjeta);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-topbar .worknet-nav__links {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.auth-topbar .worknet-nav__links a {
+  display: inline-flex;
+  min-height: var(--alto-boton);
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--espacio-4);
+  border-radius: var(--radio-boton);
+  font-family: var(--fuente);
+  font-size: var(--texto-boton);
+  text-decoration: none;
+}
+
+.auth-topbar .worknet-nav__links a:visited {
+  color: var(--azul);
+}
+
+.auth-topbar .worknet-nav__links [data-worknet-guest] {
+  display: none;
+}
+
+.auth-topbar[data-session-state="guest"] .worknet-nav__links [data-worknet-guest] {
+  display: inline-flex;
+}
+
+.auth-topbar .worknet-nav__links [hidden],
+.login-card__footer [hidden],
+[hidden] {
+  display: none !important;
+}
+
+.auth-main {
+  display: grid;
+  min-height: calc(100vh - var(--alto-topbar-movil));
+  justify-items: center;
+  align-items: center;
+  padding: var(--espacio-8) var(--espacio-4);
+}
+
+.auth-main--create {
+  align-items: start;
+}
+
+.auth-card.wn-card {
+  width: min(100%, var(--ancho-tarjeta-login));
+  padding: var(--espacio-8);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--blanco);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.create-card.auth-card.wn-card {
+  width: min(100%, var(--ancho-tarjeta-registro));
+}
+
+.create-card__header,
+.login-card__header {
+  margin-bottom: var(--espacio-6);
+}
+
+.create-card__eyebrow,
+.login-card__eyebrow {
+  margin: 0 0 var(--espacio-2);
+  color: var(--azul);
+  font-size: var(--texto-secundario);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.create-card__header h1,
+.login-card__header h1 {
+  margin: 0 0 var(--espacio-2);
+  color: var(--texto);
+  font-size: var(--texto-titulo-pagina);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.create-card__header > p:last-child,
+.login-card__header > p:last-child {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--texto-cuerpo);
+  line-height: 1.6;
+}
+
+.form-field {
+  min-width: 0;
+}
+
+.form-field label {
+  color: var(--texto);
+  font-size: var(--texto-cuerpo);
+  font-weight: 600;
+}
+
+.form-field label span {
+  color: var(--texto-suave);
+  font-weight: 400;
+}
+
+.form-field .wn-input,
+.form-field .wn-select {
+  min-width: 0;
+}
+
+.field-hint,
+.field-error {
+  font-size: var(--texto-secundario);
+  line-height: 1.5;
+}
+
+.field-hint {
+  color: var(--texto-suave);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.form-message {
+  margin: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  border: var(--borde-ancho) solid var(--estado-error-borde);
+  border-radius: var(--radio-chip);
+  background: var(--estado-error-fondo);
+  color: var(--estado-error-texto);
+  font-size: var(--texto-cuerpo);
+  line-height: 1.5;
+}
+
+.create-button,
+.login-button {
+  width: 100%;
+}
+
+.create-button:disabled,
+.login-button:disabled {
+  cursor: wait;
+}
+
+.create-form {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--espacio-6);
+}
+
+.form-grid {
+  display: grid;
+  min-width: 0;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-4);
+}
+
+.form-field--full {
+  grid-column: 1 / -1;
+}
+
+.photo-upload {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  align-items: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4);
+  border: var(--borde-ancho) dashed var(--borde);
+  border-radius: var(--radio-chip);
+  background: var(--cuenta);
+}
+
+.photo-preview {
+  display: grid;
+  width: var(--alto-avatar-sidebar);
+  height: var(--alto-avatar-sidebar);
+  flex: 0 0 var(--alto-avatar-sidebar);
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radio-circulo);
+  background: var(--avatar);
+  color: var(--azul);
+  font-size: var(--texto-secundario);
+  font-weight: 700;
+}
+
+.photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-upload__details {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.photo-upload input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: var(--texto-secundario);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.login-card__footer {
+  margin: var(--espacio-5) 0 0;
+  color: var(--texto-suave);
+  font-size: var(--texto-cuerpo);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.login-card__footer a {
+  color: var(--azul);
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .auth-topbar.worknet-nav {
+    padding-inline: var(--espacio-4);
+  }
+
+  .auth-main {
+    padding: var(--espacio-6) var(--espacio-3);
+  }
+
+  .auth-card.wn-card {
+    padding: var(--espacio-6) var(--espacio-4);
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-field--full {
+    grid-column: auto;
+  }
+
+  .photo-upload {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: var(--duracion-reducida) !important;
+    animation-duration: var(--duracion-reducida) !important;
+  }
+}

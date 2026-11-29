@@ -5,24 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Crea tu cuenta en WorkNet como cliente o especialista.">
   <title>Crear cuenta · WorkNet</title>
-  <link rel="stylesheet" href="../../css/navegacion.css">
-  <link rel="stylesheet" href="../../css/perfil-profesional/Styles_Crear_Perfil.css">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/componentes.css">
+  <link rel="stylesheet" href="../../css/perfil-profesional/autenticacion.css">
 </head>
 <body>
-  <nav class="worknet-nav" aria-label="Navegación principal">
+  <nav class="worknet-nav auth-topbar" aria-label="Navegación principal">
     <a class="worknet-nav__brand" href="/">WorkNet</a>
     <div class="worknet-nav__links">
-      <a href="/">Inicio</a>
-      <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
-      <a href="/Perfil%20Profesional/Crear_Perfil.html" data-worknet-guest aria-current="page">Crear perfil</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-guest>Iniciar sesión</a>
-      <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session>Perfil</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-logout>Cerrar sesión</a>
+      <a class="wn-button wn-button--secondary" href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-guest>Iniciar sesión</a>
     </div>
   </nav>
 
-  <main class="create-page">
-    <section class="create-card" aria-labelledby="create-title">
+  <main class="auth-main auth-main--create">
+    <section class="auth-card create-card wn-card" aria-labelledby="create-title">
       <header class="create-card__header">
         <p class="create-card__eyebrow">Únete a WorkNet</p>
         <h1 id="create-title">Crear cuenta</h1>
@@ -33,86 +29,86 @@
         <p class="form-message" id="form-message" role="alert" aria-live="polite" hidden></p>
 
         <div class="form-grid">
-          <div class="form-field form-field--full">
-            <label for="account-type">Tipo de cuenta</label>
-            <select id="account-type" name="accountType" required>
+          <div class="form-field form-field--full wn-field">
+            <label class="wn-field__label" for="account-type">Tipo de cuenta</label>
+            <select class="wn-select" id="account-type" name="accountType" required>
               <option value="client">Quiero buscar un especialista</option>
               <option value="specialist">Quiero ofrecer mis servicios</option>
             </select>
           </div>
 
-          <div class="form-field form-field--full">
-            <label for="profile-photo">Foto de perfil <span>(opcional)</span></label>
+          <div class="form-field form-field--full wn-field">
+            <label class="wn-field__label" for="profile-photo">Foto de perfil <span>(opcional)</span></label>
             <div class="photo-upload">
               <div class="photo-preview" id="photo-preview" aria-hidden="true">Tu foto</div>
               <div class="photo-upload__details">
                 <input id="profile-photo" name="photo" type="file"
                   accept="image/jpeg,image/png,image/webp" aria-describedby="photo-hint photo-error">
-                <span class="field-hint" id="photo-hint">JPG, PNG o WebP · máximo 5 MB.</span>
-                <span class="field-error" id="photo-error" role="alert"></span>
+                <span class="field-hint wn-field__help" id="photo-hint">JPG, PNG o WebP · máximo 5 MB.</span>
+                <span class="field-error wn-field__error" id="photo-error" role="alert"></span>
               </div>
             </div>
           </div>
 
-          <div class="form-field">
-            <label for="profile-name">Nombre</label>
-            <input id="profile-name" name="name" type="text" autocomplete="name"
+          <div class="form-field wn-field">
+            <label class="wn-field__label" for="profile-name">Nombre</label>
+            <input class="wn-input" id="profile-name" name="name" type="text" autocomplete="name"
               maxlength="120" required aria-describedby="name-error">
-            <span class="field-error" id="name-error" role="alert"></span>
+            <span class="field-error wn-field__error" id="name-error" role="alert"></span>
           </div>
 
-          <div class="form-field" id="profession-field" hidden>
-            <label for="profile-profession">Profesión</label>
-            <input id="profile-profession" name="profession" type="text"
+          <div class="form-field wn-field" id="profession-field" hidden>
+            <label class="wn-field__label" for="profile-profession">Profesión</label>
+            <input class="wn-input" id="profile-profession" name="profession" type="text"
               autocomplete="organization-title" maxlength="160"
               aria-describedby="profession-error">
-            <span class="field-error" id="profession-error" role="alert"></span>
+            <span class="field-error wn-field__error" id="profession-error" role="alert"></span>
           </div>
 
-          <div class="form-field">
-            <label for="profile-city">Ciudad</label>
-            <select id="profile-city" name="city" autocomplete="address-level2" required
+          <div class="form-field wn-field">
+            <label class="wn-field__label" for="profile-city">Ciudad</label>
+            <select class="wn-select" id="profile-city" name="city" autocomplete="address-level2" required
               aria-describedby="city-error">
               <option value="">Selecciona una ciudad</option>
             </select>
-            <span class="field-error" id="city-error" role="alert"></span>
+            <span class="field-error wn-field__error" id="city-error" role="alert"></span>
           </div>
 
-          <div class="form-field" id="university-field" hidden>
-            <label for="profile-university">Formación académica <span>(opcional)</span></label>
-            <input id="profile-university" name="university" type="text"
+          <div class="form-field wn-field" id="university-field" hidden>
+            <label class="wn-field__label" for="profile-university">Formación académica <span>(opcional)</span></label>
+            <input class="wn-input" id="profile-university" name="university" type="text"
               autocomplete="organization" maxlength="200"
               aria-describedby="university-error">
-            <span class="field-hint">No todos los servicios requieren formación universitaria.</span>
-            <span class="field-error" id="university-error" role="alert"></span>
+            <span class="field-hint wn-field__help">No todos los servicios requieren formación universitaria.</span>
+            <span class="field-error wn-field__error" id="university-error" role="alert"></span>
           </div>
 
-          <div class="form-field form-field--full">
-            <label for="account-email">Correo electrónico</label>
-            <input id="account-email" name="email" type="email" autocomplete="email"
+          <div class="form-field form-field--full wn-field">
+            <label class="wn-field__label" for="account-email">Correo electrónico</label>
+            <input class="wn-input" id="account-email" name="email" type="email" autocomplete="email"
               maxlength="254" required aria-describedby="email-error">
-            <span class="field-error" id="email-error" role="alert"></span>
+            <span class="field-error wn-field__error" id="email-error" role="alert"></span>
           </div>
 
-          <div class="form-field">
-            <label for="account-password">Contraseña</label>
-            <input id="account-password" name="password" type="password"
+          <div class="form-field wn-field">
+            <label class="wn-field__label" for="account-password">Contraseña</label>
+            <input class="wn-input" id="account-password" name="password" type="password"
               autocomplete="new-password" minlength="12" maxlength="1024" required
               aria-describedby="password-hint password-error">
-            <span class="field-hint" id="password-hint">Debe tener al menos 12 caracteres.</span>
-            <span class="field-error" id="password-error" role="alert"></span>
+            <span class="field-hint wn-field__help" id="password-hint">Debe tener al menos 12 caracteres.</span>
+            <span class="field-error wn-field__error" id="password-error" role="alert"></span>
           </div>
 
-          <div class="form-field">
-            <label for="confirm-password">Confirmar contraseña</label>
-            <input id="confirm-password" name="confirm-password" type="password"
+          <div class="form-field wn-field">
+            <label class="wn-field__label" for="confirm-password">Confirmar contraseña</label>
+            <input class="wn-input" id="confirm-password" name="confirm-password" type="password"
               autocomplete="new-password" minlength="12" maxlength="1024" required
               aria-describedby="confirm-password-error">
-            <span class="field-error" id="confirm-password-error" role="alert"></span>
+            <span class="field-error wn-field__error" id="confirm-password-error" role="alert"></span>
           </div>
         </div>
 
-        <button class="create-button" id="create-submit" type="submit">Crear cuenta</button>
+        <button class="wn-button wn-button--primary wn-button--large create-button" id="create-submit" type="submit">Crear cuenta</button>
       </form>
     </section>
   </main>
