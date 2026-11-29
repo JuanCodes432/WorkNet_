@@ -144,6 +144,12 @@ body.wn-sidebar-open {
   line-height: 1.4;
 }
 
+.wn-shell__account-detail > svg {
+  width: var(--alto-icono-detalle);
+  height: var(--alto-icono-detalle);
+  flex: 0 0 auto;
+}
+
 .wn-shell__account-university {
   color: var(--azul);
   font-size: var(--texto-detalle);
@@ -241,11 +247,21 @@ body.wn-sidebar-open {
 }
 
 .wn-shell__unread {
+  display: none;
   width: 7px;
   height: 7px;
   margin-left: auto;
   border-radius: var(--radio-circulo);
   background: var(--azul);
+}
+
+.wn-shell__unread.is-visible {
+  display: inline-flex;
+}
+
+.wn-shell__account-card > p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .wn-shell__ad {
@@ -458,12 +474,38 @@ body.wn-sidebar-open {
   flex: 1;
 }
 
-.wn-shell__main > .page-ad-layout__main {
+.wn-shell__main > .page-ad-layout__main,
+.wn-shell__main > .page {
   grid-column: auto;
   width: 100%;
   max-width: calc(var(--ancho-contenido) + var(--espacio-10) * 2);
   margin: 0 auto;
   padding: var(--espacio-8) var(--espacio-9);
+}
+
+.wn-shell__main > .profile-load-error {
+  width: calc(100% - var(--espacio-9) * 2);
+  max-width: var(--ancho-contenido);
+  margin: var(--espacio-8) auto 0;
+}
+
+.profile-back-link {
+  display: inline-flex;
+  min-height: var(--alto-boton);
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--azul);
+  font-size: var(--texto-secundario);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.profile-back-link svg {
+  transform: rotate(180deg);
+}
+
+.profile-back-link:hover {
+  text-decoration: underline;
 }
 
 .wn-shell__backdrop[hidden],
@@ -489,8 +531,13 @@ body.wn-sidebar-open {
 }
 
 @media (max-width: 1100px) {
-  .wn-shell__main > .page-ad-layout__main {
+  .wn-shell__main > .page-ad-layout__main,
+  .wn-shell__main > .page {
     padding-inline: var(--espacio-6);
+  }
+
+  .wn-shell__main > .profile-load-error {
+    width: calc(100% - var(--espacio-6) * 2);
   }
 }
 
@@ -560,8 +607,13 @@ body.wn-sidebar-open {
     display: none;
   }
 
-  .wn-shell__main > .page-ad-layout__main {
+  .wn-shell__main > .page-ad-layout__main,
+  .wn-shell__main > .page {
     padding: var(--espacio-6) var(--espacio-4);
+  }
+
+  .wn-shell__main > .profile-load-error {
+    width: calc(100% - var(--espacio-4) * 2);
   }
 }
 

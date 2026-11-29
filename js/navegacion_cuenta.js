@@ -43,6 +43,9 @@
       universidad.hidden = !profile.university;
     }
     if (saludo) saludo.textContent = profile.name || "";
+    document.querySelectorAll("[data-worknet-unread-indicator]").forEach((indicador) => {
+      indicador.hidden = !profile.hasUnreadMessages;
+    });
 
     if (foto) {
       const avatar = foto.closest(".avatar");

@@ -15,29 +15,20 @@ const CONFIG = {
 const FALLBACK = {
   profile: {
     accountType: 'specialist',
-    name: 'Pepito perez',
-    profession: 'Ingeniero de Software',
-    city: 'Popayán, Cauca',
-    university: 'Universidad del Cauca',
+    name: '',
+    profession: '',
+    city: '',
+    university: '',
     photoUrl: '',
-    coverEyebrow: 'TECNOLOGÍA QUE CONECTA',
-    coverTitle: 'Ideas que se convierten en soluciones.',
-    about: [
-      'Soy Pepito, Ingeniero de Software de la Universidad del Cauca, en Popayán. Mi trabajo se centra en convertir ideas y necesidades en soluciones de software.',
-      'Cuéntame sobre tu proyecto para conversar acerca de lo que necesitas y definir juntos el siguiente paso.',
-    ],
-    interests: ['Ingeniería de software', 'Tecnología', 'Proyectos digitales'],
-    education: [
-      {
-        program: 'Ingeniería de Software',
-        institution: 'Universidad del Cauca',
-        place: 'Popayán, Cauca',
-      },
-    ],
+    coverEyebrow: '',
+    coverTitle: '',
+    about: [],
+    interests: [],
+    education: [],
     experience: [],
     activity: [],
-    punctuality: { onTime: 39, total: 40 },
-    hasUnreadMessages: true,
+    punctuality: { onTime: 0, total: 0 },
+    hasUnreadMessages: false,
     shareUrl: '',
   },
   cities: [
@@ -151,6 +142,10 @@ function renderProfile(profile) {
     Number.isSafeInteger(specialistId) && specialistId > 0;
 
   document.title = `${p.name} · Perfil profesional · Worknet`;
+  if (document.body.dataset.publicProfile === 'true') {
+    setText('.page__title p', `Conoce a ${p.name} y encuentra la ayuda que necesitas.`);
+    setText('#about-title', `Acerca de ${p.name}`);
+  }
 
   // Menú lateral
   setText('#side-name', p.name);
@@ -187,6 +182,8 @@ function renderProfile(profile) {
 
   // Formación académica
   const education = Array.isArray(p.education) ? p.education : [];
+  $('#education-card').hidden =
+    document.body.dataset.publicProfile === 'true' && education.length === 0;
   $('#education').innerHTML = education.length
     ? education
     .map((e) => `
@@ -199,7 +196,7 @@ function renderProfile(profile) {
         </div>
       </li>`)
       .join('')
-    : '<li class="study"><p class="study__place">Aún no hay formación académica registrada.</p></li>';
+    : '<li><p class="study__place">Aún no hay formación académica registrada.</p></li>';
 
   // Puntualidad
   const { onTime, total } = p.punctuality || {};
@@ -216,17 +213,22 @@ function renderProfile(profile) {
   } else {
     reviewLoadId += 1;
     $('#panel-reviews').hidden = true;
-    $('#reviews-summary').textContent = 'Las reseñas solo están disponibles en perfiles profesionales.';
+    setReviewsSummary('Las reseñas solo están disponibles en perfiles profesionales.');
     $('#profile-reviews').replaceChildren();
     if ($('.tab.is-active')?.dataset.tab === 'reviews') selectTab('general');
   }
 }
 
+function setReviewsSummary(message) {
+  $$('[data-review-summary]').forEach((element) => {
+    element.textContent = message;
+  });
+}
+
 async function cargarResenasPerfil(specialistId) {
   const loadId = ++reviewLoadId;
-  const summary = $('#reviews-summary');
   const list = $('#profile-reviews');
-  summary.textContent = 'Cargando reseñas...';
+  setReviewsSummary('Cargando reseñas...');
   list.replaceChildren();
 
   try {
@@ -247,9 +249,11 @@ async function cargarResenasPerfil(specialistId) {
     const average = total
       ? reviews.reduce((sum, review) => sum + Number(review.calificacion || 0), 0) / total
       : 0;
-    summary.textContent = total
+    const resumen = total
       ? `${average.toFixed(1)}/5 · ${total} ${total === 1 ? 'reseña' : 'reseñas'}`
       : 'Aún no hay reseñas para este especialista.';
+    setReviewsSummary(resumen);
+    $('#tab-reviews').textContent = total ? `Reseñas (${total})` : 'Reseñas';
 
     if (!total) {
       list.textContent = 'Cuando clientes compartan su experiencia, aparecerá aquí.';
@@ -283,7 +287,8 @@ async function cargarResenasPerfil(specialistId) {
   } catch (error) {
     if (loadId !== reviewLoadId) return;
     console.error('[Worknet] No se pudieron cargar las reseñas:', error);
-    summary.textContent = 'No se pudieron cargar las reseñas.';
+    setReviewsSummary('No se pudieron cargar las reseñas.');
+    $('#tab-reviews').textContent = 'Reseñas';
     list.textContent = 'Inténtalo de nuevo más tarde.';
   }
 }

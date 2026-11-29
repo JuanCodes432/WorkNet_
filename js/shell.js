@@ -1,13 +1,42 @@
 (() => {
   "use strict";
 
-  const pagina = document.querySelector(".page-ad-layout__main");
-  const disposicion = document.querySelector(".page-ad-layout");
+  const esPerfil = document.body.dataset.worknetShell === "profile";
+  const esPerfilPublico = esPerfil &&
+    new URLSearchParams(window.location.search).has("especialista_id");
+  const pagina = document.querySelector(esPerfil ? ".page" : ".page-ad-layout__main");
+  const disposicion = document.querySelector(esPerfil ? ".layout" : ".page-ad-layout");
   if (!pagina || !disposicion) {
     throw new Error("No se encontró el contenido que necesita la cáscara WorkNet.");
   }
 
   const seccion = document.body.dataset.worknetSection || "Inicio";
+  const idCuenta = esPerfil ? "shell-account-toggle" : "btn-account";
+  const idNotificaciones = esPerfil ? "shell-notifications" : "btn-notifications";
+  const cuenta = `
+    <section class="wn-shell__account-card" aria-label="Cuenta">
+      <div class="wn-shell__avatar avatar avatar--lg">
+        <svg class="icon" aria-hidden="true"><use href="#i-user-round"/></svg>
+        <img id="cuentaFoto" alt="" hidden>
+      </div>
+      <div class="wn-shell__profile" data-worknet-session hidden>
+        <a class="wn-shell__account-name" id="cuentaNombre" href="/Perfil%20Profesional/Perfil_Profesional.html">Mi cuenta</a>
+        <p class="wn-shell__account-detail" id="cuentaProfesion"></p>
+        <p class="wn-shell__account-detail">
+          <svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>
+          <span id="cuentaCiudad"></span>
+        </p>
+        <p class="wn-shell__account-university" id="cuentaUniversidad" hidden></p>
+      </div>
+      <div class="wn-shell__guest" data-worknet-guest hidden>
+        <p>Explora WorkNet</p>
+        <a href="/Perfil%20Profesional/Iniciar_Sesion.html">Iniciar sesión</a>
+        <a href="/Perfil%20Profesional/Crear_Perfil.html">Crear perfil</a>
+      </div>
+    </section>`;
+  const indicadorMensajes = '<span class="wn-shell__unread" data-worknet-unread-indicator hidden></span>';
+  const inicioActivo = esPerfil ? "" : 'aria-current="page"';
+  const perfilActivo = esPerfil && !esPerfilPublico ? 'aria-current="page"' : "";
   const shell = document.createElement("div");
   shell.className = "wn-shell";
   shell.innerHTML = `
@@ -21,37 +50,18 @@
         </svg>
       </a>
 
-      <section class="wn-shell__account-card" aria-label="Cuenta">
-        <div class="wn-shell__avatar avatar avatar--lg">
-          <svg class="icon" aria-hidden="true"><use href="#i-user-round"/></svg>
-          <img id="cuentaFoto" alt="" hidden>
-        </div>
-        <div class="wn-shell__profile" data-worknet-session hidden>
-          <a class="wn-shell__account-name" id="cuentaNombre" href="/Perfil%20Profesional/Perfil_Profesional.html">Mi cuenta</a>
-          <p class="wn-shell__account-detail" id="cuentaProfesion"></p>
-          <p class="wn-shell__account-detail">
-            <svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg>
-            <span id="cuentaCiudad"></span>
-          </p>
-          <p class="wn-shell__account-university" id="cuentaUniversidad" hidden></p>
-        </div>
-        <div class="wn-shell__guest" data-worknet-guest hidden>
-          <p>Explora WorkNet</p>
-          <a href="/Perfil%20Profesional/Iniciar_Sesion.html">Iniciar sesión</a>
-          <a href="/Perfil%20Profesional/Crear_Perfil.html">Crear perfil</a>
-        </div>
-      </section>
+      ${cuenta}
 
       <nav class="wn-shell__navigation" aria-label="Menú principal">
         <div class="wn-shell__nav-group">
-          <a class="wn-shell__nav-link" href="/" aria-current="page">
+          <a class="wn-shell__nav-link" href="/" ${inicioActivo}>
             <svg aria-hidden="true"><use href="#i-house"/></svg><span>Inicio</span>
           </a>
           <a class="wn-shell__nav-link" href="/mensajes" data-worknet-session hidden>
             <svg aria-hidden="true"><use href="#i-messages-square"/></svg>
-            <span>Mensajes</span><span class="wn-shell__unread" data-worknet-unread-indicator hidden></span>
+            <span>Mensajes</span>${indicadorMensajes}
           </a>
-          <a class="wn-shell__nav-link" href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session hidden>
+          <a class="wn-shell__nav-link" href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session hidden ${perfilActivo}>
             <svg aria-hidden="true"><use href="#i-user-round"/></svg><span>Mi perfil</span>
           </a>
         </div>
@@ -87,11 +97,11 @@
             <svg aria-hidden="true"><use href="#i-chevron-down"/></svg>
           </label>
           <span class="wn-shell__divider" aria-hidden="true"></span>
-          <button class="wn-shell__icon-button" id="btn-notifications" type="button" aria-label="Notificaciones">
+          <button class="wn-shell__icon-button" id="${idNotificaciones}" type="button" aria-label="Notificaciones">
             <svg aria-hidden="true"><use href="#i-bell"/></svg>
           </button>
           <div class="wn-shell__account-control">
-            <button class="wn-shell__account-toggle" id="btn-account" type="button" aria-label="Menú de cuenta" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">
+            <button class="wn-shell__account-toggle" id="${idCuenta}" type="button" aria-label="Menú de cuenta" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">
               <span class="wn-shell__avatar wn-shell__avatar--small avatar">
                 <svg class="icon" aria-hidden="true"><use href="#i-user-round"/></svg>
               </span>
@@ -111,9 +121,45 @@
   `;
 
   shell.querySelector(".wn-shell__breadcrumb span").textContent = seccion;
-  const paginaPublicidad = disposicion.querySelector(".ad-rail .material-ad__image");
+  if (esPerfilPublico) {
+    document.body.dataset.publicProfile = "true";
+    const enlaceVolver = document.querySelector("#public-profile-back");
+    const enlaceMensaje = document.querySelector("#public-message-link");
+    const specialistId = new URLSearchParams(window.location.search).get("especialista_id");
+    if (enlaceVolver) enlaceVolver.hidden = false;
+    if (enlaceMensaje) {
+      enlaceMensaje.href = `/mensajes?especialista_id=${encodeURIComponent(specialistId)}`;
+      enlaceMensaje.hidden = false;
+    }
+    const confianza = document.querySelector("#public-confidence-card");
+    const puntualidad = document.querySelector("#punctuality-card");
+    if (confianza) confianza.hidden = false;
+    if (puntualidad) puntualidad.hidden = true;
+  }
+  const paginaPublicidad = disposicion.querySelector(
+    esPerfil ? ".ad-sidebar .material-ad__image" : ".ad-rail .material-ad__image",
+  );
   if (paginaPublicidad) {
     shell.querySelector(".wn-shell__ad").appendChild(paginaPublicidad);
+  }
+
+  if (esPerfil) {
+    const ciudad = disposicion.querySelector("#city-header");
+    const mensajeError = disposicion.querySelector("#profile-load-error");
+    const controlesCompatibles = Array.from(
+      disposicion.querySelectorAll("#btn-account, #btn-notifications"),
+    );
+    const datosPerfilCompatibles = Array.from(
+      disposicion.querySelectorAll("#side-avatar, #side-name, #side-role, #side-place, #side-uni, #unread-dot"),
+    );
+    if (ciudad) shell.querySelector(".wn-shell__location select").replaceWith(ciudad);
+    if (mensajeError) shell.querySelector(".wn-shell__main").appendChild(mensajeError);
+    const controlesOcultos = document.createElement("div");
+    controlesOcultos.hidden = true;
+    controlesOcultos.setAttribute("aria-hidden", "true");
+    controlesCompatibles.forEach((control) => controlesOcultos.appendChild(control));
+    datosPerfilCompatibles.forEach((dato) => controlesOcultos.appendChild(dato));
+    shell.appendChild(controlesOcultos);
   }
 
   shell.querySelector(".wn-shell__main").appendChild(pagina);
@@ -123,7 +169,7 @@
   const sidebar = shell.querySelector("#wn-sidebar");
   const backdrop = shell.querySelector(".wn-shell__backdrop");
   const mobileToggle = shell.querySelector(".wn-shell__mobile-toggle");
-  const accountToggle = shell.querySelector("#btn-account");
+  const accountToggle = shell.querySelector(`#${idCuenta}`);
   const accountMenu = shell.querySelector("#account-menu");
   const desktopQuery = window.matchMedia("(min-width: 901px)");
 
