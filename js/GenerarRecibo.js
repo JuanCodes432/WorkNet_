@@ -1,4 +1,7 @@
 const API_CONTRATOS = "/api/contratos";
+const API_PERFIL = "/api/me/profile";
+const MENSAJE_SERVIDOR_INCORRECTO =
+    "Comprueba que el servidor de WorkNet esté en ejecución e inténtalo de nuevo.";
 
 document.addEventListener("DOMContentLoaded", () => {
     const campos = [
@@ -192,8 +195,4 @@ function cancelarRecibo() {
     if (confirm("¿Deseas cancelar la creación del recibo?")) {
         window.location.href = "/historial-contratos";
     }
-}
-
-function descargarRecibo() {
-    window.print();
 }
