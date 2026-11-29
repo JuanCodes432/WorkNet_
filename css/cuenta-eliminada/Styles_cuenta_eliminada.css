@@ -264,3 +264,22 @@ h1:focus {
     letter-spacing: -0.8px;
   }
 }
+
+.wn-shell__main > .page-unavailable {
+  display: flex;
+  min-height: calc(100vh - var(--alto-topbar));
+  align-items: center;
+  justify-content: center;
+  padding: var(--espacio-8) var(--espacio-9);
+}
+
+.page-unavailable .tarjeta-confirmacion {
+  width: min(100%, 620px);
+}
+
+@media (max-width: 900px) {
+  .wn-shell__main > .page-unavailable {
+    min-height: calc(100vh - var(--alto-topbar-movil));
+    padding: var(--espacio-6) var(--espacio-4);
+  }
+}

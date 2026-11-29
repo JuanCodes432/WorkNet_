@@ -1,6 +1,43 @@
 (() => {
   "use strict";
 
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const iconosShell = {
+    "i-house": '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    "i-messages-square": '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>',
+    "i-user-round": '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+    "i-chart": '<path d="M12 16v5"/><path d="M16 14v7"/><path d="M20 10v11"/><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/><path d="M4 18v3"/><path d="M8 14v7"/>',
+    "i-file-text": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+    "i-menu": '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    "i-chevron-right": '<path d="m9 18 6-6-6-6"/>',
+    "i-chevron-down": '<path d="m6 9 6 6 6-6"/>',
+    "i-map-pin": '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+    "i-bell": '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  };
+  const iconosFaltantes = Object.entries(iconosShell)
+    .filter(([id]) => !document.getElementById(id));
+  if (iconosFaltantes.length) {
+    let sprite = document.getElementById("wn-shell-icons");
+    if (!sprite) {
+      sprite = document.createElementNS(SVG_NS, "svg");
+      sprite.id = "wn-shell-icons";
+      sprite.setAttribute("width", "0");
+      sprite.setAttribute("height", "0");
+      sprite.setAttribute("aria-hidden", "true");
+      sprite.style.position = "absolute";
+      sprite.appendChild(document.createElementNS(SVG_NS, "defs"));
+      document.body.prepend(sprite);
+    }
+    const defs = sprite.querySelector("defs");
+    iconosFaltantes.forEach(([id, contenido]) => {
+      const simbolo = document.createElementNS(SVG_NS, "symbol");
+      simbolo.id = id;
+      simbolo.setAttribute("viewBox", "0 0 24 24");
+      simbolo.innerHTML = contenido;
+      defs.appendChild(simbolo);
+    });
+  }
+
   const esPerfil = document.body.dataset.worknetShell === "profile";
   const esResenas = document.body.dataset.worknetShell === "reviews";
   const esPerfilPublico = esPerfil &&
@@ -40,7 +77,10 @@
     </section>`;
   const indicadorMensajes = '<span class="wn-shell__unread" data-worknet-unread-indicator hidden></span>';
   const inicioActivo = seccion === "Inicio" ? 'aria-current="page"' : "";
+  const mensajesActivo = seccion === "Mensajes" ? 'aria-current="page"' : "";
+  const serviciosActivo = seccion === "Historial de servicios" ? 'aria-current="page"' : "";
   const perfilActivo = esPerfil && !esPerfilPublico ? 'aria-current="page"' : "";
+  const recibosActivo = seccion === "Historial de recibos" ? 'aria-current="page"' : "";
   const reciboActivo = seccion === "Generar recibo" ? 'aria-current="page"' : "";
   const shell = document.createElement("div");
   shell.className = "wn-shell";
@@ -62,7 +102,7 @@
           <a class="wn-shell__nav-link" href="/" ${inicioActivo}>
             <svg aria-hidden="true"><use href="#i-house"/></svg><span>Inicio</span>
           </a>
-          <a class="wn-shell__nav-link" href="/mensajes" data-worknet-session hidden>
+          <a class="wn-shell__nav-link" href="/mensajes" data-worknet-session hidden ${mensajesActivo}>
             <svg aria-hidden="true"><use href="#i-messages-square"/></svg>
             <span>Mensajes</span>${indicadorMensajes}
           </a>
@@ -72,8 +112,11 @@
         </div>
         <div class="wn-shell__nav-group">
           <p class="wn-shell__nav-label">Actividad</p>
-          <a class="wn-shell__nav-link" href="/historial-servicios" data-worknet-session hidden>
+          <a class="wn-shell__nav-link" href="/historial-servicios" data-worknet-session hidden ${serviciosActivo}>
             <svg aria-hidden="true"><use href="#i-chart"/></svg><span>Historial de servicios</span>
+          </a>
+          <a class="wn-shell__nav-link" href="/historial-contratos" data-worknet-session hidden ${recibosActivo}>
+            <svg aria-hidden="true"><use href="#i-file-text"/></svg><span>Historial de recibos</span>
           </a>
           <a class="wn-shell__nav-link" href="/generar-recibo" data-worknet-session hidden ${reciboActivo}>
             <svg aria-hidden="true"><use href="#i-file-text"/></svg><span>Generar recibo</span>

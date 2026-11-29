@@ -4,29 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contratar especialista · WorkNet</title>
-  <link rel="stylesheet" href="../css/navegacion.css">
-  <link rel="stylesheet" href="../css/GenerarRecibo.css">
-  <link rel="stylesheet" href="../css/contratacion.css">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/shell.css">
+  <link rel="stylesheet" href="/css/contratacion.css">
 </head>
-<body>
-  <nav class="worknet-nav" aria-label="Navegación principal">
-    <a class="worknet-nav__brand" href="/">WorkNet</a>
-    <div class="worknet-nav__links">
-      <a href="/">Inicio</a>
-      <a href="/mensajes" data-worknet-session>Mensajes</a>
-      <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
-      <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session>Perfil</a>
-      <a href="/Perfil%20Profesional/Crear_Perfil.html" data-worknet-guest>Crear perfil</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-guest>Iniciar sesión</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-logout>Cerrar sesión</a>
-    </div>
-  </nav>
-  <main class="pagina">
-    <a class="volver" href="/especialistas">← Volver a especialistas</a>
-    <h1>Contratar un servicio</h1>
-    <p class="descripcion">La solicitud se envía al especialista después de acordar el precio en el chat.</p>
-    <p class="aviso">El especialista revisará la solicitud y completará la descripción del servicio.</p>
-    <section class="formulario">
+<body data-worknet-shell="contract" data-worknet-section="Contratar servicio">
+  <div class="page-ad-layout">
+    <main class="page-ad-layout__main pagina">
+      <a class="volver" href="/especialistas">← Volver a especialistas</a>
+      <header class="contract-heading">
+        <h1>Contratar un servicio</h1>
+        <p class="descripcion">La solicitud se envía al especialista después de acordar el precio en el chat.</p>
+      </header>
+      <p class="aviso">El especialista revisará la solicitud y completará la descripción del servicio.</p>
+      <section class="formulario" aria-label="Detalles del servicio">
       <p id="especialista-seleccionado" class="seccion" aria-live="polite">Cargando especialista...</p>
       <p id="cliente-actual" class="ubicacion-perfil" aria-live="polite"></p>
       <form id="form-contratacion">
@@ -49,9 +41,11 @@
           <button id="enviar-contratacion" class="boton-contratar" type="submit" disabled>Solicitar servicio</button>
         </div>
       </form>
-    </section>
-  </main>
-  <script src="../js/navegacion_cuenta.js" defer></script>
-  <script src="../js/Contratar.js" defer></script>
+      </section>
+    </main>
+  </div>
+  <script src="/js/shell.js" defer></script>
+  <script src="/js/navegacion_cuenta.js" defer></script>
+  <script src="/js/Contratar.js" defer></script>
 </body>
 </html>

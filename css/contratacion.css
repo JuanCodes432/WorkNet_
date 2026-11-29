@@ -1,90 +1,190 @@
-body {
-  margin: 0;
-  background: #f3f6fb;
-  color: #1e2d45;
-  font-family: Arial, Helvetica, sans-serif;
-}
-
 .pagina {
-  max-width: 900px;
-  margin: 32px auto;
-  padding: 24px;
+  display: grid;
+  width: 100%;
+  max-width: 760px;
+  gap: var(--espacio-4);
+  margin: 0 auto;
+  padding: 0;
+  color: var(--texto);
 }
 
-.pagina h1 {
-  margin-top: 16px;
+.volver {
+  width: fit-content;
+  color: var(--azul);
+  font-size: var(--texto-boton);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.volver:hover {
+  text-decoration: underline;
+}
+
+.contract-heading h1 {
+  margin: 0 0 var(--espacio-2);
+  color: var(--texto);
+  font-size: var(--texto-titulo-pagina);
+  line-height: 1.2;
 }
 
 .descripcion {
-  color: #64748b;
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--texto-cuerpo);
+  line-height: 1.6;
 }
 
-.lista-especialistas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
-}
-
-.tarjeta-especialista,
-.formulario {
-  padding: 20px;
-  border: 1px solid #e1e8f0;
-  border-radius: 12px;
-  background: #fff;
-}
-
-.tarjeta-especialista h2 {
-  margin-top: 0;
-}
-
-.tarjeta-especialista p {
+.aviso {
+  margin: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  border: var(--borde-ancho) solid var(--estado-advertencia-borde);
+  border-radius: var(--radio-boton);
+  background: var(--estado-advertencia-fondo);
+  color: var(--estado-advertencia-texto);
+  font-size: var(--texto-secundario);
   line-height: 1.5;
 }
 
-.acciones-especialista {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.formulario {
+  display: grid;
+  gap: var(--espacio-4);
+  padding: var(--espacio-6);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--blanco);
+  box-shadow: var(--sombra-tarjeta);
 }
 
-.boton-contratar,
-.boton-secundario {
+.seccion {
+  margin: 0;
+  color: var(--texto);
+  font-size: var(--texto-titulo-tarjeta);
+  font-weight: 700;
+}
+
+.ubicacion-perfil {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--texto-secundario);
+}
+
+#form-contratacion {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.campo {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.campo label {
+  color: var(--texto);
+  font-size: var(--texto-secundario);
+  font-weight: 600;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  min-height: var(--alto-campo);
+  padding: 0 var(--espacio-3);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-boton);
+  background: var(--blanco);
+  color: var(--texto);
+  font: inherit;
+  font-size: var(--texto-cuerpo);
+}
+
+.campo input[readonly] {
+  background: var(--cuenta);
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+  border-color: var(--azul);
+  outline: var(--ancho-anillo-foco) solid var(--azul-claro);
+}
+
+.campo small {
+  color: var(--texto-suave);
+  font-size: var(--texto-detalle);
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+  margin-top: var(--espacio-2);
+}
+
+.botones .boton-secundario,
+.boton-contratar {
   display: inline-flex;
+  min-height: var(--alto-boton);
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 8px;
+  padding: 0 var(--espacio-4);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-boton);
   font: inherit;
+  font-size: var(--texto-boton);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color var(--duracion-transicion), border-color var(--duracion-transicion), color var(--duracion-transicion);
+}
+
+.botones .boton-secundario {
+  background: var(--blanco);
+  color: var(--azul);
+}
+
+.botones .boton-secundario:hover {
+  background: var(--azul-claro);
 }
 
 .boton-contratar {
-  background: #2864f0;
-  color: #fff;
+  border-color: var(--azul);
+  background: var(--azul);
+  color: var(--blanco);
+}
+
+.boton-contratar:hover:not(:disabled) {
+  background: var(--estado-activo-texto);
 }
 
 .boton-contratar:disabled {
-  opacity: 0.55;
+  opacity: 0.6;
   cursor: wait;
 }
 
-.boton-secundario {
-  border: 1px solid #dce4ef;
-  background: #fff;
-  color: #334155;
+#mensaje-contratacion {
+  margin: 0;
+  color: var(--estado-error-texto);
+  font-size: var(--texto-secundario);
 }
 
-#mensaje-contratacion {
-  color: #a12622;
+.pagina :focus-visible {
+  outline: var(--ancho-anillo-foco) solid var(--azul);
+  outline-offset: var(--offset-anillo-foco);
 }
 
 @media (max-width: 600px) {
-  .pagina {
-    margin: 12px auto;
-    padding: 16px;
+  .formulario {
+    padding: var(--espacio-4);
+  }
+
+  .botones {
+    flex-direction: column-reverse;
+  }
+
+  .botones a,
+  .botones button {
+    width: 100%;
   }
 }

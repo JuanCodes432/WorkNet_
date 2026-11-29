@@ -1,18 +1,10 @@
-:root {
-  color-scheme: light;
-  font-family: Inter, "Segoe UI", sans-serif;
-  color: #172033;
-  background: #f5f7fb;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-}
-
 .services-page {
-  width: min(100% - 40px, 1040px);
-  margin: 56px auto;
+  display: grid;
+  width: 100%;
+  gap: var(--espacio-7);
+  margin: 0;
+  padding: 0;
+  color: var(--texto);
 }
 
 .services-heading,
@@ -20,111 +12,123 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: var(--espacio-5);
 }
 
 .services-heading {
-  margin-bottom: 30px;
+  margin: 0;
 }
 
 .eyebrow {
-  margin: 0 0 8px;
-  color: #4968c8;
-  font-size: 0.78rem;
+  margin: 0 0 var(--espacio-2);
+  color: var(--azul);
+  font-size: var(--texto-secundario);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
 }
 
-h1,
-h2,
-p {
-  margin-top: 0;
-}
-
-h1 {
-  margin-bottom: 8px;
-  font-size: clamp(1.8rem, 4vw, 2.4rem);
+.services-heading h1 {
+  margin: 0 0 var(--espacio-2);
+  font-size: var(--texto-titulo-pagina);
+  line-height: 1.2;
 }
 
 .services-heading p:last-child,
 .panel-heading p {
-  margin-bottom: 0;
-  color: #657087;
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--texto-cuerpo);
+  line-height: 1.5;
 }
 
 .new-service {
+  display: inline-flex;
+  min-height: var(--alto-boton);
   flex-shrink: 0;
-  padding: 12px 18px;
-  border-radius: 9px;
-  background: #3158c8;
-  color: #fff;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--espacio-4);
+  border: var(--borde-ancho) solid var(--azul);
+  border-radius: var(--radio-boton);
+  background: var(--azul);
+  color: var(--blanco);
+  font-size: var(--texto-boton);
   font-weight: 600;
   text-decoration: none;
+  transition: background-color var(--duracion-transicion), box-shadow var(--duracion-transicion);
 }
 
 .new-service:hover {
-  background: #2548aa;
+  background: var(--estado-activo-texto);
 }
 
 .services-panel {
-  padding: 26px;
-  border: 1px solid #e4e8f0;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 8px 26px rgb(24 42 79 / 5%);
+  min-width: 0;
+  padding: var(--espacio-6);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--blanco);
+  box-shadow: var(--sombra-tarjeta);
 }
 
 .panel-heading {
-  padding-bottom: 22px;
-  border-bottom: 1px solid #edf0f5;
+  flex-wrap: wrap;
+  padding-bottom: var(--espacio-4);
+  border-bottom: var(--borde-ancho) solid var(--borde);
 }
 
 .panel-heading h2 {
-  margin-bottom: 6px;
-  font-size: 1.2rem;
+  margin: 0 0 var(--espacio-1);
+  font-size: var(--texto-titulo-tarjeta);
 }
 
 .filter-label {
   margin-left: auto;
-  color: #58647b;
-  font-size: 0.9rem;
+  color: var(--texto-suave);
+  font-size: var(--texto-secundario);
 }
 
 #filter-status {
   min-width: 175px;
-  padding: 10px 12px;
-  border: 1px solid #d8deea;
-  border-radius: 8px;
-  background: #fff;
-  color: inherit;
+  min-height: var(--alto-campo);
+  padding: 0 var(--espacio-3);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-boton);
+  background: var(--blanco);
+  color: var(--texto);
   font: inherit;
+  font-size: var(--texto-cuerpo);
 }
 
 .services-list {
   display: grid;
-  gap: 14px;
-  padding-top: 20px;
+  gap: var(--espacio-3);
+  padding-top: var(--espacio-5);
 }
 
 .service-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 12px 20px;
-  padding: 20px;
-  border: 1px solid #e8ebf2;
-  border-radius: 11px;
+  gap: var(--espacio-3) var(--espacio-5);
+  min-width: 0;
+  padding: var(--espacio-5);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--blanco);
 }
 
 .service-card h3 {
-  margin: 0 0 6px;
-  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+  margin: 0 0 var(--espacio-2);
+  font-size: var(--texto-titulo-tarjeta);
 }
 
 .service-meta,
 .service-description,
 .service-date {
   margin: 0;
-  color: #657087;
+  color: var(--texto-suave);
+  font-size: var(--texto-cuerpo);
   line-height: 1.5;
 }
 
@@ -135,45 +139,58 @@ h1 {
 .service-actions {
   display: grid;
   grid-column: 1 / -1;
-  gap: 10px;
+  gap: var(--espacio-3);
 }
 
 .service-actions label {
   display: grid;
-  gap: 6px;
-  color: #58647b;
-  font-size: 0.9rem;
+  gap: var(--espacio-2);
+  color: var(--texto);
+  font-size: var(--texto-secundario);
   font-weight: 600;
 }
 
 .service-actions textarea {
   width: 100%;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border: 1px solid #d8deea;
-  border-radius: 8px;
-  color: inherit;
+  min-height: var(--alto-textarea);
+  padding: var(--espacio-3);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-boton);
+  background: var(--blanco);
+  color: var(--texto);
   font: inherit;
+  font-size: var(--texto-cuerpo);
   resize: vertical;
 }
 
 .service-action {
   justify-self: start;
-  min-height: 38px;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 8px;
-  background: #3158c8;
-  color: #fff;
+  min-height: var(--alto-boton);
+  padding: 0 var(--espacio-4);
+  border: var(--borde-ancho) solid var(--azul);
+  border-radius: var(--radio-boton);
+  background: var(--azul);
+  color: var(--blanco);
   font: inherit;
+  font-size: var(--texto-boton);
   font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--duracion-transicion), border-color var(--duracion-transicion);
+}
+
+.service-action:hover:not(:disabled) {
+  background: var(--estado-activo-texto);
 }
 
 .service-action--secondary {
-  background: #fff;
-  border: 1px solid #d8deea;
-  color: #46536b;
+  border-color: var(--borde);
+  background: var(--blanco);
+  color: var(--azul);
+}
+
+.service-action--secondary:hover:not(:disabled) {
+  border-color: var(--estado-activo-borde);
+  background: var(--azul-claro);
 }
 
 .service-action:disabled {
@@ -184,7 +201,8 @@ h1 {
 .service-error {
   grid-column: 1 / -1;
   margin: 0;
-  color: #a33b3b;
+  color: var(--estado-error-texto);
+  font-size: var(--texto-secundario);
 }
 
 .service-date {
@@ -194,65 +212,72 @@ h1 {
 
 .status {
   align-self: start;
-  padding: 6px 10px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 700;
+  padding: 6px var(--espacio-3);
+  border: var(--borde-ancho) solid transparent;
+  border-radius: var(--radio-circulo);
+  font-size: var(--texto-detalle);
+  font-weight: 600;
 }
 
 .status--pendiente {
-  background: #fff3d6;
-  color: #8b5a00;
+  border-color: var(--estado-pendiente-borde);
+  background: var(--estado-pendiente-fondo);
+  color: var(--estado-pendiente-texto);
 }
 
 .status--activo {
-  background: #e4edff;
-  color: #3158a8;
+  border-color: var(--estado-activo-borde);
+  background: var(--estado-activo-fondo);
+  color: var(--estado-activo-texto);
 }
 
 .status--completado {
-  background: #e1f5e9;
-  color: #227344;
+  border-color: var(--estado-completado-borde);
+  background: var(--estado-completado-fondo);
+  color: var(--estado-completado-texto);
 }
 
 .status--cancelado,
 .status--rechazado,
 .status--eliminado {
-  background: #fce8e8;
-  color: #a33b3b;
+  border-color: var(--estado-cancelado-borde);
+  background: var(--estado-cancelado-fondo);
+  color: var(--estado-cancelado-texto);
 }
 
 .message {
   margin: 0;
-  padding: 28px 12px;
-  color: #657087;
+  padding: var(--espacio-7) var(--espacio-3);
+  color: var(--texto-suave);
+  font-size: var(--texto-cuerpo);
   text-align: center;
 }
 
 .message a {
-  color: #3158c8;
+  color: var(--azul);
+  font-weight: 600;
+}
+
+.services-page :focus-visible,
+.services-page a:focus-visible,
+.services-page button:focus-visible {
+  outline: var(--ancho-anillo-foco) solid var(--azul);
+  outline-offset: var(--offset-anillo-foco);
 }
 
 @media (max-width: 640px) {
-  .services-page {
-    width: min(100% - 28px, 1040px);
-    margin: 32px auto;
-  }
-
   .services-heading,
   .panel-heading {
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
   }
 
   .new-service {
     width: 100%;
-    box-sizing: border-box;
-    text-align: center;
   }
 
   .services-panel {
-    padding: 18px;
+    padding: var(--espacio-4);
   }
 
   .filter-label {
@@ -269,9 +294,5 @@ h1 {
 
   .service-date {
     text-align: left;
-  }
-
-  .service-description {
-    grid-column: auto;
   }
 }

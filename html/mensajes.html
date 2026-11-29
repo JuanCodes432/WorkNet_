@@ -4,26 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Worknet · Mensajes</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/navegacion.css">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/shell.css">
   <link rel="stylesheet" href="/css/Styles%20mensajes.css">
   <link rel="stylesheet" href="/css/publicidad.css">
 </head>
-<body>
-  <nav class="worknet-nav" aria-label="Navegación principal">
-    <a class="worknet-nav__brand" href="/">WorkNet</a>
-    <div class="worknet-nav__links">
-      <a href="/">Inicio</a>
-      <a href="/mensajes" aria-current="page" data-worknet-session>Mensajes</a>
-      <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
-      <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session>Perfil</a>
-      <a href="/Perfil%20Profesional/Crear_Perfil.html" data-worknet-guest>Crear perfil</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-guest>Iniciar sesión</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-logout>Cerrar sesión</a>
-    </div>
-  </nav>
+<body data-worknet-shell="messages" data-worknet-section="Mensajes">
 
   <!-- Íconos (estilo Lucide) -->
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -47,87 +34,26 @@
     </defs>
   </svg>
 
-  <div class="app">
-
-    <!-- ===== Navegación lateral ===== -->
-    <aside class="sidebar">
-      <div class="sidebar__top">
-        <a href="/" class="logo" aria-label="Work Net">
-          <span class="logo__work">work</span><span class="logo__net">net</span>
-        </a>
-
-        <section class="cuenta">
-          <div class="avatar avatar--lg">
-            <svg class="icon icon--avatar-lg"><use href="#i-user-round"/></svg>
-            <img id="cuentaFoto" alt="" hidden>
-          </div>
-          <a href="/Perfil%20Profesional/Perfil_Profesional.html" id="cuentaNombre" class="cuenta__nombre">Mi cuenta</a>
-          <p id="cuentaProfesion" class="cuenta__profesion"></p>
-          <p class="cuenta__ubicacion">
-            <svg class="icon icon--11"><use href="#i-map-pin"/></svg>
-            <span id="cuentaCiudad"></span>
-          </p>
-          <p id="cuentaUniversidad" class="cuenta__universidad"></p>
-        </section>
-
-        <nav class="menu" aria-label="Menú principal">
-          <a href="/" class="menu__link">
-            <svg class="icon icon--20"><use href="#i-house"/></svg>
-            <span>Inicio</span>
-          </a>
-          <a href="/Perfil%20Profesional/Perfil_Profesional.html" class="menu__link">
-            <svg class="icon icon--20"><use href="#i-user-round"/></svg>
-            <span>Mi perfil</span>
-          </a>
-          <div class="ad-sidebar" role="group" aria-label="Publicidad">
-            <img class="material-ad__image" src="/img/publicidad/anuncio-crecimiento.png"
-              alt="Anuncio: haz crecer tu negocio con estrategias profesionales" loading="lazy" decoding="async">
-          </div>
-        </nav>
-      </div>
+  <div class="page-ad-layout">
+    <aside class="ad-rail ad-rail--left" aria-label="Publicidad">
+      <img class="material-ad__image" src="/img/publicidad/anuncio-crecimiento.png"
+        alt="Anuncio: haz crecer tu negocio con estrategias profesionales" loading="lazy" decoding="async">
     </aside>
 
-    <!-- ===== Área principal ===== -->
-    <div class="principal">
-
-      <header class="topbar">
-        <nav class="ruta" aria-label="Ruta de navegación">
-          <span class="ruta__plataforma">Worknet</span>
-          <svg class="icon icon--13"><use href="#i-chevron-right"/></svg>
-          <span class="ruta__actual">Mensajes</span>
-        </nav>
-
-        <div class="topbar__acciones">
-          <button type="button" class="zona">
-            <svg class="icon icon--16"><use href="#i-map-pin"/></svg>
-            <span>Popayán, Cauca</span>
-            <svg class="icon icon--13"><use href="#i-chevron-down"/></svg>
-          </button>
-          <span class="separador-vertical"></span>
-          <button type="button" class="icon-btn" aria-label="Notificaciones">
-            <svg class="icon icon--20"><use href="#i-bell"/></svg>
-          </button>
-          <div class="avatar avatar--sm">
-            <svg class="icon icon--avatar-sm"><use href="#i-user-round"/></svg>
-          </div>
-          <svg class="icon icon--14"><use href="#i-chevron-down"/></svg>
-        </div>
-      </header>
-
-      <main class="mensajes">
+    <main class="page-ad-layout__main mensajes">
         <div class="mensajes__encabezado">
           <div>
             <h1>Tus conversaciones</h1>
             <p>Resuelve tus dudas y coordina cada detalle, en un solo lugar.</p>
           </div>
-          <a href="/especialistas" class="btn-buscar">
+          <a href="/especialistas" class="btn-buscar wn-button wn-button--secondary">
             <svg class="icon icon--17"><use href="#i-search"/></svg>
             Buscar especialistas
           </a>
         </div>
         <p id="estadoMensajes" class="mensaje-estado" role="status" aria-live="polite" hidden></p>
 
-        <section class="centro">
+        <section class="centro" aria-label="Centro de mensajes">
 
           <!-- Lista de conversaciones -->
           <aside class="lista">
@@ -137,9 +63,9 @@
                   <h2>Chats</h2>
                   <span class="lista__conteo" id="conteoChats">0</span>
                 </div>
-                <label class="buscador">
+                <label class="buscador" for="buscarChats">
                   <svg class="icon icon--16"><use href="#i-search"/></svg>
-                  <input type="search" id="buscarChats" placeholder="Buscar en tus chats" autocomplete="off">
+                  <input type="search" id="buscarChats" placeholder="Buscar conversación" aria-label="Buscar conversación" autocomplete="off">
                 </label>
               </div>
               <div id="listaChats" class="lista__items"></div>
@@ -159,11 +85,11 @@
                 <div id="chatFoto" class="foto foto--46"></div>
                 <div class="profesional__info">
                   <div class="profesional__nombre">
-                    <h2 id="chatNombre">Carlos Gómez</h2>
+                    <h2 id="chatNombre">Selecciona una conversación</h2>
                     <svg id="badgeEspecialista" class="icon icon--17 icon--azul"><use href="#i-badge-check"/></svg>
                     <a id="contratarChat" href="#" class="btn-contratar-chat" hidden>Contratar</a>
                   </div>
-                  <p id="chatSubtitulo">Plomero · Popayán, Cauca</p>
+                  <p id="chatSubtitulo"></p>
                 </div>
               </div>
               <div class="chat__acciones">
@@ -205,10 +131,10 @@
           </section>
 
         </section>
-      </main>
-    </div>
+    </main>
   </div>
 
+  <script src="/js/shell.js" defer></script>
   <script src="/js/navegacion_cuenta.js" defer></script>
   <script src="/js/mensajes.js" defer></script>
 </body>

@@ -4,24 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sección no disponible · WorkNet</title>
-  <link rel="stylesheet" href="../../css/cuenta-eliminada/Styles_cuenta_eliminada.css">
-  <link rel="stylesheet" href="../../css/navegacion.css">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/shell.css">
+  <link rel="stylesheet" href="/css/cuenta-eliminada/Styles_cuenta_eliminada.css">
 </head>
-<body>
-  <nav class="worknet-nav" aria-label="Navegación principal">
-    <a class="worknet-nav__brand" href="/">WorkNet</a>
-    <div class="worknet-nav__links">
-      <a href="/">Inicio</a>
-      <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
-      <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session>Perfil</a>
-      <a href="/Perfil%20Profesional/Crear_Perfil.html" data-worknet-guest>Crear perfil</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-guest>Iniciar sesión</a>
-      <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-logout>Cerrar sesión</a>
-    </div>
-    <script src="../../js/navegacion_cuenta.js" defer></script>
-  </nav>
-
-  <main class="contenido-principal">
+<body data-worknet-shell="unavailable" data-worknet-section="Sección no disponible">
+  <div class="page-ad-layout">
+    <main class="page-ad-layout__main page-unavailable">
     <section class="tarjeta-confirmacion" aria-labelledby="titulo-seccion">
       <div class="tarjeta-confirmacion__textos">
         <p class="tarjeta-confirmacion__estado">DEMO ACADÉMICA</p>
@@ -32,8 +22,11 @@
           El centro de ayuda, el soporte y los documentos legales todavía no están disponibles en esta demo.
         </p>
       </div>
-      <a class="boton-principal" href="/">Volver al inicio</a>
+      <a class="wn-button wn-button--primary wn-button--large boton-principal" href="/">Volver al inicio</a>
     </section>
-  </main>
+    </main>
+  </div>
+  <script src="/js/shell.js" defer></script>
+  <script src="/js/navegacion_cuenta.js" defer></script>
 </body>
 </html>

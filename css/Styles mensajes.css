@@ -3,18 +3,12 @@
    ========================================================== */
 
 :root {
-  --bg: #f5f7fb;
-  --bg-suave: #f9fafd;
-  --blanco: #ffffff;
-  --borde: #e7ecf3;
-  --texto: #17263c;
-  --texto-suave: #6d7b90;
-  --texto-tenue: #a1adbf;
-  --primario: #2463eb;
-  --primario-suave: #edf3ff;
-  --avatar-bg: #e3f4fc;
-  --avatar-icono: #19a7d8;
-  --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: var(--fondo);
+  --bg-suave: var(--cuenta);
+  --texto-tenue: var(--texto-claro);
+  --primario-suave: var(--azul-claro);
+  --avatar-bg: var(--avatar);
+  --avatar-icono: var(--azul);
 }
 
 *,
@@ -299,8 +293,8 @@ img[hidden] { display: none !important; }
   font-size: 12px;
 }
 .mensaje-estado--error {
-  background: #fff0f0;
-  color: #a62222;
+  background: var(--estado-error-fondo);
+  color: var(--estado-error-texto);
 }
 
 .btn-buscar {
@@ -459,7 +453,7 @@ img[hidden] { display: none !important; }
   border-radius: 999px;
   overflow: hidden;
   background: var(--avatar-bg);
-  color: #28558c;
+  color: var(--azul);
   font-size: 12px;
   font-weight: 700;
 }
@@ -531,7 +525,7 @@ img[hidden] { display: none !important; }
   padding: 0 12px;
   border-radius: 9px;
   background: var(--primario);
-  color: #fff;
+  color: var(--blanco);
   font-size: 11px;
   font-weight: 700;
   text-decoration: none;
@@ -539,7 +533,7 @@ img[hidden] { display: none !important; }
 }
 .btn-contratar-chat[hidden],
 .precio-acuerdo[hidden] { display: none !important; }
-.btn-contratar-chat:hover { background: #194fca; }
+.btn-contratar-chat:hover { filter: brightness(.92); }
 .profesional__info p {
   font-size: 12px;
   color: var(--texto-suave);
@@ -563,7 +557,7 @@ img[hidden] { display: none !important; }
   gap: 18px;
   padding: 12px 24px;
   border-bottom: 1px solid var(--borde);
-  background: #fbfcff;
+  background: var(--cuenta);
 }
 .precio-acuerdo__estado {
   color: var(--texto-suave);
@@ -610,7 +604,7 @@ img[hidden] { display: none !important; }
 }
 .precio-acuerdo__aceptar {
   background: var(--primario);
-  color: #fff;
+  color: var(--blanco);
 }
 .precio-acuerdo [hidden] { display: none !important; }
 
@@ -785,7 +779,8 @@ img[hidden] { display: none !important; }
   .topbar, .mensajes { padding-left: 20px; padding-right: 20px; }
   .centro { height: auto; flex-direction: column; }
   .lista { width: 100%; border-right: 0; border-bottom: 1px solid var(--borde); }
-  .consejo { display: none; }
+  .lista__top { max-height: 350px; }
+  .consejo { padding: 14px 18px; }
   .chat { height: 620px; }
   .mensajes__encabezado { flex-direction: column; align-items: flex-start; }
   .precio-acuerdo { align-items: flex-start; flex-direction: column; gap: 9px; }
@@ -802,4 +797,41 @@ img[hidden] { display: none !important; }
   .precio-acuerdo { padding: 12px 14px; }
   .precio-acuerdo__form { align-items: flex-start; flex-direction: column; }
   .precio-acuerdo__form > div { flex-wrap: wrap; }
+}
+
+.wn-shell__main > .page-ad-layout__main.mensajes {
+  max-width: 1200px;
+  padding: 32px 40px;
+}
+
+.wn-shell__main > .mensajes .centro {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.wn-shell__main > .mensajes .icon-btn:focus-visible,
+.wn-shell__main > .mensajes button:focus-visible,
+.wn-shell__main > .mensajes a:focus-visible {
+  outline: var(--ancho-anillo-foco) solid var(--azul);
+  outline-offset: var(--offset-anillo-foco);
+}
+
+@media (max-width: 900px) {
+  .wn-shell__main > .page-ad-layout__main.mensajes {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 520px) {
+  .wn-shell__main > .page-ad-layout__main.mensajes {
+    padding: 20px 14px;
+  }
+  .mensajes__encabezado h1 { font-size: 24px; }
+  .chat__encabezado { padding-inline: 12px; }
+  .chat__acciones { flex-shrink: 0; }
+  .historial { padding: 20px 14px; }
+  .redactar { gap: 8px; padding: 14px 10px; }
+  .campo-mensaje { padding: 0 10px; }
 }

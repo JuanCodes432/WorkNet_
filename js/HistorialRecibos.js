@@ -1,14 +1,20 @@
 
 const API_CONTRATOS = "/api/contratos";
+const ETIQUETAS_ESTADO = {
+    pendiente: "Pendiente",
+    activo: "Confirmado",
+    completado: "Completado",
+    cancelado: "Cancelado",
+    rechazado: "Rechazado",
+    eliminado: "Eliminado"
+};
 
 let recibos = [];
 
 document.addEventListener("DOMContentLoaded", cargarRecibos);
 
 async function cargarRecibos() {
-    const tabla = document.getElementById("listaRecibos");
-
-    tabla.textContent = "Cargando recibos...";
+    mostrarMensajeTabla("Cargando recibos...");
 
     try {
         const respuesta = await fetch(API_CONTRATOS);
@@ -19,18 +25,44 @@ async function cargarRecibos() {
 
         recibos = await respuesta.json();
 
+        actualizarFiltroFecha();
         actualizarEstadisticas();
         mostrarRecibos(recibos);
 
     } catch (error) {
         console.error(error);
-        tabla.textContent = "Error al cargar los recibos.";
+        mostrarMensajeTabla("Error al cargar los recibos.", true);
     }
+}
+
+function mostrarMensajeTabla(texto, esError = false) {
+    const fila = document.createElement("tr");
+    const celda = document.createElement("td");
+    celda.colSpan = 7;
+    celda.className = "tabla-mensaje";
+    celda.textContent = texto;
+    if (esError) celda.setAttribute("role", "alert");
+    fila.appendChild(celda);
+    document.getElementById("listaRecibos").replaceChildren(fila);
+}
+
+function actualizarFiltroFecha() {
+    const filtro = document.getElementById("filtroFecha");
+    const seleccionado = filtro.value;
+    const anios = [...new Set(
+        recibos
+            .map(recibo => String(recibo.fecha_creacion || "").match(/^\d{4}/)?.[0])
+            .filter(Boolean)
+    )].sort((a, b) => b.localeCompare(a));
+
+    filtro.replaceChildren(new Option("Todas las fechas", ""));
+    anios.forEach(anio => filtro.add(new Option(anio, anio)));
+    if (anios.includes(seleccionado)) filtro.value = seleccionado;
 }
 
 function actualizarEstadisticas() {
     const activos = recibos.filter(r => r.estado === "activo");
-    const eliminados = recibos.filter(r => r.estado === "eliminado");
+    const pendientes = recibos.filter(r => r.estado === "pendiente");
 
     document.getElementById("totalRecibos").textContent =
         recibos.length;
@@ -39,7 +71,7 @@ function actualizarEstadisticas() {
         activos.length;
 
     document.getElementById("recibosPendientes").textContent =
-        eliminados.length;
+        pendientes.length;
 }
 
 function mostrarRecibos(lista) {
@@ -52,6 +84,7 @@ function mostrarRecibos(lista) {
         const celda = document.createElement("td");
 
         celda.colSpan = 7;
+        celda.className = "tabla-mensaje";
         celda.textContent = "No hay recibos registrados.";
 
         fila.appendChild(celda);
@@ -78,33 +111,50 @@ function mostrarRecibos(lista) {
 
         // Estado
         const celdaEstado = document.createElement("td");
-        celdaEstado.textContent =
-            recibo.estado === "activo" ? "Activo" : "Eliminado";
+        const etiquetaEstado = document.createElement("span");
+        const estadoConocido = Object.prototype.hasOwnProperty.call(
+            ETIQUETAS_ESTADO,
+            recibo.estado
+        );
+        const estado = estadoConocido ? recibo.estado : "otro";
+        etiquetaEstado.className = `estado-recibo estado-recibo--${estado}`;
+        etiquetaEstado.textContent =
+            estadoConocido ? ETIQUETAS_ESTADO[recibo.estado] : recibo.estado || "Sin estado";
+        celdaEstado.appendChild(etiquetaEstado);
 
         fila.appendChild(celdaEstado);
 
         // Acciones
         const celdaAcciones = document.createElement("td");
+        const acciones = document.createElement("div");
+        acciones.className = "acciones-recibo";
 
         const botonVer = document.createElement("button");
+        botonVer.type = "button";
+        botonVer.className = "accion-recibo-ver";
         botonVer.textContent = "Ver";
+        botonVer.setAttribute("aria-label", `Ver recibo REC-${recibo.id}`);
         botonVer.addEventListener("click", () => {
             consultarRecibo(recibo.id);
         });
 
-        celdaAcciones.appendChild(botonVer);
+        acciones.appendChild(botonVer);
 
         if (recibo.estado !== "eliminado") {
             const botonEliminar = document.createElement("button");
+            botonEliminar.type = "button";
+            botonEliminar.className = "accion-recibo-eliminar";
             botonEliminar.textContent = "Eliminar";
+            botonEliminar.setAttribute("aria-label", `Eliminar recibo REC-${recibo.id}`);
 
             botonEliminar.addEventListener("click", () => {
                 eliminarRecibo(recibo.id);
             });
 
-            celdaAcciones.appendChild(botonEliminar);
+            acciones.appendChild(botonEliminar);
         }
 
+        celdaAcciones.appendChild(acciones);
         fila.appendChild(celdaAcciones);
         tabla.appendChild(fila);
     });

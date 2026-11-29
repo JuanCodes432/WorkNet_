@@ -60,7 +60,9 @@
     }
     if (saludo) saludo.textContent = profile.name || "";
     document.querySelectorAll("[data-worknet-unread-indicator]").forEach((indicador) => {
-      indicador.hidden = !profile.hasUnreadMessages;
+      const hayMensajesSinLeer = Boolean(profile.hasUnreadMessages);
+      indicador.hidden = !hayMensajesSinLeer;
+      indicador.classList.toggle("is-visible", hayMensajesSinLeer);
     });
 
     if (foto) {

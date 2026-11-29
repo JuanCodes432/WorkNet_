@@ -1,253 +1,115 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Historial de recibos</title>
-
-    <link rel="stylesheet" href="../css/Historial_resibos.css">
-    <link rel="stylesheet" href="../css/navegacion.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Historial de recibos · WorkNet</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/shell.css">
+  <link rel="stylesheet" href="/css/historial-recibos.css">
 </head>
-
-<body>
-
-    <nav class="worknet-nav" aria-label="Navegación principal">
-        <a class="worknet-nav__brand" href="/">WorkNet</a>
-        <div class="worknet-nav__links">
-            <a href="/">Inicio</a>
-            <a href="/mensajes" data-worknet-session>Mensajes</a>
-            <a href="/historial-servicios" data-worknet-session>Historial de servicios</a>
-            <a href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session>Perfil</a>
-            <a href="/Perfil%20Profesional/Crear_Perfil.html" data-worknet-guest>Crear perfil</a>
-            <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-guest>Iniciar sesión</a>
-            <a href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-logout>Cerrar sesión</a>
+<body data-worknet-shell="receipts" data-worknet-section="Historial de recibos">
+  <div class="page-ad-layout">
+    <main class="page-ad-layout__main historial-recibos">
+      <header class="recibos-heading">
+        <div>
+          <p class="eyebrow">TU ACTIVIDAD</p>
+          <h1>Historial de recibos</h1>
+          <p class="recibos-heading__descripcion">
+            Consulta y administra los recibos de acuerdos generados con tus clientes.
+          </p>
         </div>
-        <script src="../js/navegacion_cuenta.js" defer></script>
-    </nav>
-
-    <div class="contenedor-principal">
-
-        <!-- BARRA LATERAL -->
-
-        <aside class="sidebar">
-
-            <div class="logo">
-                <h1>💼</h1>
-            </div>
-
-            <div class="perfil">
-
-                <div class="usuario-icono">👤</div>
-
-                <h3>Pepito Perez</h3>
-
-                <p>Ingeniero de Software</p>
-                <p>📍 Popayán - Cauca</p>
-                <p>Universidad del Cauca</p>
-
-            </div>
-
-            <nav aria-label="Accesos rápidos">
-                <a href="/mensajes" data-worknet-session>▢ &nbsp; Mensajes</a>
-            </nav>
-
-            <div class="actividad">
-
-                <p>ACTIVIDAD</p>
-
-                <a href="/historial-contratos" class="activo">
-                    📄 &nbsp; Historial de recibos
-                </a>
-
-                <a href="/contrato">
-                    ＋ &nbsp; Generar recibo
-                </a>
-
-            </div>
-
-        </aside>
-
-
-        <!-- CONTENIDO PRINCIPAL -->
-
-        <main class="contenido">
-
-            <header class="barra-superior">
-
-                <p>Worknet &nbsp; > &nbsp; Historial de recibos</p>
-
-                <div class="opciones">
-
-                    <span>📍 Popayán, Cauca</span>
-                    <span>♧</span>
-                    <span>👤</span>
-
-                </div>
-
-            </header>
-
-
-            <section class="pagina">
-
-                <h1>Historial de recibos</h1>
-
-                <p class="descripcion">
-                    Consulta y administra los recibos de acuerdos
-                    generados con tus clientes.
-                </p>
-
-
-                <!-- ESTADISTICAS -->
-
-                <div class="estadisticas">
-
-                    <div class="tarjeta-estadistica">
-
-                        <div class="icono-estadistica azul">📄</div>
-
-                        <div>
-                            <p>Total de recibos</p>
-                            <h2 id="totalRecibos"></h2>
-                        </div>
-
-                    </div>
-
-
-                    <div class="tarjeta-estadistica">
-
-                        <div class="icono-estadistica verde">✓</div>
-
-                        <div>
-                            <p>Acuerdos confirmados</p>
-                            <h2 id="recibosConfirmados"></h2>
-                        </div>
-
-                    </div>
-
-
-                    <div class="tarjeta-estadistica">
-
-                        <div class="icono-estadistica amarillo">◷</div>
-
-                        <div>
-                            <p>Pendientes de confirmación</p>
-                            <h2 id="recibosPendientes"></h2>
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- LISTA DE RECIBOS -->
-
-                <div class="contenedor-historial">
-
-                    <div class="encabezado-historial">
-
-                        <div>
-                            <h2>Mis recibos</h2>
-
-                            <p>
-                                Lista de acuerdos de servicios registrados.
-                            </p>
-                        </div>
-
-                       <a href="/contrato" class="boton-generar">
-    + Generar recibo
-</a>
-
-                    </div>
-
-
-                    <!-- BUSCADOR Y FILTROS -->
-
-                    <div class="filtros">
-
-                        <div class="buscador">
-
-                            <span>⌕</span>
-
-                            <input type="text"
-                                id="buscarRecibo"
-                                placeholder="Buscar por cliente o servicio...">
-
-                        </div>
-
-
-                        <select id="filtroEstado">
-
-                            <option value="">Todos los estados</option>
-                            <option value="Confirmado">Confirmado</option>
-                            <option value="Pendiente">Pendiente</option>
-                            <option value="Cancelado">Cancelado</option>
-
-                        </select>
-
-
-                        <select id="filtroFecha">
-
-                            <option value="">Todas las fechas</option>
-                            <option value="2026">2026</option>
-                            <option value="2025">2025</option>
-
-                        </select>
-
-                    </div>
-
-
-                    <!-- TABLA -->
-
-                    <div class="tabla-contenedor">
-
-                        <table>
-
-                            <thead>
-
-                                <tr>
-
-                                    <th>N.º RECIBO</th>
-                                    <th>CLIENTE</th>
-                                    <th>SERVICIO</th>
-                                    <th>FECHA</th>
-                                    <th>IMPORTE</th>
-                                    <th>ESTADO</th>
-                                    <th>ACCIONES</th>
-
-                                </tr>
-
-                            </thead>
-
-
-                            <tbody id="listaRecibos">
-
-
-                                
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-
-                    <!-- PIE DE TABLA -->
-
-                   
-
-                </div>
-
-            </section>
-
-        </main>
-
-    </div>
-
-
-    <script src="../js/HistorialRecibos.js"></script>
-
+        <a href="/generar-recibo" class="wn-button wn-button--primary">
+          Generar recibo
+        </a>
+      </header>
+
+      <section class="estadisticas" aria-label="Resumen de recibos">
+        <article class="tarjeta-estadistica">
+          <span class="icono-estadistica icono-estadistica--azul" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
+          </span>
+          <div>
+            <p>Total de recibos</p>
+            <h2 id="totalRecibos" aria-live="polite">—</h2>
+          </div>
+        </article>
+        <article class="tarjeta-estadistica">
+          <span class="icono-estadistica icono-estadistica--verde" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>
+          </span>
+          <div>
+            <p>Acuerdos confirmados</p>
+            <h2 id="recibosConfirmados" aria-live="polite">—</h2>
+          </div>
+        </article>
+        <article class="tarjeta-estadistica">
+          <span class="icono-estadistica icono-estadistica--amarillo" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </span>
+          <div>
+            <p>Pendientes de confirmación</p>
+            <h2 id="recibosPendientes" aria-live="polite">—</h2>
+          </div>
+        </article>
+      </section>
+
+      <section class="contenedor-historial" aria-labelledby="titulo-recibos">
+        <header class="encabezado-historial">
+          <div>
+            <h2 id="titulo-recibos">Mis recibos</h2>
+            <p>Lista de acuerdos de servicios registrados.</p>
+          </div>
+          <a href="/generar-recibo" class="wn-button wn-button--secondary">
+            Crear un recibo
+          </a>
+        </header>
+
+        <div class="filtros" role="search">
+          <label class="buscador" for="buscarRecibo">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="sr-only">Buscar por cliente o servicio</span>
+            <input type="search" id="buscarRecibo" placeholder="Buscar por cliente o servicio...">
+          </label>
+          <label class="sr-only" for="filtroEstado">Filtrar por estado</label>
+          <select id="filtroEstado">
+            <option value="">Todos los estados</option>
+            <option value="activo">Confirmado</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="cancelado">Cancelado</option>
+          </select>
+          <label class="sr-only" for="filtroFecha">Filtrar por año</label>
+          <select id="filtroFecha">
+            <option value="">Todas las fechas</option>
+          </select>
+        </div>
+
+        <div class="tabla-contenedor">
+          <table>
+            <caption class="sr-only">Recibos de acuerdos de servicio</caption>
+            <thead>
+              <tr>
+                <th scope="col">N.º recibo</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Servicio</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Importe</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="listaRecibos" aria-live="polite">
+              <tr><td class="tabla-mensaje" colspan="7">Cargando recibos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/shell.js" defer></script>
+  <script src="/js/navegacion_cuenta.js" defer></script>
+  <script src="/js/HistorialRecibos.js" defer></script>
 </body>
-
 </html>
