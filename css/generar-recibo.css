@@ -80,7 +80,12 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.receipt-section .wn-field + .wn-field {
+.receipt-field {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.receipt-section > .receipt-field + .receipt-field {
   margin-top: var(--espacio-4);
 }
 

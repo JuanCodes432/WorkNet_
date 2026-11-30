@@ -15,6 +15,7 @@
   const $form = document.getElementById("formMensaje");
   const $texto = document.getElementById("textoMensaje");
   const $chatFoto = document.getElementById("chatFoto");
+  const $chatFotoPerfil = document.getElementById("chatFotoPerfil");
   const $chatNombre = document.getElementById("chatNombre");
   const $chatSub = document.getElementById("chatSubtitulo");
   const $badgeEspecialista = document.getElementById("badgeEspecialista");
@@ -103,6 +104,29 @@
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase();
+  }
+
+  function urlPerfil(conversacion) {
+    if (!conversacion || conversacion.es_especialista || !conversacion.especialista_id) {
+      return "";
+    }
+    return `/Perfil%20Profesional/Perfil_Profesional.html?especialista_id=${encodeURIComponent(conversacion.especialista_id)}`;
+  }
+
+  function actualizarEnlacesPerfil(conversacion) {
+    const href = urlPerfil(conversacion);
+    if (href) {
+      $chatFotoPerfil.href = href;
+      $chatFotoPerfil.setAttribute("aria-label", `Ver perfil de ${conversacion.nombre}`);
+      $chatNombre.href = href;
+    } else {
+      $chatFotoPerfil.removeAttribute("href");
+      $chatFotoPerfil.removeAttribute("aria-label");
+      $chatNombre.removeAttribute("href");
+    }
+    $verPerfil.hidden = !href;
+    if (href) $verPerfil.href = href;
+    else $verPerfil.removeAttribute("href");
   }
 
   function formatearFecha(fecha) {
@@ -260,6 +284,7 @@
   }
 
   function renderChat(conversacion) {
+    actualizarEnlacesPerfil(conversacion);
     if (!conversacion) {
       renderFotoChat($chatFoto, "", "WorkNet");
       $chatNombre.textContent = "Selecciona una conversación";
@@ -287,11 +312,6 @@
     $enviar.disabled = false;
     $texto.disabled = false;
 
-    $verPerfil.hidden = conversacion.es_especialista || !conversacion.especialista_id;
-    if (!$verPerfil.hidden) {
-      $verPerfil.href =
-        `/Perfil%20Profesional/Perfil_Profesional.html?especialista_id=${encodeURIComponent(conversacion.especialista_id)}`;
-    }
     $contratar.hidden = !conversacion.puede_contratar;
     if (conversacion.puede_contratar) {
       const parametros = new URLSearchParams({

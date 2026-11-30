@@ -30,7 +30,10 @@
     <main class="page-ad-layout__main receipt-page">
       <header class="receipt-heading">
         <h1>Generar recibo</h1>
-        <p>Registra por escrito las condiciones acordadas para el servicio.</p>
+        <p>
+          Completa los datos del acuerdo. El cliente se carga desde tu perfil;
+          profesional, servicio y precio son obligatorios. Los demás detalles son opcionales.
+        </p>
       </header>
 
       <div class="receipt-layout">
@@ -41,57 +44,84 @@
             <section class="receipt-section" aria-labelledby="receipt-parties-title">
               <h3 id="receipt-parties-title"><span>1</span> ¿Quiénes acuerdan el servicio?</h3>
               <div class="receipt-fields receipt-fields--two">
-                <label class="wn-field">
-                  <span class="wn-field__label">Cliente</span>
-                  <input class="wn-input" type="text" id="R0" readonly>
-                </label>
-                <label class="wn-field">
-                  <span class="wn-field__label">Profesional</span>
-                  <input class="wn-input" type="text" id="R1">
-                </label>
+                <div class="receipt-field">
+                  <label class="wn-field">
+                    <span class="wn-field__label">Cliente</span>
+                    <input class="wn-input" type="text" id="R0" aria-describedby="R0-help" readonly>
+                  </label>
+                  <p class="wn-field__help" id="R0-help">Se completa automáticamente con el nombre de tu cuenta.</p>
+                </div>
+                <div class="receipt-field">
+                  <label class="wn-field">
+                    <span class="wn-field__label">Profesional (obligatorio)</span>
+                    <input class="wn-input" type="text" id="R1" aria-describedby="R1-help" placeholder="Nombre completo del profesional">
+                  </label>
+                  <p class="wn-field__help" id="R1-help">Escribe el nombre de la persona que realizará el servicio.</p>
+                </div>
               </div>
             </section>
 
             <section class="receipt-section" aria-labelledby="receipt-service-title">
               <h3 id="receipt-service-title"><span>2</span> Servicio y alcance</h3>
-              <label class="wn-field">
-                <span class="wn-field__label">Servicio acordado</span>
-                <input class="wn-input" type="text" id="R2">
-              </label>
-              <label class="wn-field">
-                <span class="wn-field__label">¿Qué se va a realizar?</span>
-                <textarea class="wn-textarea" id="R3" rows="3"></textarea>
-              </label>
+              <div class="receipt-field">
+                <label class="wn-field">
+                  <span class="wn-field__label">Nombre del servicio (obligatorio)</span>
+                  <input class="wn-input" type="text" id="R2" aria-describedby="R2-help" placeholder="Ej. Reparación de una fuga de agua">
+                </label>
+                <p class="wn-field__help" id="R2-help">Indica brevemente el trabajo acordado.</p>
+              </div>
+              <div class="receipt-field">
+                <label class="wn-field">
+                  <span class="wn-field__label">Descripción del trabajo</span>
+                  <textarea class="wn-textarea" id="R3" rows="3" aria-describedby="R3-help" placeholder="Describe las tareas específicas y el resultado esperado."></textarea>
+                </label>
+                <p class="wn-field__help" id="R3-help">Detalla qué tareas se harán y qué queda incluido o fuera del servicio. Opcional.</p>
+              </div>
             </section>
 
             <section class="receipt-section" aria-labelledby="receipt-date-title">
               <h3 id="receipt-date-title"><span>3</span> Fecha y lugar del servicio</h3>
               <div class="receipt-fields receipt-fields--two">
-                <label class="wn-field">
-                  <span class="wn-field__label">Fecha del servicio</span>
-                  <input class="wn-input" type="date" id="R4">
-                </label>
-                <label class="wn-field">
-                  <span class="wn-field__label">Hora acordada</span>
-                  <input class="wn-input" type="time" id="R5">
-                </label>
+                <div class="receipt-field">
+                  <label class="wn-field">
+                    <span class="wn-field__label">Fecha del servicio</span>
+                    <input class="wn-input" type="date" id="R4" aria-describedby="R4-help">
+                  </label>
+                  <p class="wn-field__help" id="R4-help">El día acordado para realizar el trabajo. Opcional.</p>
+                </div>
+                <div class="receipt-field">
+                  <label class="wn-field">
+                    <span class="wn-field__label">Hora de inicio</span>
+                    <input class="wn-input" type="time" id="R5" aria-describedby="R5-help">
+                  </label>
+                  <p class="wn-field__help" id="R5-help">La hora acordada para comenzar. Opcional.</p>
+                </div>
               </div>
-              <label class="wn-field">
-                <span class="wn-field__label">Dirección</span>
-                <input class="wn-input" type="text" id="R6">
-              </label>
+              <div class="receipt-field">
+                <label class="wn-field">
+                  <span class="wn-field__label">Lugar o dirección del servicio</span>
+                  <input class="wn-input" type="text" id="R6" aria-describedby="R6-help" placeholder="Ej. Calle 10 # 5-20, barrio Centro">
+                </label>
+                <p class="wn-field__help" id="R6-help">Incluye barrio, edificio o apartamento; si es remoto, indícalo. Opcional.</p>
+              </div>
             </section>
 
             <section class="receipt-section" aria-labelledby="receipt-price-title">
-              <h3 id="receipt-price-title"><span>4</span> Importe y condiciones</h3>
-              <label class="wn-field">
-                <span class="wn-field__label">Importe total acordado (COP)</span>
-                <input class="wn-input" type="number" id="R7" min="0">
-              </label>
-              <label class="wn-field">
-                <span class="wn-field__label">Materiales, exclusiones y otras condiciones</span>
-                <textarea class="wn-textarea" id="R9" rows="4"></textarea>
-              </label>
+              <h3 id="receipt-price-title"><span>4</span> Precio total acordado (COP)</h3>
+              <div class="receipt-field">
+                <label class="wn-field">
+                  <span class="wn-field__label">Total del servicio (obligatorio)</span>
+                  <input class="wn-input" type="number" id="R7" min="0" aria-describedby="R7-help" placeholder="Ej. 85000">
+                </label>
+                <p class="wn-field__help" id="R7-help">Escribe el total a pagar por todo el servicio, en pesos colombianos y sin separadores.</p>
+              </div>
+              <div class="receipt-field">
+                <label class="wn-field">
+                  <span class="wn-field__label">Materiales y otras condiciones</span>
+                  <textarea class="wn-textarea" id="R9" rows="4" aria-describedby="R9-help" placeholder="Ej. El cliente compra los materiales; el pago se realiza al terminar."></textarea>
+                </label>
+                <p class="wn-field__help" id="R9-help">Aclara quién aporta los materiales, qué no incluye el precio y cómo se pagará. Opcional.</p>
+              </div>
             </section>
 
             <p class="receipt-note">

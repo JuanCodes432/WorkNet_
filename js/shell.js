@@ -87,12 +87,7 @@
   shell.innerHTML = `
     <aside class="wn-shell__sidebar" id="${idSidebar}" aria-label="Navegación lateral">
       <a class="wn-shell__logo" href="/" aria-label="WorkNet, ir al inicio">
-        <svg viewBox="0 0 157 105" role="img" aria-label="WorkNet">
-          <path class="wn-shell__logo-handle" d="M56 22v-8a5 5 0 0 1 5-5h35a5 5 0 0 1 5 5v8"/>
-          <rect x="34" y="22" width="89" height="62" rx="8"/>
-          <path class="wn-shell__logo-clasp" d="M34 40h89M73 40v9h11v-9"/>
-          <text x="78.5" y="69" font-family="system-ui, sans-serif" font-size="16" font-weight="700" text-anchor="middle">worknet</text>
-        </svg>
+        <span>Work<span class="wn-shell__logo-accent">Net</span></span>
       </a>
 
       ${cuenta}

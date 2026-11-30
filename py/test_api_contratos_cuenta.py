@@ -223,6 +223,23 @@ class ApiContratosCuentaTests(unittest.TestCase):
         self.assertNotIn(b"CONSTANCIA DE SERVICIO COMPLETADO", pdf)
         self.assertIn(b"CONSTANCIA DE SERVICIO COMPLETADO", pdf_completado)
 
+    def test_pdf_profesional_aplica_diseno_y_pagina_texto_largo(self):
+        datos = {
+            "cliente": "Cliente",
+            "especialista": "Especialista",
+            "servicio": "Plomería",
+            "precio": 80000,
+            "alcance": "Revisar y reparar la instalación. " * 120,
+        }
+
+        pdf = generar_pdf_recibo(datos, "BORRADOR", servicio_completado=False)
+        texto_pdf = pdf.decode("cp1252", errors="ignore")
+
+        self.assertGreaterEqual(pdf.count(b"/Type /Page "), 2)
+        self.assertIn(b"re f", pdf)
+        self.assertIn("Página 1 de".encode("cp1252"), pdf)
+        self.assertIn("Alcance del servicio".upper(), texto_pdf)
+
     def test_generar_recibo_requiere_sesion(self):
         with self.cliente.session_transaction() as sesion:
             sesion.clear()

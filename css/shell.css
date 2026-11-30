@@ -47,38 +47,20 @@ body.wn-sidebar-open {
 }
 
 .wn-shell__logo {
-  display: grid;
-  width: var(--ancho-logo);
-  height: var(--alto-logo);
+  display: inline-flex;
+  min-height: 44px;
   flex: 0 0 auto;
-  place-items: center;
+  align-items: center;
   color: var(--texto);
+  font-family: var(--fuente);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   text-decoration: none;
 }
 
-.wn-shell__logo svg {
-  width: var(--ancho-logo);
-  height: var(--alto-logo);
-}
-
-.wn-shell__logo svg path {
-  fill: none;
-  stroke: var(--texto);
-  stroke-width: 4px;
-}
-
-.wn-shell__logo svg rect {
-  fill: var(--azul);
-  stroke: var(--texto);
-  stroke-width: 3px;
-}
-
-.wn-shell__logo svg text {
-  fill: var(--blanco);
-}
-
-.wn-shell__logo svg path:last-of-type {
-  stroke-width: 3px;
+.wn-shell__logo-accent {
+  color: var(--azul);
 }
 
 .wn-shell__account-card {
