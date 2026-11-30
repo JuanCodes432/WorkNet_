@@ -68,6 +68,33 @@ class BuscarPerfilesTests(unittest.TestCase):
 
         self.assertEqual(resultados, [])
 
+    def test_busqueda_explicita_por_plomero_solo_devuelve_plomeros(self):
+        resultados = buscar_perfiles("Necesito un plomero", self.perfiles)
+
+        self.assertEqual(
+            {perfil["nombre"] for perfil in resultados},
+            {"Carlos", "Ana"},
+        )
+
+    def test_busqueda_explicita_por_electricista_solo_devuelve_electricista(self):
+        resultados = buscar_perfiles("Busco electricistas", self.perfiles)
+
+        self.assertEqual(
+            [perfil["nombre"] for perfil in resultados],
+            ["Elena"],
+        )
+
+    def test_busqueda_explicita_por_ingeniero_solo_devuelve_tecnologia(self):
+        resultados = buscar_perfiles(
+            "Necesito un ingeniero de sistemas",
+            self.perfiles,
+        )
+
+        self.assertEqual(
+            [perfil["nombre"] for perfil in resultados],
+            ["David"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

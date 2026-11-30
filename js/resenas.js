@@ -1,6 +1,7 @@
 
-const ESPECIALISTA = "Carlos Gómez";
-const CLIENTE_ACTUAL = document.getElementById("usuario-actual").textContent.trim();
+let ESPECIALISTA = "";
+let CLIENTE_ACTUAL = "";
+let MODO_PROPIAS = true;
 
 let resenas = [];
 let filtro = "todas";
@@ -65,12 +66,24 @@ function dibujarAvatar(foto, nombre) {
   return `<span class="avatar-fallback" aria-hidden="true">${iniciales}</span>`;
 }
 
+function iniciales(nombre) {
+  return String(nombre || "")
+    .split(/\s+/)
+    .map((parte) => parte[0] || "")
+    .slice(0, 2)
+    .join("")
+    .toUpperCase() || "P";
+}
+
 function dibujarResena(resena) {
-  const nombre = escaparHtml(resena.cliente);
+  const nombre = escaparHtml(MODO_PROPIAS ? resena.especialista : resena.cliente);
+  const descripcion = MODO_PROPIAS
+    ? "Especialista"
+    : `Cliente de ${escaparHtml(ESPECIALISTA)}`;
   const comentario = escaparHtml(resena.comentario);
   const id = escaparHtml(resena.id);
   const esUtil = marcadasUtiles.has(resena.id);
-  const accionesPropias = resena.cliente === CLIENTE_ACTUAL
+  const accionesPropias = MODO_PROPIAS && resena.cliente === CLIENTE_ACTUAL
     ? `
       <div class="review-actions">
         <button class="review-action" type="button" data-editar="${id}"
@@ -109,7 +122,7 @@ function dibujarResena(resena) {
           ${dibujarAvatar(null, resena.cliente)}
           <div>
             <strong>${nombre}</strong>
-            <span>Cliente de ${escaparHtml(ESPECIALISTA)}</span>
+            <span>${descripcion}</span>
           </div>
         </div>
         <div class="rating-row">
@@ -147,7 +160,9 @@ function actualizarResumen() {
     "aria-label",
     `${promedioTexto} de 5 estrellas`
   );
-  totalPerfil.textContent = `${textoResenas(total)} de clientes`;
+  totalPerfil.textContent = MODO_PROPIAS
+    ? `${textoResenas(total)} publicadas`
+    : `${textoResenas(total)} de clientes`;
 }
 
 function dibujarLista() {
@@ -178,8 +193,12 @@ function dibujarLista() {
 async function cargarResenas() {
   lista.textContent = "Cargando reseñas...";
   try {
-    const parametros = new URLSearchParams({ especialista: ESPECIALISTA });
-    const respuesta = await fetch(`/api/resenas?${parametros}`);
+    const especialistaId = new URLSearchParams(window.location.search)
+      .get("especialista_id");
+    const url = especialistaId
+      ? `/api/resenas?especialista_id=${encodeURIComponent(especialistaId)}`
+      : "/api/resenas";
+    const respuesta = await fetch(url);
     const datos = await respuesta.json();
     if (!respuesta.ok) {
       throw new Error(datos.error || "No se pudieron cargar las reseñas.");
@@ -243,6 +262,122 @@ async function cargarContratosDisponibles() {
     mensajeFormulario.classList.add("error");
     mensajeFormulario.hidden = false;
   }
+}
+
+async function cargarContextoResenas() {
+  const especialistaId = new URLSearchParams(window.location.search)
+    .get("especialista_id");
+  MODO_PROPIAS = especialistaId === null;
+
+  try {
+    const perfilRespuesta = await fetch("/api/me/profile", {
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+    });
+    if (perfilRespuesta.ok) {
+      const perfil = await perfilRespuesta.json();
+      CLIENTE_ACTUAL = String(perfil.name || "").trim();
+      document.getElementById("usuario-actual").textContent =
+        perfil.name || "Usuario";
+      document.getElementById("usuario-profesion").textContent =
+        perfil.profession || "";
+      document.getElementById("usuario-ciudad").textContent =
+        perfil.city || "";
+      document.getElementById("usuario-universidad").textContent =
+        perfil.university || "";
+      if (MODO_PROPIAS) {
+        ESPECIALISTA = perfil.name || "";
+        document.getElementById("especialista-nombre").textContent =
+          perfil.name || "Mi perfil";
+        document.getElementById("especialista-profesion").textContent =
+          perfil.profession || "";
+        document.getElementById("especialista-ciudad").textContent =
+          perfil.city || "";
+        document.getElementById("foto-perfil-resenas").textContent =
+          iniciales(perfil.name);
+        document.getElementById("foto-perfil-resenas").setAttribute(
+          "aria-label",
+          `Perfil de ${perfil.name || "usuario"}`
+        );
+        document.getElementById("titulo-resenas").textContent = "Mis reseñas";
+        document.getElementById("descripcion-resenas").textContent =
+          "Opiniones que has dejado a especialistas.";
+        document.getElementById("opiniones-especialista").textContent =
+          "Tus reseñas publicadas.";
+        document.getElementById("boton-ver-perfil").onclick = () => {
+          window.location.assign(
+            "/Perfil%20Profesional/Perfil_Profesional.html"
+          );
+        };
+        document.getElementById("boton-mensaje-especialista").hidden = true;
+      }
+    }
+  } catch (error) {
+    console.warn("No se pudo cargar el perfil de la sesión:", error);
+  }
+
+  if (especialistaId) {
+    try {
+      const respuesta = await fetch(
+        `/api/especialistas/${encodeURIComponent(especialistaId)}/perfil`
+      );
+      const perfil = await respuesta.json();
+      if (!respuesta.ok) throw new Error(perfil.error || "Perfil no encontrado.");
+      ESPECIALISTA = perfil.name;
+      document.getElementById("especialista-nombre").textContent = perfil.name;
+      document.getElementById("especialista-profesion").textContent =
+        perfil.profession || "";
+      document.getElementById("especialista-ciudad").textContent =
+        perfil.city || "";
+      document.getElementById("foto-perfil-resenas").textContent =
+        iniciales(perfil.name);
+      document.getElementById("foto-perfil-resenas").setAttribute(
+        "aria-label",
+        `Perfil de ${perfil.name}`
+      );
+      document.getElementById("titulo-resenas").textContent =
+        "Reseñas de clientes";
+      document.getElementById("descripcion-resenas").textContent =
+        `Opiniones sobre ${perfil.name}.`;
+      document.getElementById("opiniones-especialista").textContent =
+        `Opiniones de clientes de ${perfil.name}.`;
+      document.getElementById("boton-ver-perfil").onclick = () => {
+        window.location.assign(
+          `/Perfil%20Profesional/Perfil_Profesional.html?especialista_id=${encodeURIComponent(especialistaId)}`
+        );
+      };
+      document.getElementById("boton-ver-perfil").textContent =
+        "Ver perfil profesional";
+      const botonMensaje = document.getElementById("boton-mensaje-especialista");
+      botonMensaje.hidden = false;
+      botonMensaje.onclick = () => {
+        window.location.assign(
+          `/mensajes?especialista_id=${encodeURIComponent(especialistaId)}&nueva=1`
+        );
+      };
+    } catch (error) {
+      console.error("No se pudo cargar el especialista:", error);
+      ESPECIALISTA = "Carlos Gómez";
+    }
+  } else {
+    ESPECIALISTA = CLIENTE_ACTUAL || "Carlos Gómez";
+  }
+
+  document.title = `Reseñas de ${ESPECIALISTA} · WorkNet`;
+  document.querySelectorAll("[data-aviso]").forEach((boton) => {
+    if (!boton.dataset.originalAviso) {
+      boton.dataset.originalAviso = boton.dataset.aviso;
+    }
+  });
+  const profesionales = {
+    "especialista-nombre": ESPECIALISTA,
+  };
+  Object.entries(profesionales).forEach(([id, valor]) => {
+    const elemento = document.getElementById(id);
+    if (elemento) elemento.textContent = valor;
+  });
+  document.getElementById("opiniones-especialista").textContent =
+    `Opiniones de clientes de ${ESPECIALISTA}.`;
 }
 
 function mostrarAviso(texto) {
@@ -447,5 +582,9 @@ document.querySelectorAll("[data-prevenir]").forEach((enlace) => {
   enlace.addEventListener("click", (evento) => evento.preventDefault());
 });
 
-cargarResenas();
-cargarContratosDisponibles();
+async function iniciarResenas() {
+  await cargarContextoResenas();
+  await cargarResenas();
+}
+
+iniciarResenas();

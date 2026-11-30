@@ -48,10 +48,10 @@
         <!-- Tarjeta de la cuenta -->
         <section class="account-card">
           <span class="avatar-fallback large" aria-hidden="true"></span>
-          <strong id="usuario-actual">Pepito perez</strong>
-          <span>Ingeniero de Software</span>
-          <span class="inline-location">Popayán · Cauca</span>
-          <a href="#universidad" data-prevenir>Universidad del Cauca</a>
+          <strong id="usuario-actual">Cargando perfil</strong>
+          <span id="usuario-profesion"></span>
+          <span class="inline-location" id="usuario-ciudad"></span>
+          <a href="#universidad" data-prevenir id="usuario-universidad"></a>
         </section>
 
         <!-- Navegación principal -->
@@ -98,8 +98,8 @@
 
         <!-- Título de la página -->
         <header class="page-heading">
-          <h1>Reseñas de clientes</h1>
-          <p>Vista de demostración con reseñas de ejemplo.</p>
+          <h1 id="titulo-resenas">Mis reseñas</h1>
+          <p id="descripcion-resenas">Opiniones que has dejado a especialistas.</p>
         </header>
 
         <div class="content-grid">
@@ -108,14 +108,14 @@
           <aside class="professional-column">
 
             <section class="professional-card">
-              <span class="professional-photo" role="img" aria-label="Carlos Gómez">CG</span>
+              <span class="professional-photo" id="foto-perfil-resenas" role="img" aria-label="Perfil">P</span>
 
               <div class="professional-identity">
                 <div class="verified-name">
-                  <h2>Carlos Gómez</h2>
+                  <h2 id="especialista-nombre">Mi perfil</h2>
                 </div>
-                <a href="#plomero" data-prevenir>Plomero</a>
-                <span class="inline-location">Popayán, Cauca</span>
+                <a href="#plomero" data-prevenir id="especialista-profesion">Plomero</a>
+                <span class="inline-location" id="especialista-ciudad">Popayán, Cauca</span>
               </div>
 
               <div class="card-separator"></div>
@@ -127,12 +127,12 @@
                 <strong id="promedio-perfil">0.0/5</strong>
               </div>
 
-              <button class="button secondary" type="button" data-aviso="Abriendo el perfil profesional de Carlos Gómez">
-                Ver perfil profesional
+              <button class="button secondary" id="boton-ver-perfil" type="button">
+                Ver mi perfil
               </button>
-              <span class="review-count" id="total-perfil">0 reseñas de clientes</span>
+              <span class="review-count" id="total-perfil">0 reseñas publicadas</span>
 
-              <button class="button primary" type="button" data-aviso="Abriendo conversación con Carlos Gómez">
+              <button class="button primary" id="boton-mensaje-especialista" type="button" hidden>
                 Enviar mensaje
               </button>
             </section>
@@ -167,11 +167,11 @@
                   <strong id="promedio-detalle">0.0/5</strong>
                 </div>
                 <strong id="total-resenas">Basado en 0 reseñas</strong>
-                <p>Opiniones de clientes de Carlos Gómez.</p>
+                <p id="opiniones-especialista">Opiniones de clientes de Carlos Gómez.</p>
               </div>
             </section>
 
-            <form class="review-form" id="form-resena">
+            <form class="review-form" id="form-resena" hidden>
               <h2>Dejar una reseña</h2>
               <p>
                 Elige uno de tus contratos de prueba para dejar tu opinión.

@@ -15,8 +15,8 @@ const CONFIG = {
 /* Datos de ejemplo: se usan solo si el backend no responde */
 const FALLBACK = {
   profile: {
-    name: 'Pepito perez',
-    profession: 'Ingeniero de Software',
+    name: 'Usuario',
+    profession: '',
     city: 'Popayán, Cauca',
     university: 'Universidad del Cauca',
     photoUrl: '',
@@ -594,6 +594,10 @@ function configurarPerfilPublico(especialistaId) {
   botonMensaje.href =
     `/mensajes?especialista_id=${encodeURIComponent(especialistaId)}&nueva=1`;
   botonMensaje.hidden = false;
+  document.querySelectorAll('a[href="/resenas"]').forEach((enlace) => {
+    enlace.href =
+      `/resenas?especialista_id=${encodeURIComponent(especialistaId)}`;
+  });
   $('#btn-edit-profile').hidden = true;
   $('#btn-cancel-edit').hidden = true;
   $('#btn-save-profile').hidden = true;

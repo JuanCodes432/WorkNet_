@@ -23,6 +23,27 @@ CATEGORIAS_PERFIL = {
     "electricidad": ("electric", "electricist"),
     "tecnologia": ("sistema", "software", "informatic", "tecnolog", "comput"),
 }
+
+CATEGORIAS_EXPLICITAS = {
+    "plomeria": (
+        "plomero", "plomeros", "plomera", "plomeras", "plomeria",
+        "fontanero", "fontaneros", "fontanera", "fontaneras",
+        "tuberias", "tuberia",
+    ),
+    "electricidad": (
+        "electricista", "electricistas", "electricidad", "electrico",
+        "electrica", "electricos", "electricas",
+    ),
+    "tecnologia": (
+        "ingeniero de sistemas", "ingeniera de sistemas",
+        "ingeniero en sistemas", "ingeniera en sistemas",
+        "ingeniero de software", "ingeniera de software",
+        "ingenieria de sistemas", "ingenieria de software",
+        "desarrollador", "desarrolladora", "programador", "programadora",
+        "tecnico en sistemas", "tecnica en sistemas",
+        "soporte tecnico", "tecnologia", "informatica",
+    ),
+}
 MIN_SIMILITUD = 0.25
 
 _PALABRAS_VACIAS = {
@@ -67,8 +88,49 @@ def _categoria_perfil(perfil):
     return None
 
 
+def _categoria_explicita(solicitud):
+    texto = _normalizar(solicitud)
+    coincidencias = []
+    for categoria, aliases in CATEGORIAS_EXPLICITAS.items():
+        if any(
+            re.search(r"(?<![a-z0-9])" + re.escape(alias) + r"(?![a-z0-9])", texto)
+            for alias in aliases
+        ):
+            coincidencias.append(categoria)
+    if len(coincidencias) == 1:
+        return coincidencias[0]
+    return None
+
+
 def buscar_perfiles(solicitud, perfiles):
     """Devuelve perfiles pertinentes ordenados por similitud con la solicitud."""
+    categoria_explicita = _categoria_explicita(solicitud)
+    if categoria_explicita:
+        resultados = []
+        solicitud_normalizada = _normalizar(solicitud)
+        for perfil in perfiles:
+            categoria = _categoria_perfil(perfil)
+            if categoria != categoria_explicita:
+                continue
+
+            profesion_normalizada = _normalizar(perfil.get("profesion", ""))
+            coincidencia_profesion = (
+                solicitud_normalizada in profesion_normalizada
+                or profesion_normalizada in solicitud_normalizada
+            )
+            puntuacion = 1.0 if coincidencia_profesion else 0.95
+            resultados.append({
+                **perfil,
+                "match_score": puntuacion,
+            })
+        return sorted(
+            resultados,
+            key=lambda perfil: (
+                -perfil["match_score"],
+                perfil.get("nombre", "").lower(),
+            ),
+        )
+
     puntuaciones_categoria = {}
     for ejemplo, profesion in SOLICITUDES_DE_EJEMPLO:
         categoria = _categoria_perfil({"profesion": profesion})

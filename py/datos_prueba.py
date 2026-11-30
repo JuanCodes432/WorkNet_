@@ -3,6 +3,7 @@
 import almacenamiento
 from contratos import fn_crear_contrato, fn_historial_contratos
 from resenas import fn_crear_resena
+from cuentas.cuenta_consulta import fn_listar_cuentas
 
 
 DATOS_DEMO = (
@@ -68,15 +69,43 @@ DATOS_DEMO = (
 
 
 def cargar_datos_de_prueba():
-    almacenamiento.cargar("cuentas")
+    cuentas = fn_listar_cuentas()
+    nombre_demo = cuentas[0].perfil["name"] if cuentas else "Pepito perez"
+
+    contratos = almacenamiento.cargar("contratos")
+    contratos_actualizados = False
+    for contrato in contratos:
+        if contrato.get("cliente") == "Pepito perez":
+            contrato["cliente"] = nombre_demo
+            if cuentas:
+                contrato["cliente_id"] = cuentas[0].id
+            contratos_actualizados = True
+    if contratos_actualizados:
+        almacenamiento.guardar("contratos", contratos)
+
+    resenas = almacenamiento.cargar("resenas")
+    resenas_actualizadas = False
+    for resena in resenas:
+        if resena.get("cliente") == "Pepito perez":
+            resena["cliente"] = nombre_demo
+            resenas_actualizadas = True
+    if resenas_actualizadas:
+        almacenamiento.guardar("resenas", resenas)
+
     if not almacenamiento.cargar("contratos"):
         for cliente, servicio, precio, descripcion, _, _ in DATOS_DEMO:
+            cliente = nombre_demo if cliente == "Pepito perez" else cliente
             fn_crear_contrato(
                 cliente,
                 "Carlos Gómez",
                 servicio,
                 precio,
                 descripcion,
+                p_cliente_id=(
+                    cuentas[0].id
+                    if cuentas and cliente == nombre_demo
+                    else None
+                ),
             )
 
     if not almacenamiento.cargar("resenas"):
@@ -91,6 +120,7 @@ def cargar_datos_de_prueba():
         ) in DATOS_DEMO:
             if calificacion is None:
                 continue
+            cliente = nombre_demo if cliente == "Pepito perez" else cliente
             contrato = next(
                 (
                     elemento
