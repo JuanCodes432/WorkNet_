@@ -152,6 +152,7 @@
             </button>
             <div class="wn-shell__account-menu" id="account-menu" role="menu" aria-label="Menú de cuenta" hidden>
               <a role="menuitem" href="/Perfil%20Profesional/Perfil_Profesional.html" data-worknet-session hidden>Mi perfil</a>
+              <a role="menuitem" href="/resenas" data-worknet-specialist-reviews hidden>Reseñas de mi perfil</a>
               <button role="menuitem" type="button" data-worknet-logout hidden>Cerrar sesión</button>
               <a role="menuitem" href="/Perfil%20Profesional/Iniciar_Sesion.html" data-worknet-guest hidden>Iniciar sesión</a>
               <a role="menuitem" href="/Perfil%20Profesional/Crear_Perfil.html" data-worknet-guest hidden>Crear perfil</a>

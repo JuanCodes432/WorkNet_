@@ -111,6 +111,7 @@ def _conversacion_para_cuenta(conversacion, cuenta_id, registros):
         "mensajes": mensajes,
         "especialista_id": conversacion.get("especialista_id"),
         "es_especialista": es_especialista,
+        "es_demo": conversacion.get("especialista_cuenta_id") is None,
         "precio_propuesto": conversacion.get("precio_propuesto"),
         "puede_proponer_precio": (
             len(participantes) == 2
@@ -156,10 +157,6 @@ def iniciar_conversacion(cuenta_id, especialista_id):
         raise LookupError("El especialista seleccionado no está disponible.")
 
     especialista_cuenta_id = especialista.get("_cuenta_id")
-    if especialista_cuenta_id is None:
-        raise ValueError(
-            "Este especialista aún no tiene una cuenta para recibir mensajes."
-        )
     if especialista_cuenta_id == cuenta_id:
         raise ValueError("No puedes iniciar una conversación contigo mismo.")
 

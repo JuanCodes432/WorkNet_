@@ -155,12 +155,16 @@ const Api = {
   getCities: () => withFallback(() => api('/cities'), FALLBACK.cities),
   getCategories: async () => FALLBACK.categories,
   getRecommended: (city) => withFallback(async () => {
-    const specialists = await api('/especialistas');
+    const specialists = await api('/especialistas', { cache: 'no-store' });
     const cityName = normalizeText(city);
     return specialists
       .filter((specialist) => (
         !specialist.es_mi_perfil &&
         (!cityName || normalizeText(specialist.ciudad) === cityName)
+      ))
+      .sort((left, right) => (
+        Number(Boolean(right.puede_recibir_mensajes)) -
+        Number(Boolean(left.puede_recibir_mensajes))
       ))
       .slice(0, 3)
       .map((specialist) => ({
@@ -243,10 +247,11 @@ function specialistCard(s) {
           target="_blank" rel="noopener noreferrer">
          ${icon('message-circle', 17)} Enviar mensaje
        </a>`
-    : `<button class="btn btn--secondary btn--sm" type="button" disabled
-          title="Este perfil de demostración no tiene una cuenta receptora.">
-         Chat no disponible
-       </button>`;
+    : `<a class="btn btn--secondary btn--sm" href="${esc(messageUrl)}"
+          target="_blank" rel="noopener noreferrer"
+          title="Chat de demostración; los mensajes no se entregan a una persona real.">
+         ${icon('message-circle', 17)} Probar chat
+       </a>`;
 
   return `
     <article class="card" data-id="${esc(s.id)}">

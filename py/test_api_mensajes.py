@@ -65,23 +65,49 @@ class ApiMensajesTests(unittest.TestCase):
 
         self.assertEqual(respuesta.status_code, 401)
 
-    def test_chat_no_se_crea_para_un_perfil_de_demostracion_sin_cuenta(self):
-        with patch(
-            "mensajes.buscar_especialista",
-            return_value={
-                "id": 41,
-                "nombre": "Ana Martínez",
-                "profesion": "Electricista",
-                "ciudad": "Cali, Valle del Cauca",
-            },
+    def test_perfil_de_demo_permite_enviar_mensajes_sin_receptor_real(self):
+        with (
+            patch(
+                "mensajes.buscar_especialista",
+                return_value={
+                    "id": 41,
+                    "nombre": "Ana Martínez",
+                    "profesion": "Electricista",
+                    "ciudad": "Cali, Valle del Cauca",
+                },
+            ),
+            patch(
+                "mensajes.fn_obtener_perfil",
+                return_value={"name": "Luis Pérez", "city": "Popayán"},
+            ),
         ):
             respuesta = self.cliente.post(
                 "/api/mensajes/iniciar",
                 json={"especialista_id": 41},
             )
 
-        self.assertEqual(respuesta.status_code, 400)
-        self.assertEqual(self.registros, [])
+        self.assertEqual(respuesta.status_code, 201)
+        conversacion = respuesta.get_json()
+        self.assertTrue(conversacion["es_demo"])
+        self.assertFalse(conversacion["puede_proponer_precio"])
+        self.assertEqual(self.registros[0]["participantes"], [17])
+
+        enviado = self.cliente.post(
+            "/api/mensajes",
+            json={
+                "conversacion_id": conversacion["id"],
+                "texto": "Hola, quisiera consultar por el servicio.",
+            },
+        )
+
+        self.assertEqual(enviado.status_code, 201)
+        guardadas = self.cliente.get("/api/mensajes").get_json()
+        self.assertEqual(len(guardadas), 1)
+        self.assertTrue(guardadas[0]["es_demo"])
+        self.assertEqual(
+            guardadas[0]["mensajes"][0]["texto"],
+            "Hola, quisiera consultar por el servicio.",
+        )
 
     def test_chat_compartido_persiste_mensajes_entre_cuentas(self):
         conversacion = self.nueva_conversacion()

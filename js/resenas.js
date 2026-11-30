@@ -29,8 +29,6 @@ const totalResenas = document.getElementById("total-resenas");
 const promedioPerfil = document.getElementById("promedio-perfil");
 const estrellasPerfil = document.getElementById("estrellas-perfil");
 const totalPerfil = document.getElementById("total-perfil");
-const botonEnviarMensaje = document.getElementById("btn-enviar-mensaje");
-let especialistaIdChat = null;
 
 function escaparHtml(valor) {
   return String(valor).replace(/[&<>"']/g, (caracter) => ({
@@ -291,44 +289,6 @@ function mostrarAviso(texto) {
   clearTimeout(temporizadorAviso);
   temporizadorAviso = setTimeout(() => aviso.classList.remove("visible"), 2600);
 }
-
-async function cargarDisponibilidadChat() {
-  try {
-    const respuesta = await fetch("/api/especialistas");
-    const especialistas = await respuesta.json();
-    if (!respuesta.ok) {
-      throw new Error(especialistas.error || "No se pudo consultar el perfil.");
-    }
-
-    const especialista = especialistas.find((elemento) => (
-      elemento.id === ESPECIALISTA_ID
-    ));
-    if (!especialista) {
-      throw new Error("No se encontró el perfil profesional.");
-    }
-    if (!especialista.puede_recibir_mensajes) {
-      botonEnviarMensaje.textContent = "Chat no disponible";
-      botonEnviarMensaje.title =
-        "Este perfil de demostración no tiene una cuenta receptora.";
-      return;
-    }
-
-    especialistaIdChat = especialista.id;
-    botonEnviarMensaje.disabled = false;
-  } catch (error) {
-    console.error("No se pudo consultar la disponibilidad del chat:", error);
-    botonEnviarMensaje.textContent = "Chat no disponible";
-    botonEnviarMensaje.title = error.message;
-  }
-}
-
-botonEnviarMensaje.addEventListener("click", () => {
-  if (especialistaIdChat === null) return;
-  const url = `/mensajes?especialista_id=${encodeURIComponent(especialistaIdChat)}`;
-  const ventana = window.open(url, "_blank");
-  if (ventana) ventana.opener = null;
-  else mostrarAviso("Permite ventanas emergentes para abrir el chat.");
-});
 
 async function cargarDatosResenas() {
   const especialistaId = Number(
@@ -618,13 +578,11 @@ async function iniciarResenas() {
     await Promise.all([
       cargarResenas(),
       cargarContratosDisponibles(),
-      cargarDisponibilidadChat(),
     ]);
   } catch (error) {
     console.error("No se pudieron cargar las reseñas:", error);
     mostrarErrorLista(error.message, iniciarResenas);
     formularioResena.hidden = true;
-    botonEnviarMensaje.disabled = true;
   }
 }
 

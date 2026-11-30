@@ -95,6 +95,7 @@ class ApiEspecialistasTests(unittest.TestCase):
         self.assertTrue(lucia["puede_recibir_mensajes"])
         self.assertNotIn("email", lucia)
         self.assertNotIn("password_hash", lucia)
+        self.assertEqual(respuesta.headers["Cache-Control"], "no-store")
         self.assertEqual(perfil_respuesta.status_code, 200)
         self.assertEqual(
             perfil_respuesta.get_json()["photoUrl"],

@@ -22,6 +22,7 @@
   const $estado = document.getElementById("estadoMensajes");
   const $enviar = $form.querySelector('[type="submit"]');
   const $verPerfil = document.getElementById("verPerfil");
+  const $chatDemoNotice = document.getElementById("chatDemoNotice");
   const $contratar = document.getElementById("contratarChat");
   const $acuerdoPrecio = document.getElementById("acuerdoPrecio");
   const $estadoPrecio = document.getElementById("estadoPrecio");
@@ -285,6 +286,7 @@
 
   function renderChat(conversacion) {
     actualizarEnlacesPerfil(conversacion);
+    $chatDemoNotice.hidden = !conversacion || !conversacion.es_demo;
     if (!conversacion) {
       renderFotoChat($chatFoto, "", "WorkNet");
       $chatNombre.textContent = "Selecciona una conversación";

@@ -498,6 +498,17 @@ img[hidden] { display: none !important; }
   padding: 0 26px;
   border-bottom: 1px solid var(--borde);
 }
+.chat-demo-notice {
+  margin: 12px 26px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--estado-advertencia-borde);
+  border-radius: 10px;
+  background: var(--estado-advertencia-fondo);
+  color: var(--estado-advertencia-texto);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.chat-demo-notice[hidden] { display: none; }
 .profesional {
   display: flex;
   align-items: center;

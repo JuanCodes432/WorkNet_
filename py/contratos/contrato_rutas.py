@@ -146,7 +146,9 @@ def _cambiar_estado_demo(contrato_id, estado):
 
 @especialistas_bp.get("")
 def consultar_especialistas():
-    return jsonify(_perfiles_publicos(listar_especialistas()))
+    respuesta = jsonify(_perfiles_publicos(listar_especialistas()))
+    respuesta.headers["Cache-Control"] = "no-store"
+    return respuesta
 
 
 @especialistas_bp.get("/<int:especialista_id>/perfil")
@@ -197,11 +199,13 @@ def buscar_especialistas():
         return jsonify(
             {"error": "La búsqueda debe tener entre 1 y 80 caracteres."}
         ), 400
-    return jsonify(
+    respuesta = jsonify(
         _perfiles_publicos(
             buscar_perfiles(solicitud, listar_especialistas())
         )
     )
+    respuesta.headers["Cache-Control"] = "no-store"
+    return respuesta
 
 
 def _leer_datos_json():

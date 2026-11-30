@@ -107,6 +107,16 @@
       .forEach((elemento) => {
         elemento.hidden = !activa;
       });
+    document.querySelectorAll("[data-worknet-specialist-reviews]").forEach((enlace) => {
+      const especialistaId = profile && profile.specialistId;
+      const tienePerfilEspecialista = activa
+        && Number.isSafeInteger(especialistaId)
+        && especialistaId > 0;
+      enlace.hidden = !tienePerfilEspecialista;
+      enlace.href = tienePerfilEspecialista
+        ? `/resenas?especialista_id=${encodeURIComponent(especialistaId)}`
+        : "/resenas";
+    });
   }
 
   async function consultarSesion() {

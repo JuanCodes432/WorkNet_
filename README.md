@@ -84,7 +84,9 @@ agrupadas en subcarpetas con el mismo nombre en cada tipo de archivo.
   proponer`) o acepta el precio pendiente (`accion: aceptar`). El contrato solo
   se puede crear después de aceptar una propuesta.
 - `DELETE /api/mensajes/<id>`: elimina para todos un mensaje enviado por la cuenta activa.
-  Los perfiles de demostración sin una cuenta asociada no pueden recibir chats.
+  Los perfiles de demostración sin cuenta permiten probar el chat, pero los
+  mensajes solo se guardan en la cuenta que los envía; no llegan a una persona
+  real ni habilitan negociación o contratación.
 
 ### Especialistas (`py/match_perfiles.py`)
 
