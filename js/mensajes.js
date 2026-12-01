@@ -189,15 +189,23 @@
     $cuentaCiudad.textContent = profile.city || "";
     $cuentaUniversidad.textContent = profile.university || "";
     $cuentaUniversidad.hidden = !profile.university;
+    $cuentaFoto.onload = null;
+    $cuentaFoto.onerror = null;
     if (profile.photoUrl) {
-      $cuentaFoto.src = profile.photoUrl;
-      $cuentaFoto.hidden = false;
-      $avatarCuenta.querySelector("svg").hidden = true;
-      $cuentaFoto.addEventListener("error", () => {
+      $cuentaFoto.hidden = true;
+      $avatarCuenta.querySelector("svg").hidden = false;
+      $cuentaFoto.onload = () => {
+        $cuentaFoto.hidden = false;
+        $avatarCuenta.querySelector("svg").hidden = true;
+      };
+      $cuentaFoto.onerror = () => {
         $cuentaFoto.hidden = true;
         $avatarCuenta.querySelector("svg").hidden = false;
-      }, { once: true });
+      };
+      $cuentaFoto.src = profile.photoUrl;
     } else {
+      $cuentaFoto.removeAttribute("src");
+      $cuentaFoto.alt = "";
       $cuentaFoto.hidden = true;
       $avatarCuenta.querySelector("svg").hidden = false;
     }

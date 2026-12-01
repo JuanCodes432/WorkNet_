@@ -78,13 +78,13 @@ body.wn-sidebar-open {
 .wn-shell__avatar {
   position: relative;
   display: inline-flex;
-  width: var(--alto-avatar-sidebar);
-  height: var(--alto-avatar-sidebar);
+  width: 58px;
+  height: 58px;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: var(--radio-circulo);
+  border-radius: 999px;
   background: var(--avatar);
   color: var(--azul);
 }
@@ -95,9 +95,14 @@ body.wn-sidebar-open {
 }
 
 .wn-shell__avatar img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
+  margin: 0;
   object-fit: cover;
+  object-position: center;
 }
 
 .wn-shell__profile {
@@ -386,8 +391,8 @@ body.wn-sidebar-open {
 }
 
 .wn-shell__avatar--small {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
 }
 
 .wn-shell__avatar--small svg {

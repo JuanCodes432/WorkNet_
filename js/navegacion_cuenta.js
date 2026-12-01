@@ -29,7 +29,6 @@
     const profesion = document.querySelector("#cuentaProfesion");
     const ciudad = document.querySelector("#cuentaCiudad");
     const universidad = document.querySelector("#cuentaUniversidad");
-    const foto = document.querySelector("#cuentaFoto");
     const saludo = document.querySelector("#user-name");
     const ciudadHeader = document.querySelector("#city-header");
     const grupoCiudadHeader = ciudadHeader?.closest(".wn-shell__location");
@@ -65,25 +64,34 @@
       indicador.classList.toggle("is-visible", hayMensajesSinLeer);
     });
 
-    if (foto) {
-      const avatar = foto.closest(".avatar");
-      const icono = avatar && avatar.querySelector("svg");
-      if (profile.photoUrl) {
-        foto.src = profile.photoUrl;
-        foto.alt = profile.name ? `Foto de ${profile.name}` : "Foto de perfil";
-        foto.hidden = false;
-        if (icono) icono.hidden = true;
-        foto.addEventListener("error", () => {
-          foto.hidden = true;
-          if (icono) icono.hidden = false;
-        }, { once: true });
-      } else {
+    document.querySelectorAll(".wn-shell__avatar").forEach((avatar) => {
+      const foto = avatar.querySelector("img");
+      const icono = avatar.querySelector("svg");
+      if (!foto) return;
+
+      foto.onload = null;
+      foto.onerror = null;
+      foto.hidden = true;
+      if (icono) icono.hidden = false;
+      if (!profile.photoUrl) {
         foto.removeAttribute("src");
         foto.alt = "";
+        return;
+      }
+
+      foto.alt = foto.id === "cuentaFoto" && profile.name
+        ? `Foto de ${profile.name}`
+        : "";
+      foto.onload = () => {
+        foto.hidden = false;
+        if (icono) icono.hidden = true;
+      };
+      foto.onerror = () => {
         foto.hidden = true;
         if (icono) icono.hidden = false;
-      }
-    }
+      };
+      foto.src = profile.photoUrl;
+    });
   }
 
   function mostrarSesionActiva(activa, profile) {

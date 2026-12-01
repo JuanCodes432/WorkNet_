@@ -147,6 +147,7 @@
             <button class="wn-shell__account-toggle" id="${idCuenta}" type="button" aria-label="Menú de cuenta" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">
               <span class="wn-shell__avatar wn-shell__avatar--small avatar">
                 <svg class="icon" aria-hidden="true"><use href="#i-user-round"/></svg>
+                <img alt="" hidden>
               </span>
               <svg aria-hidden="true"><use href="#i-chevron-down"/></svg>
             </button>
