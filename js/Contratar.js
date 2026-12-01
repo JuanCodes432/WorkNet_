@@ -87,6 +87,9 @@ async function iniciarFormulario() {
         document.getElementById("especialista-seleccionado").textContent =
             `${especialistaSeleccionado.nombre} · ${especialistaSeleccionado.profesion} · ${especialistaSeleccionado.ciudad}`;
         formulario.elements.servicio.value = especialistaSeleccionado.profesion;
+        formulario.elements.servicio.dispatchEvent(
+            new Event("change", { bubbles: true }),
+        );
         formulario.elements.precio.value = conversacionAcordada.precio_acordado;
         formulario.elements.precio.disabled = true;
         document.getElementById("precio-acordado").textContent =

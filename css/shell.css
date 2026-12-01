@@ -251,18 +251,6 @@ body.wn-sidebar-open {
   overflow-wrap: anywhere;
 }
 
-.wn-shell__ad {
-  display: flex;
-  flex: 0 0 auto;
-  justify-content: center;
-  margin-top: auto;
-}
-
-.wn-shell__ad img {
-  width: min(100%, 180px);
-  height: auto;
-}
-
 .wn-shell__workspace {
   display: flex;
   min-width: 0;

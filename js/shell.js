@@ -118,7 +118,6 @@
           </a>
         </div>
       </nav>
-      <div class="wn-shell__ad" role="group" aria-label="Publicidad"></div>
     </aside>
 
     <button class="wn-shell__backdrop" id="${idFondoMenu}" type="button" aria-label="Cerrar menú" hidden></button>
@@ -181,13 +180,6 @@
     if (confianza) confianza.hidden = false;
     if (puntualidad) puntualidad.hidden = true;
   }
-  const paginaPublicidad = disposicion.querySelector(
-    esPerfil ? ".ad-sidebar .material-ad__image" : ".ad-rail .material-ad__image",
-  );
-  if (paginaPublicidad) {
-    shell.querySelector(".wn-shell__ad").appendChild(paginaPublicidad);
-  }
-
   if (esPerfil) {
     const ciudad = disposicion.querySelector("#city-header");
     const mensajeError = disposicion.querySelector("#profile-load-error");

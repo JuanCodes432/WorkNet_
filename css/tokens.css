@@ -75,6 +75,9 @@
   --alto-control-icono: 32px;
   --alto-icono-estado: 44px;
   --alto-textarea: 96px;
+  --alto-publicidad: 180px;
+  --ancho-publicidad-imagen: 176px;
+  --proporcion-publicidad-imagen-movil: 30%;
   --alto-esqueleto: 16px;
   --alto-esqueleto-titulo: 22px;
   --ancho-spinner: 16px;
