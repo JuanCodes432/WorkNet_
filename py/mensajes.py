@@ -7,8 +7,12 @@ from uuid import uuid4
 
 import almacenamiento
 from cuentas.cuenta_gestion import fn_obtener_perfil
-from contratos.contrato_gestion import fn_preparar_contrato
+from contratos.contrato_gestion import (
+    fn_aplicar_confirmacion_finalizacion_chat,
+    fn_preparar_contrato,
+)
 from contratos.contrato_historial import fn_historial_contratos
+from contratos.contrato_modelo import Contrato
 from especialistas import buscar_especialista
 
 
@@ -69,6 +73,10 @@ def _mensajes_de_conversacion(conversacion, cuenta_id, registros):
                 mensaje["precio"] = registro["precio"]
             if "propuesta_id" in registro:
                 mensaje["propuesta_id"] = registro["propuesta_id"]
+            if "servicio_id" in registro:
+                mensaje["servicio_id"] = registro["servicio_id"]
+            if "rol_confirmacion" in registro:
+                mensaje["rol_confirmacion"] = registro["rol_confirmacion"]
         elif registro.get("cuenta_id") == cuenta_id:
             mensaje = {
                 "id": registro["id"],
@@ -118,7 +126,6 @@ def _conversacion_para_cuenta(conversacion, cuenta_id, registros):
         es_especialista
         and conversacion.get("especialista_cuenta_id") is not None
         and len(participantes) == 2
-        and conversacion.get("contrato_id") is None
         and hay_mensaje_cliente
         and (
             propuesta_actual is None
@@ -186,6 +193,12 @@ def _conversacion_para_cuenta(conversacion, cuenta_id, registros):
         "precio_acordado": conversacion.get("precio_acordado"),
         "puede_contratar": False,
         "contrato_id": conversacion.get("contrato_id"),
+        "contrato_ids": conversacion.get(
+            "contrato_ids",
+            [conversacion["contrato_id"]]
+            if conversacion.get("contrato_id") is not None
+            else [],
+        ),
         "propuesta_aceptada_id": conversacion.get("propuesta_aceptada_id"),
     }
 
@@ -301,6 +314,30 @@ def _propuesta_actual(conversacion):
     )
 
 
+def _id_ciclo_negociacion(propuestas, indice):
+    propuesta = propuestas[indice]
+    if propuesta.get("negociacion_id"):
+        return propuesta["negociacion_id"]
+    inicio = next(
+        (
+            anterior + 1
+            for anterior in range(indice - 1, -1, -1)
+            if propuestas[anterior].get("estado") == "aceptada"
+        ),
+        0,
+    )
+    return f"legado-{propuestas[inicio].get('id', inicio)}"
+
+
+def _ronda_siguiente(propuestas, negociacion_id):
+    rondas = sum(
+        1
+        for indice, propuesta in enumerate(propuestas)
+        if _id_ciclo_negociacion(propuestas, indice) == negociacion_id
+    )
+    return rondas + 1
+
+
 def _agregar_evento_propuesta(
     registros,
     conversacion_id,
@@ -334,10 +371,6 @@ def _validar_negociacion_activa(conversacion, rol, registros):
     if not _cliente_envio_mensaje(conversacion, registros):
         raise ConflictoNegociacionError(
             "El cliente debe enviar un mensaje antes de iniciar la negociación."
-        )
-    if conversacion.get("contrato_id") is not None:
-        raise ConflictoNegociacionError(
-            "Esta conversación ya tiene un servicio acordado."
         )
 
 
@@ -379,10 +412,19 @@ def enviar_propuesta(cuenta_id, conversacion_id, datos):
             propuesta_actual["estado"] = "reemplazada"
 
         propuestas = conversacion.setdefault("propuestas", [])
+        if propuesta_actual is None:
+            negociacion_id = uuid4().hex
+        else:
+            indice_actual = propuestas.index(propuesta_actual)
+            negociacion_id = _id_ciclo_negociacion(
+                propuestas,
+                indice_actual,
+            )
         propuesta = {
             "id": uuid4().hex,
             "conversacion_id": conversacion_id,
-            "ronda": len(propuestas) + 1,
+            "negociacion_id": negociacion_id,
+            "ronda": _ronda_siguiente(propuestas, negociacion_id),
             "tipo": "propuesta",
             "estado": "enviada",
             "autor_id": cuenta_id,
@@ -475,7 +517,13 @@ def contraofertar_propuesta(
             },
             "id": uuid4().hex,
             "conversacion_id": conversacion_id,
-            "ronda": len(propuestas) + 1,
+            "negociacion_id": (
+                vigente.get("negociacion_id")
+                or _id_ciclo_negociacion(
+                    propuestas,
+                    propuestas.index(vigente),
+                )
+            ),
             "tipo": "contraoferta",
             "estado": "contraoferta",
             "autor_id": cuenta_id,
@@ -484,6 +532,10 @@ def contraofertar_propuesta(
             "fecha_creacion": _fecha_actual(),
             "fecha_aceptacion": None,
         }
+        contraoferta["ronda"] = _ronda_siguiente(
+            propuestas,
+            contraoferta["negociacion_id"],
+        )
         if precio is not None:
             contraoferta["precio"] = precio
         if condiciones is not None:
@@ -521,10 +573,6 @@ def aceptar_propuesta(cuenta_id, conversacion_id, propuesta_id):
                     "La propuesta ya no está vigente."
                 )
             raise LookupError("No se encontró la propuesta.")
-        if conversacion.get("contrato_id") is not None:
-            raise ConflictoNegociacionError(
-                "Esta propuesta ya fue aceptada."
-            )
         if (
             rol == "cliente"
             and vigente.get("estado") == "enviada"
@@ -569,6 +617,13 @@ def aceptar_propuesta(cuenta_id, conversacion_id, propuesta_id):
         )
         contratos = fn_historial_contratos()
         contratos.append(contrato)
+        contrato_ids = conversacion.setdefault("contrato_ids", [])
+        if (
+            conversacion.get("contrato_id") is not None
+            and conversacion["contrato_id"] not in contrato_ids
+        ):
+            contrato_ids.append(conversacion["contrato_id"])
+        contrato_ids.append(contrato.id)
         conversacion["contrato_id"] = contrato.id
         _agregar_evento_propuesta(
             registros,
@@ -590,6 +645,80 @@ def aceptar_propuesta(cuenta_id, conversacion_id, propuesta_id):
             ),
             "servicio": contrato.a_diccionario(),
         }
+
+
+def confirmar_finalizacion_servicio(cuenta_id, servicio_id):
+    with _LOCK:
+        contratos_datos = almacenamiento.cargar("contratos")
+        registros = almacenamiento.cargar("mensajes")
+        dato_contrato = next(
+            (
+                dato
+                for dato in contratos_datos
+                if dato.get("id") == servicio_id
+            ),
+            None,
+        )
+        if dato_contrato is None:
+            raise LookupError("No se encontró el servicio.")
+        contrato = Contrato.desde_diccionario(dato_contrato)
+        if (
+            contrato.origen != "chat"
+            or not contrato.conversacion_id
+        ):
+            raise ConflictoNegociacionError(
+                "La confirmación solo corresponde a servicios del chat."
+            )
+        conversacion = _buscar_conversacion(
+            cuenta_id,
+            contrato.conversacion_id,
+            registros,
+        )
+        rol = _rol_en_conversacion(conversacion, cuenta_id)
+        if (
+            contrato.cliente_id != conversacion.get("cliente_id")
+            or contrato.especialista_id != conversacion.get("especialista_id")
+        ):
+            raise ConflictoNegociacionError(
+                "El servicio no corresponde a esta conversación."
+            )
+        fecha = _fecha_actual()
+        fn_aplicar_confirmacion_finalizacion_chat(
+            contrato,
+            rol,
+            cuenta_id,
+            fecha,
+            conversacion.get("propuestas", []),
+        )
+        texto = (
+            "El cliente confirmó la finalización del servicio."
+            if rol == "cliente"
+            else "El especialista confirmó la finalización del servicio."
+        )
+        registros.append({
+            "tipo": "mensaje",
+            "tipo_mensaje": "confirmacion_finalizacion",
+            "id": uuid4().hex,
+            "conversacion_id": contrato.conversacion_id,
+            "remitente_id": cuenta_id,
+            "servicio_id": contrato.id,
+            "rol_confirmacion": rol,
+            "texto": texto,
+            "fecha": fecha,
+        })
+        contratos_datos = [
+            contrato.a_diccionario()
+            if dato.get("id") == servicio_id
+            else dato
+            for dato in contratos_datos
+        ]
+        almacenamiento.guardar_varios({
+            "contratos": contratos_datos,
+            "mensajes": registros,
+        })
+        resultado = contrato.a_diccionario()
+        resultado["mi_rol"] = rol
+        return resultado
 
 
 def consultar_historial_propuestas(conversacion_id):
@@ -935,6 +1064,9 @@ def marcar_contrato_creado(conversacion_id, contrato_id):
         if conversacion is None:
             raise LookupError("No se encontró la conversación.")
         conversacion["contrato_id"] = contrato_id
+        contrato_ids = conversacion.setdefault("contrato_ids", [])
+        if contrato_id not in contrato_ids:
+            contrato_ids.append(contrato_id)
         almacenamiento.guardar("mensajes", registros)
 
 
@@ -952,6 +1084,10 @@ def eliminar_mensaje(cuenta_id, mensaje_id):
         )
         if mensaje is None:
             raise LookupError("No se encontró el mensaje.")
+        if mensaje.get("tipo_mensaje") == "confirmacion_finalizacion":
+            raise PermissionError(
+                "Los eventos de confirmación de servicio no se pueden eliminar."
+            )
         remitente_id = mensaje.get("remitente_id")
         if remitente_id is not None:
             es_remitente = remitente_id == cuenta_id

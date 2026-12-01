@@ -16,13 +16,13 @@ from match_perfiles import buscar_perfiles
 from mensajes import (
     consultar_acuerdo_para_contrato,
     consultar_historial_propuestas,
+    confirmar_finalizacion_servicio,
     marcar_contrato_creado,
 )
 from .contrato_consulta import fn_consultar_contrato
 from .contrato_gestion import (
     ConflictoEstadoError,
     fn_cambiar_estado_contrato,
-    fn_completar_contrato_chat,
     fn_crear_contrato,
     fn_eliminar_contrato,
     fn_modificar_contrato,
@@ -516,7 +516,8 @@ def descargar_recibo_servicio_completado(contrato_id):
     try:
         contrato = fn_consultar_contrato(contrato_id)
         rol = _rol_en_contrato(contrato, cuenta_id)
-        if rol != "cliente":
+        es_chat = getattr(contrato, "origen", "anterior") == "chat"
+        if rol != "cliente" and not (es_chat and rol == "especialista"):
             return jsonify(
                 {"error": "Solo el cliente puede descargar este recibo."}
             ), 403
@@ -530,10 +531,49 @@ def descargar_recibo_servicio_completado(contrato_id):
                 }
             ), 409
 
-        fecha_completado = contrato.fecha_actualizacion or contrato.fecha_creacion
-        fecha, _, hora = fecha_completado.partition(" ")
-        pdf = generar_pdf_recibo(
-            {
+        if es_chat:
+            informe = contrato.informe
+            if not isinstance(informe, dict):
+                informe = fn_generar_informe_chat(
+                    contrato,
+                    consultar_historial_propuestas(
+                        contrato.conversacion_id
+                    ),
+                )
+            fecha = contrato.fecha_acordada
+            datos = {
+                "cliente": contrato.cliente,
+                "especialista": contrato.especialista,
+                "servicio": contrato.servicio,
+                "alcance": contrato.descripcion,
+                "fecha": fecha,
+                "lugar": contrato.lugar,
+                "condiciones": contrato.condiciones,
+                "precio": contrato.precio,
+                "fecha_aceptacion": (
+                    informe.get("fecha_aceptacion")
+                    or contrato.fecha_aceptacion
+                ),
+                "fecha_confirmacion_cliente": (
+                    informe.get("fecha_confirmacion_cliente")
+                    or contrato.confirmacion_cliente_fecha
+                ),
+                "fecha_confirmacion_especialista": (
+                    informe.get("fecha_confirmacion_especialista")
+                    or contrato.confirmacion_especialista_fecha
+                ),
+                "fecha_finalizacion": (
+                    informe.get("fecha_finalizacion")
+                    or contrato.fecha_finalizacion
+                ),
+                "negociacion": informe.get("negociacion", []),
+            }
+        else:
+            fecha_completado = (
+                contrato.fecha_actualizacion or contrato.fecha_creacion
+            )
+            fecha, _, hora = fecha_completado.partition(" ")
+            datos = {
                 "cliente": contrato.cliente,
                 "especialista": contrato.especialista,
                 "servicio": contrato.servicio,
@@ -543,7 +583,9 @@ def descargar_recibo_servicio_completado(contrato_id):
                 "direccion": "No registrada",
                 "precio": contrato.precio,
                 "condiciones": "Servicio registrado como completado en WorkNet.",
-            },
+            }
+        pdf = generar_pdf_recibo(
+            datos,
             contrato.id,
         )
         return send_file(
@@ -556,6 +598,10 @@ def descargar_recibo_servicio_completado(contrato_id):
         return jsonify({"error": str(error)}), 403
     except LookupError as error:
         return jsonify({"error": str(error)}), 404
+    except ConflictoEstadoError as error:
+        return jsonify({"error": str(error)}), 409
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
 
 
 @mis_contratos_bp.get("/<int:contrato_id>/informe")
@@ -590,6 +636,32 @@ def descargar_informe_servicio(contrato_id):
         return jsonify({"error": str(error)}), 404
 
 
+@mis_contratos_bp.post(
+    "/<int:contrato_id>/confirmar-finalizacion"
+)
+def confirmar_finalizacion_servicio_chat(contrato_id):
+    cuenta_id = _cuenta_id_actual()
+    if cuenta_id is None:
+        return _error_sin_sesion()
+    try:
+        contrato = fn_consultar_contrato(contrato_id)
+        _rol_en_contrato(contrato, cuenta_id)
+        if getattr(contrato, "origen", "anterior") != "chat":
+            raise ConflictoEstadoError(
+                "La confirmación solo corresponde a servicios del chat."
+            )
+        resultado = confirmar_finalizacion_servicio(cuenta_id, contrato_id)
+        return jsonify(resultado)
+    except PermissionError as error:
+        return jsonify({"error": str(error)}), 403
+    except ConflictoEstadoError as error:
+        return jsonify({"error": str(error)}), 409
+    except LookupError as error:
+        return jsonify({"error": str(error)}), 404
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+
 @mis_contratos_bp.patch("/<int:contrato_id>")
 def actualizar_mi_contrato(contrato_id):
     datos = _leer_datos_json()
@@ -606,26 +678,13 @@ def actualizar_mi_contrato(contrato_id):
         es_chat = getattr(contrato, "origen", "anterior") == "chat"
 
         if es_chat:
-            if rol != "especialista":
-                raise PermissionError(
-                    "Solo el especialista puede completar este servicio."
-                )
             if estado != "completado" or descripcion is not None:
                 raise ConflictoEstadoError(
-                    "El servicio del chat solo admite marcarse como completado."
+                    "Confirma la finalización con la nueva operación del servicio."
                 )
-            if contrato.estado != "pendiente":
-                raise ConflictoEstadoError(
-                    "El servicio ya fue completado o no está pendiente."
-                )
-            propuestas = consultar_historial_propuestas(
-                contrato.conversacion_id
+            raise ConflictoEstadoError(
+                "Usa la confirmación de finalización para completar el servicio."
             )
-            informe = fn_generar_informe_chat(contrato, propuestas)
-            contrato = fn_completar_contrato_chat(contrato_id, informe)
-            resultado = contrato.a_diccionario()
-            resultado["mi_rol"] = rol
-            return jsonify(resultado)
 
         if rol == "cliente":
             if estado != "cancelado" or descripcion is not None:

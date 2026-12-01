@@ -235,6 +235,60 @@ class ApiMensajesTests(unittest.TestCase):
         self.assertEqual(len(self.archivos["contratos"]), 1)
         self.assertEqual(duplicado.status_code, 409)
 
+    def test_puede_recontratar_a_la_misma_persona_en_ciclos_independientes(self):
+        conversacion = self.nueva_conversacion()
+        self._enviar_mensaje_cliente(conversacion)
+        especialista = self._iniciar_como_especialista()
+        servicios = []
+        propuestas = []
+
+        for numero in range(3):
+            respuesta = especialista.post(
+                f"/api/mensajes/{conversacion['id']}/propuestas",
+                json={
+                    **self._datos_propuesta(),
+                    "servicio": f"Servicio independiente {numero + 1}",
+                    "precio": 80000 + numero * 1000,
+                },
+            )
+            self.assertEqual(respuesta.status_code, 201)
+            actualizada = respuesta.get_json()
+            propuesta = actualizada["propuesta_actual"]
+            propuestas.append(propuesta)
+            aceptacion = self.cliente.post(
+                f"/api/mensajes/{conversacion['id']}/propuestas/"
+                f"{propuesta['id']}/aceptar",
+            )
+            self.assertEqual(aceptacion.status_code, 201)
+            servicios.append(aceptacion.get_json()["servicio"])
+
+        self.assertEqual([item["ronda"] for item in propuestas], [1, 1, 1])
+        self.assertEqual(
+            len({item["negociacion_id"] for item in propuestas}),
+            3,
+        )
+        self.assertEqual(len({item["id"] for item in servicios}), 3)
+        self.assertEqual(len(self.archivos["contratos"]), 3)
+        self.assertEqual(
+            [item["estado"] for item in self.archivos["contratos"]],
+            ["pendiente", "pendiente", "pendiente"],
+        )
+        self.assertEqual(
+            [item["propuesta_id"] for item in self.archivos["contratos"]],
+            [item["id"] for item in propuestas],
+        )
+        historial = self.cliente.get("/api/mensajes").get_json()[0][
+            "propuestas"
+        ]
+        estados_por_id = {
+            item["id"]: item["estado"]
+            for item in historial
+        }
+        self.assertTrue(all(
+            estados_por_id[item["id"]] == "aceptada"
+            for item in propuestas
+        ))
+
     def test_el_especialista_puede_aceptar_la_contraoferta_vigente(self):
         conversacion = self.nueva_conversacion()
         self._enviar_mensaje_cliente(conversacion)
@@ -350,6 +404,133 @@ class ApiMensajesTests(unittest.TestCase):
         self.assertEqual(sin_sesion.status_code, 401)
         self.assertEqual(cliente_no_especialista.status_code, 403)
         self.assertEqual(ajeno.status_code, 403)
+
+    def _crear_servicio_chat(self):
+        conversacion = self.nueva_conversacion()
+        self._enviar_mensaje_cliente(conversacion)
+        especialista = self._iniciar_como_especialista()
+        propuesta = especialista.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas",
+            json=self._datos_propuesta(),
+        ).get_json()["propuesta_actual"]
+        aceptado = self.cliente.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas/"
+            f"{propuesta['id']}/aceptar",
+        )
+        self.assertEqual(aceptado.status_code, 201)
+        return conversacion, especialista, aceptado.get_json()["servicio"]
+
+    def test_doble_confirmacion_en_ambos_ordenes_y_eventos_de_chat(self):
+        conversacion, especialista, servicio = self._crear_servicio_chat()
+        ruta = (
+            f"/api/me/contratos/{servicio['id']}/confirmar-finalizacion"
+        )
+
+        with patch(
+            "contratos.contrato_rutas.buscar_especialista",
+            return_value={"_cuenta_id": 18},
+        ):
+            primero = especialista.post(ruta)
+        self.assertEqual(primero.status_code, 200)
+        self.assertEqual(primero.get_json()["estado"], "pendiente")
+        self.assertIsNotNone(
+            primero.get_json()["confirmacion_especialista_fecha"]
+        )
+
+        with patch(
+            "contratos.contrato_rutas.buscar_especialista",
+            return_value={"_cuenta_id": 18},
+        ):
+            duplicado = especialista.post(ruta)
+        self.assertEqual(duplicado.status_code, 409)
+        self.assertEqual(self.archivos["contratos"][0]["estado"], "pendiente")
+
+        segundo = self.cliente.post(ruta)
+        self.assertEqual(segundo.status_code, 200)
+        datos_finales = segundo.get_json()
+        self.assertEqual(datos_finales["estado"], "completado")
+        self.assertIsNotNone(datos_finales["fecha_finalizacion"])
+        self.assertIsNotNone(datos_finales["confirmacion_cliente_fecha"])
+        self.assertIsNotNone(datos_finales["confirmacion_especialista_fecha"])
+        self.assertEqual(
+            datos_finales["informe"]["fecha_confirmacion_cliente"],
+            datos_finales["confirmacion_cliente_fecha"],
+        )
+        self.assertEqual(
+            datos_finales["informe"]["fecha_confirmacion_especialista"],
+            datos_finales["confirmacion_especialista_fecha"],
+        )
+        with (
+            patch(
+                "contratos.contrato_rutas.buscar_especialista",
+                return_value={"_cuenta_id": 18},
+            ),
+            patch(
+                "contratos.contrato_historial.buscar_especialista",
+                return_value={"_cuenta_id": 18},
+            ),
+        ):
+            repetido_completado = especialista.post(ruta)
+        self.assertEqual(repetido_completado.status_code, 409)
+        eventos = self.cliente.get("/api/mensajes").get_json()[0]["mensajes"]
+        confirmaciones = [
+            item
+            for item in eventos
+            if item["tipo"] == "confirmacion_finalizacion"
+        ]
+        self.assertEqual(len(confirmaciones), 2)
+        self.assertEqual(
+            {item["servicio_id"] for item in confirmaciones},
+            {servicio["id"]},
+        )
+        self.assertEqual(
+            self.cliente.delete(
+                f"/api/mensajes/{confirmaciones[1]['id']}"
+            ).status_code,
+            403,
+        )
+
+    def test_doble_confirmacion_en_orden_cliente_primero(self):
+        _, especialista, servicio = self._crear_servicio_chat()
+        ruta = (
+            f"/api/me/contratos/{servicio['id']}/confirmar-finalizacion"
+        )
+
+        cliente_primero = self.cliente.post(ruta)
+        self.assertEqual(cliente_primero.status_code, 200)
+        self.assertEqual(cliente_primero.get_json()["estado"], "pendiente")
+        with patch(
+            "contratos.contrato_rutas.buscar_especialista",
+            return_value={"_cuenta_id": 18},
+        ):
+            especialista_segundo = especialista.post(ruta)
+
+        self.assertEqual(especialista_segundo.status_code, 200)
+        self.assertEqual(especialista_segundo.get_json()["estado"], "completado")
+
+    def test_confirmacion_de_usuario_ajeno_y_servicio_inexistente(self):
+        _, _, servicio = self._crear_servicio_chat()
+        ruta = (
+            f"/api/me/contratos/{servicio['id']}/confirmar-finalizacion"
+        )
+        ajeno = self.cliente.application.test_client()
+        with ajeno.session_transaction() as sesion:
+            sesion["cuenta_id"] = 19
+        sin_sesion = self.cliente.application.test_client()
+
+        with patch(
+            "contratos.contrato_rutas.buscar_especialista",
+            return_value={"_cuenta_id": 18},
+        ):
+            respuesta_ajeno = ajeno.post(ruta)
+        self.assertEqual(respuesta_ajeno.status_code, 403)
+        self.assertEqual(sin_sesion.post(ruta).status_code, 401)
+        self.assertEqual(
+            self.cliente.post(
+                "/api/me/contratos/999999/confirmar-finalizacion"
+            ).status_code,
+            404,
+        )
 
     def test_ruta_de_precio_antigua_y_creacion_suelta_de_contrato_se_bloquean(self):
         conversacion = self.nueva_conversacion()

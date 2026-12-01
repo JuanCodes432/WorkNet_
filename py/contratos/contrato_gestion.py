@@ -280,6 +280,65 @@ def fn_completar_contrato_chat(p_contrato_id, p_informe):
     return contrato
 
 
+def fn_aplicar_confirmacion_finalizacion_chat(
+    p_contrato,
+    p_rol,
+    p_cuenta_id,
+    p_fecha,
+    p_negociacion,
+):
+    if getattr(p_contrato, "origen", "anterior") != "chat":
+        raise ConflictoEstadoError(
+            "La confirmación solo corresponde a servicios acordados en el chat."
+        )
+    if p_contrato.estado != "pendiente":
+        raise ConflictoEstadoError(
+            "Solo se puede confirmar un servicio chat pendiente."
+        )
+    if p_rol == "cliente":
+        campo_por = "confirmacion_cliente_por"
+        campo_fecha = "confirmacion_cliente_fecha"
+        if p_contrato.cliente_id != p_cuenta_id:
+            raise PermissionError("No puedes confirmar este servicio.")
+    elif p_rol == "especialista":
+        campo_por = "confirmacion_especialista_por"
+        campo_fecha = "confirmacion_especialista_fecha"
+    else:
+        raise PermissionError("No puedes confirmar este servicio.")
+
+    if getattr(p_contrato, campo_fecha, None) is not None:
+        raise ConflictoEstadoError(
+            "Ya confirmaste la finalización de este servicio."
+        )
+
+    setattr(p_contrato, campo_por, p_cuenta_id)
+    setattr(p_contrato, campo_fecha, p_fecha)
+    p_contrato.confirmaciones_legadas = False
+    if (
+        p_contrato.confirmacion_cliente_fecha is not None
+        and p_contrato.confirmacion_especialista_fecha is not None
+    ):
+        informe = fn_generar_informe_chat(p_contrato, p_negociacion)
+        informe.update({
+            "fecha_confirmacion_cliente": (
+                p_contrato.confirmacion_cliente_fecha
+            ),
+            "fecha_confirmacion_especialista": (
+                p_contrato.confirmacion_especialista_fecha
+            ),
+            "confirmacion_cliente_por": p_contrato.confirmacion_cliente_por,
+            "confirmacion_especialista_por": (
+                p_contrato.confirmacion_especialista_por
+            ),
+            "fecha_finalizacion": p_fecha,
+        })
+        p_contrato.estado = "completado"
+        p_contrato.fecha_finalizacion = p_fecha
+        p_contrato.fecha_actualizacion = p_fecha
+        p_contrato.informe = informe
+    return p_contrato
+
+
 def fn_generar_informe_chat(p_contrato, p_negociacion):
     if getattr(p_contrato, "origen", "anterior") != "chat":
         raise ConflictoEstadoError(
@@ -287,20 +346,41 @@ def fn_generar_informe_chat(p_contrato, p_negociacion):
         )
     if not isinstance(p_negociacion, list):
         raise ValueError("El historial de negociación no es válido.")
-    propuesta = next(
+    indice_aceptada = next(
         (
-            elemento
-            for elemento in p_negociacion
+            indice
+            for indice, elemento in enumerate(p_negociacion)
             if isinstance(elemento, dict)
             and elemento.get("id") == p_contrato.propuesta_id
             and elemento.get("estado") == "aceptada"
         ),
         None,
     )
-    if propuesta is None:
+    if indice_aceptada is None:
         raise ConflictoEstadoError(
             "No se encontró la propuesta aceptada del servicio."
         )
+
+    propuesta = p_negociacion[indice_aceptada]
+    negociacion_id = propuesta.get("negociacion_id")
+    if negociacion_id is not None:
+        negociacion = [
+            elemento
+            for elemento in p_negociacion
+            if isinstance(elemento, dict)
+            and elemento.get("negociacion_id") == negociacion_id
+        ]
+    else:
+        inicio = next(
+            (
+                indice + 1
+                for indice in range(indice_aceptada - 1, -1, -1)
+                if isinstance(p_negociacion[indice], dict)
+                and p_negociacion[indice].get("estado") == "aceptada"
+            ),
+            0,
+        )
+        negociacion = p_negociacion[inicio:indice_aceptada + 1]
 
     fecha_finalizacion = _fn_fecha_actual()
     return {
@@ -311,10 +391,21 @@ def fn_generar_informe_chat(p_contrato, p_negociacion):
         "alcance": p_contrato.descripcion,
         "fecha": p_contrato.fecha_acordada,
         "lugar": p_contrato.lugar,
+        "condiciones": p_contrato.condiciones,
         "precio": p_contrato.precio,
         "fecha_aceptacion": p_contrato.fecha_aceptacion,
+        "fecha_confirmacion_cliente": (
+            p_contrato.confirmacion_cliente_fecha
+        ),
+        "fecha_confirmacion_especialista": (
+            p_contrato.confirmacion_especialista_fecha
+        ),
+        "confirmacion_cliente_por": p_contrato.confirmacion_cliente_por,
+        "confirmacion_especialista_por": (
+            p_contrato.confirmacion_especialista_por
+        ),
         "fecha_finalizacion": fecha_finalizacion,
-        "negociacion": p_negociacion,
+        "negociacion": negociacion,
         "nota": (
             "Este informe registra un acuerdo, no acredita pago "
             "ni reemplaza una factura."

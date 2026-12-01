@@ -1,8 +1,18 @@
+import re
 import unittest
 from unittest.mock import patch
 
 from api import create_app
 from contratos.contrato_pdf import generar_pdf_recibo
+from contratos.contrato_historial import fn_historial_contratos
+
+
+def texto_desde_pdf(pdf):
+    return re.sub(
+        r"\\([0-7]{3})",
+        lambda coincidencia: chr(int(coincidencia.group(1), 8)),
+        pdf.decode("cp1252", errors="ignore"),
+    )
 
 
 class ContratoPrueba:
@@ -234,12 +244,90 @@ class ApiContratosCuentaTests(unittest.TestCase):
         }
 
         pdf = generar_pdf_recibo(datos, "BORRADOR", servicio_completado=False)
-        texto_pdf = pdf.decode("cp1252", errors="ignore")
+        texto_pdf = texto_desde_pdf(pdf)
 
-        self.assertGreaterEqual(pdf.count(b"/Type /Page "), 2)
+        self.assertGreaterEqual(pdf.count(b"/Type /Page\n"), 2)
         self.assertIn(b"re f", pdf)
-        self.assertIn("Página 1 de".encode("cp1252"), pdf)
-        self.assertIn("Alcance del servicio".upper(), texto_pdf)
+        self.assertIn("Página 1", texto_pdf)
+        self.assertIn("Alcance del servicio", texto_pdf)
+
+    def test_pdf_recibo_chat_incluye_acuerdo_confirmaciones_y_negociacion(self):
+        pdf = generar_pdf_recibo({
+            "cliente": "Cliente de prueba",
+            "especialista": "Especialista de prueba",
+            "servicio": "Diseño de identidad visual",
+            "alcance": "Logotipo y aplicaciones para redes sociales",
+            "fecha": "2026-12-01",
+            "lugar": "Popayán, Cauca",
+            "condiciones": "Incluye dos rondas de ajustes.",
+            "precio": 1250000,
+            "fecha_aceptacion": "2026-11-30T10:00:00+00:00",
+            "fecha_confirmacion_cliente": "2026-12-02T10:00:00+00:00",
+            "fecha_confirmacion_especialista": "2026-12-02T11:00:00+00:00",
+            "fecha_finalizacion": "2026-12-02T11:00:00+00:00",
+            "negociacion": [{
+                "ronda": 1,
+                "tipo": "propuesta",
+                "autor_rol": "especialista",
+                "precio": 1250000,
+                "fecha_creacion": "2026-11-30T09:00:00+00:00",
+            }],
+        }, 501)
+        texto_pdf = texto_desde_pdf(pdf)
+
+        for texto in (
+            "Recibo de servicio",
+            "Número de servicio: #501",
+            "Cliente de prueba",
+            "Especialista de prueba",
+            "Logotipo y aplicaciones",
+            "Incluye dos rondas de ajustes.",
+            "COP 1.250.000",
+            "Confirmación del cliente",
+            "Confirmación del especialista",
+            "Resumen de la negociación",
+            "Este documento registra un acuerdo, no acredita pago ni reemplaza",
+            "Página 1",
+        ):
+            with self.subTest(texto=texto):
+                self.assertIn(texto, texto_pdf)
+
+    def test_historial_migra_finalizaciones_chat_legadas(self):
+        datos = self.contrato.a_diccionario()
+        datos.update({
+            "origen": "chat",
+            "estado": "completado",
+            "especialista_id": 41,
+            "fecha_finalizacion": "2026-11-30T10:00:00+00:00",
+        })
+
+        with (
+            patch(
+                "contratos.contrato_historial.almacenamiento.cargar",
+                return_value=[datos],
+            ),
+            patch(
+                "contratos.contrato_historial.almacenamiento.guardar",
+            ) as guardar,
+            patch(
+                "contratos.contrato_historial.buscar_especialista",
+                return_value={"_cuenta_id": 18},
+            ),
+        ):
+            contrato = fn_historial_contratos()[0]
+
+        self.assertEqual(contrato.confirmacion_cliente_por, 17)
+        self.assertEqual(contrato.confirmacion_especialista_por, 18)
+        self.assertEqual(
+            contrato.confirmacion_cliente_fecha,
+            "2026-11-30T10:00:00+00:00",
+        )
+        self.assertEqual(
+            contrato.confirmacion_especialista_fecha,
+            "2026-11-30T10:00:00+00:00",
+        )
+        self.assertTrue(contrato.confirmaciones_legadas)
+        guardar.assert_called_once()
 
     def test_generar_recibo_antiguo_devuelve_conflicto(self):
         with self.cliente.session_transaction() as sesion:
@@ -264,18 +352,12 @@ class ApiContratosCuentaTests(unittest.TestCase):
         self.assertEqual(respuesta.status_code, 409)
         crear_contrato.assert_not_called()
 
-    def test_especialista_completa_servicio_chat_y_se_guarda_informe(self):
+    def test_ruta_patch_antigua_no_elude_la_doble_confirmacion(self):
         self.contrato.origen = "chat"
         self.contrato.conversacion_id = "conversacion-demo"
         self.contrato.propuesta_id = "propuesta-aceptada"
         self.contrato.fecha_aceptacion = "2026-12-01T10:00:00+00:00"
         self.contrato.lugar = "Popayán, Cauca"
-
-        def completar(_contrato_id, informe):
-            self.contrato.estado = "completado"
-            self.contrato.fecha_finalizacion = informe["fecha_finalizacion"]
-            self.contrato.informe = informe
-            return self.contrato
 
         with (
             patch(
@@ -286,50 +368,16 @@ class ApiContratosCuentaTests(unittest.TestCase):
                 "contratos.contrato_rutas.buscar_especialista",
                 return_value=self.especialista,
             ),
-            patch(
-                "contratos.contrato_rutas.consultar_historial_propuestas",
-                return_value=[{
-                    "id": "propuesta-aceptada",
-                    "ronda": 1,
-                    "tipo": "propuesta",
-                    "estado": "aceptada",
-                    "autor_rol": "especialista",
-                    "servicio": "Plomería",
-                    "precio": 80000,
-                }],
-            ),
-            patch(
-                "contratos.contrato_rutas.fn_completar_contrato_chat",
-                side_effect=completar,
-            ) as completar_contrato,
         ):
-            with self.cliente.session_transaction() as sesion:
-                sesion["cuenta_id"] = 17
-            cliente_no_autorizado = self.cliente.patch(
-                "/api/me/contratos/501",
-                json={"estado": "completado"},
-            )
             with self.cliente.session_transaction() as sesion:
                 sesion["cuenta_id"] = 18
             respuesta = self.cliente.patch(
                 "/api/me/contratos/501",
                 json={"estado": "completado"},
             )
-            repetido = self.cliente.patch(
-                "/api/me/contratos/501",
-                json={"estado": "completado"},
-            )
 
-        self.assertEqual(cliente_no_autorizado.status_code, 403)
-        self.assertEqual(respuesta.status_code, 200)
-        self.assertEqual(respuesta.get_json()["estado"], "completado")
-        self.assertEqual(respuesta.get_json()["informe"]["servicio_id"], 501)
-        self.assertIn(
-            "no acredita pago",
-            respuesta.get_json()["informe"]["nota"],
-        )
-        self.assertEqual(completar_contrato.call_count, 1)
-        self.assertEqual(repetido.status_code, 409)
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertEqual(self.contrato.estado, "pendiente")
 
     def test_informe_chat_descargable_por_ambos_y_no_por_terceros(self):
         self.contrato.origen = "chat"
@@ -403,7 +451,61 @@ class ApiContratosCuentaTests(unittest.TestCase):
         self.assertEqual(respuesta.data, b"%PDF-1.4\n")
         self.assertEqual(generar_pdf.call_args.args[1], 501)
 
+    def test_recibo_pdf_chat_disponible_a_ambos_participantes_y_no_a_terceros(self):
+        self.contrato.origen = "chat"
+        self.contrato.estado = "completado"
+        self.contrato.conversacion_id = "conversacion-demo"
+        self.contrato.propuesta_id = "propuesta-aceptada"
+        self.contrato.informe = {
+            "fecha_aceptacion": "2026-12-01T10:00:00+00:00",
+            "fecha_confirmacion_cliente": "2026-12-02T10:00:00+00:00",
+            "fecha_confirmacion_especialista": "2026-12-02T11:00:00+00:00",
+            "fecha_finalizacion": "2026-12-02T11:00:00+00:00",
+            "negociacion": [],
+        }
+        with (
+            patch(
+                "contratos.contrato_rutas.fn_consultar_contrato",
+                return_value=self.contrato,
+            ),
+            patch(
+                "contratos.contrato_rutas.buscar_especialista",
+                return_value=self.especialista,
+            ),
+            patch(
+                "contratos.contrato_rutas.generar_pdf_recibo",
+                return_value=b"%PDF-1.4\n",
+            ),
+        ):
+            especialista = self.cliente.get(
+                "/api/me/contratos/501/recibo"
+            )
+            with self.cliente.session_transaction() as sesion:
+                sesion["cuenta_id"] = 17
+            cliente = self.cliente.get("/api/me/contratos/501/recibo")
+            with self.cliente.session_transaction() as sesion:
+                sesion["cuenta_id"] = 19
+            tercero = self.cliente.get("/api/me/contratos/501/recibo")
+
+        self.assertEqual(especialista.status_code, 200)
+        self.assertEqual(cliente.status_code, 200)
+        self.assertEqual(especialista.mimetype, "application/pdf")
+        self.assertEqual(tercero.status_code, 403)
+
     def test_no_se_descarga_recibo_antes_de_completar_el_servicio(self):
+        with self.cliente.session_transaction() as sesion:
+            sesion["cuenta_id"] = 17
+        with patch(
+            "contratos.contrato_rutas.fn_consultar_contrato",
+            return_value=self.contrato,
+        ):
+            respuesta = self.cliente.get("/api/me/contratos/501/recibo")
+
+        self.assertEqual(respuesta.status_code, 409)
+
+    def test_servicio_chat_pendiente_no_permite_descargar_pdf(self):
+        self.contrato.origen = "chat"
+        self.contrato.conversacion_id = "conversacion-demo"
         with self.cliente.session_transaction() as sesion:
             sesion["cuenta_id"] = 17
         with patch(

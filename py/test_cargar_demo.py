@@ -452,14 +452,20 @@ class CargarDemoTests(unittest.TestCase):
             if servicio["origen"] == "chat"
             and servicio["estado"] == "completado"
         )
-        sin_permiso = cliente.patch(
+        no_usa_patch = cliente.patch(
             f"/api/me/contratos/{servicio_pendiente['id']}",
             json={"estado": "completado"},
         )
-        self.assertEqual(sin_permiso.status_code, 403)
-        completado = especialista.patch(
-            f"/api/me/contratos/{servicio_pendiente['id']}",
-            json={"estado": "completado"},
+        self.assertEqual(no_usa_patch.status_code, 409)
+        primera_confirmacion = cliente.post(
+            "/api/me/contratos/"
+            f"{servicio_pendiente['id']}/confirmar-finalizacion",
+        )
+        self.assertEqual(primera_confirmacion.status_code, 200)
+        self.assertEqual(primera_confirmacion.get_json()["estado"], "pendiente")
+        completado = especialista.post(
+            "/api/me/contratos/"
+            f"{servicio_pendiente['id']}/confirmar-finalizacion",
         )
         self.assertEqual(completado.status_code, 200)
         self.assertIsInstance(completado.get_json()["informe"], dict)

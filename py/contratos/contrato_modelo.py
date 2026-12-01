@@ -24,6 +24,11 @@ class Contrato:
         p_lugar="",
         p_condiciones="",
         p_informe=None,
+        p_confirmacion_cliente_por=None,
+        p_confirmacion_cliente_fecha=None,
+        p_confirmacion_especialista_por=None,
+        p_confirmacion_especialista_fecha=None,
+        p_confirmaciones_legadas=False,
     ):
         self.id = p_id
         self.cliente = p_cliente
@@ -49,6 +54,13 @@ class Contrato:
         self.lugar = p_lugar
         self.condiciones = p_condiciones
         self.informe = p_informe
+        self.confirmacion_cliente_por = p_confirmacion_cliente_por
+        self.confirmacion_cliente_fecha = p_confirmacion_cliente_fecha
+        self.confirmacion_especialista_por = p_confirmacion_especialista_por
+        self.confirmacion_especialista_fecha = (
+            p_confirmacion_especialista_fecha
+        )
+        self.confirmaciones_legadas = p_confirmaciones_legadas
 
     def a_diccionario(self):
         return {
@@ -72,6 +84,15 @@ class Contrato:
             "lugar": self.lugar,
             "condiciones": self.condiciones,
             "informe": self.informe,
+            "confirmacion_cliente_por": self.confirmacion_cliente_por,
+            "confirmacion_cliente_fecha": self.confirmacion_cliente_fecha,
+            "confirmacion_especialista_por": (
+                self.confirmacion_especialista_por
+            ),
+            "confirmacion_especialista_fecha": (
+                self.confirmacion_especialista_fecha
+            ),
+            "confirmaciones_legadas": self.confirmaciones_legadas,
         }
 
     @classmethod
@@ -97,4 +118,9 @@ class Contrato:
             datos.get("lugar", ""),
             datos.get("condiciones", ""),
             datos.get("informe"),
+            datos.get("confirmacion_cliente_por"),
+            datos.get("confirmacion_cliente_fecha"),
+            datos.get("confirmacion_especialista_por"),
+            datos.get("confirmacion_especialista_fecha"),
+            datos.get("confirmaciones_legadas", False),
         )
