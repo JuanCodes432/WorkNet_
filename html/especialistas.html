@@ -9,11 +9,11 @@
   <link rel="stylesheet" href="/css/componentes.css">
   <link rel="stylesheet" href="/css/shell.css">
   <link rel="stylesheet" href="/css/especialistas.css">
-  <link rel="stylesheet" href="/css/publicidad.css">
+  <link rel="stylesheet" href="/css/layout.css">
 </head>
 <body data-worknet-shell="specialists" data-worknet-section="Especialistas">
-  <div class="page-ad-layout">
-    <main class="specialists-page page-ad-layout__main">
+  <div class="page-layout">
+    <main class="specialists-page page-layout__main">
     <header class="specialists-hero">
       <p class="specialists-hero__eyebrow">Profesionales cerca de ti</p>
       <h1>Encuentra a la persona indicada</h1>
@@ -45,8 +45,6 @@
       <button type="submit">Buscar especialistas</button>
     </form>
 
-    <aside class="publicidad" data-publicidad aria-label="Publicidad"></aside>
-
     <section class="specialist-results" aria-label="Resultados de especialistas" aria-busy="true">
       <p id="mensaje" class="results-message" role="status" aria-live="polite">Cargando especialistas...</p>
       <button id="reintentar-especialistas" class="wn-button wn-button--secondary specialist-retry"
@@ -59,6 +57,5 @@
   <script src="/js/shell.js" defer></script>
   <script src="/js/navegacion_cuenta.js" defer></script>
   <script src="/js/Especialistas.js" defer></script>
-  <script src="/js/publicidad.js" defer></script>
 </body>
 </html>

@@ -42,8 +42,8 @@
   const esResenas = document.body.dataset.worknetShell === "reviews";
   const esPerfilPublico = esPerfil &&
     new URLSearchParams(window.location.search).has("especialista_id");
-  const pagina = document.querySelector(esPerfil ? ".page" : ".page-ad-layout__main");
-  const disposicion = document.querySelector(esPerfil ? ".layout" : ".page-ad-layout");
+  const pagina = document.querySelector(esPerfil ? ".page" : ".page-layout__main");
+  const disposicion = document.querySelector(esPerfil ? ".layout" : ".page-layout");
   if (!pagina || !disposicion) {
     throw new Error("No se encontró el contenido que necesita la cáscara WorkNet.");
   }

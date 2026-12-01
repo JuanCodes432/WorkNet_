@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/css/componentes.css">
   <link rel="stylesheet" href="/css/shell.css">
   <link rel="stylesheet" href="/css/generar-recibo.css">
-  <link rel="stylesheet" href="/css/publicidad.css">
+  <link rel="stylesheet" href="/css/layout.css">
 </head>
 <body data-worknet-shell="receipt" data-worknet-section="Generar recibo">
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -27,8 +27,8 @@
     </defs>
   </svg>
 
-  <div class="page-ad-layout">
-    <main class="page-ad-layout__main receipt-page">
+  <div class="page-layout">
+    <main class="page-layout__main receipt-page">
       <header class="receipt-heading">
         <h1>Generar recibo</h1>
         <p>
@@ -36,8 +36,6 @@
           profesional, servicio y precio son obligatorios. Los demás detalles son opcionales.
         </p>
       </header>
-
-      <aside class="publicidad" data-publicidad aria-label="Publicidad"></aside>
 
       <div class="receipt-layout">
         <section class="receipt-form-card wn-card" aria-labelledby="receipt-form-title" aria-busy="true">
@@ -181,6 +179,5 @@
   <script src="/js/shell.js" defer></script>
   <script src="/js/navegacion_cuenta.js" defer></script>
   <script src="/js/GenerarRecibo.js" defer></script>
-  <script src="/js/publicidad.js" defer></script>
 </body>
 </html>

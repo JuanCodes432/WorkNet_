@@ -19,19 +19,28 @@ class CargarDemoTests(unittest.TestCase):
         raiz_temporal = Path(self.directorio_temporal.name)
         self.data_dir = raiz_temporal / "data"
         self.fotos = raiz_temporal / "profile-photos"
+        self.profile_images = Path(cargar_demo.PROFILE_IMAGES_DIR)
         self.fotos.mkdir()
         self.data_patcher = patch(
             "almacenamiento.DATA_DIR",
             self.data_dir,
         )
         self.fotos_patcher = patch("cargar_demo.PROFILE_PHOTOS_DIR", self.fotos)
+        self.profile_images_patcher = patch(
+            "cargar_demo.PROFILE_IMAGES_DIR",
+            self.profile_images,
+        )
         self.data_patcher.start()
         self.fotos_patcher.start()
+        self.profile_images_patcher.start()
         self.addCleanup(self.data_patcher.stop)
         self.addCleanup(self.fotos_patcher.stop)
+        self.addCleanup(self.profile_images_patcher.stop)
         self.addCleanup(self.directorio_temporal.cleanup)
         self.contrasenas_por_email = {}
+        self.credenciales_recibidas = {}
         self.indice_contrasena = 0
+        self.numero_carga = 0
         self.numero_foto = 0
         self.foto_patcher = patch(
             "cargar_demo._guardar_foto_perfil",
@@ -50,12 +59,15 @@ class CargarDemoTests(unittest.TestCase):
         indice = self.indice_contrasena
         self.indice_contrasena += 1
         correo = cargar_demo.CUENTAS_DEMO[indice][1]["email"]
-        contrasena = f"clave-prueba-demo-{indice:02d}-larga"
+        contrasena = (
+            f"clave-prueba-demo-{self.numero_carga}-{indice:02d}-larga"
+        )
         self.contrasenas_por_email[correo] = contrasena
         return contrasena
 
     def cargar(self, reiniciar=False):
         self.indice_contrasena = 0
+        self.numero_carga += 1
         salida = StringIO()
         with (
             patch(
@@ -64,7 +76,9 @@ class CargarDemoTests(unittest.TestCase):
             ),
             contextlib.redirect_stdout(salida),
         ):
-            cargar_demo.cargar_demo(reiniciar=reiniciar)
+            self.credenciales_recibidas = cargar_demo.cargar_demo(
+                reiniciar=reiniciar
+            )
         return salida.getvalue()
 
     def cuentas_guardadas(self):
@@ -89,7 +103,8 @@ class CargarDemoTests(unittest.TestCase):
         salida = self.cargar()
 
         cuentas = self.cuentas_guardadas()
-        self.assertEqual(len(cuentas), 6)
+        self.assertEqual(len(cuentas), 13)
+        self.assertEqual(len(self.credenciales_recibidas), 13)
         self.assertEqual(
             {cuenta["email"] for cuenta in cuentas},
             {datos["email"] for _, datos, _ in cargar_demo.CUENTAS_DEMO},
@@ -100,14 +115,14 @@ class CargarDemoTests(unittest.TestCase):
         ))
         self.assertEqual(
             sum(cuenta["profile"]["accountType"] == "client" for cuenta in cuentas),
-            3,
+            7,
         )
         self.assertEqual(
             sum(
                 cuenta["profile"]["accountType"] == "specialist"
                 for cuenta in cuentas
             ),
-            3,
+            6,
         )
 
         app = create_app()
@@ -116,7 +131,7 @@ class CargarDemoTests(unittest.TestCase):
         listado = cliente.get("/api/especialistas")
         self.assertEqual(listado.status_code, 200)
         especialistas = listado.get_json()
-        self.assertEqual(len(especialistas), 3)
+        self.assertEqual(len(especialistas), 6)
         for especialista in especialistas:
             self.assertTrue(especialista["puede_recibir_mensajes"])
             self.assertTrue(especialista["nombre"])
@@ -124,8 +139,8 @@ class CargarDemoTests(unittest.TestCase):
             self.assertTrue(especialista["descripcion"])
             self.assertGreater(especialista["tarifa"], 0)
             self.assertTrue(especialista["ciudad"])
-            self.assertTrue(especialista["foto"].startswith("/profile-photos/"))
-            self.assertTrue((self.fotos / especialista["foto"].split("/")[-1]).is_file())
+            self.assertTrue(especialista["foto"].startswith("/img/perfiles/"))
+            self.assertTrue(cargar_demo._foto_perfil_existe(especialista["foto"]))
             perfil = cliente.get(
                 f"/api/especialistas/{especialista['id']}/perfil"
             )
@@ -166,6 +181,47 @@ class CargarDemoTests(unittest.TestCase):
         self.assertEqual(len(resenas), 1)
         self.assertEqual(resenas[0]["calificacion"], 5)
         self.assertEqual(len(self.conversaciones_demo()), 5)
+        conversaciones_guardadas = [
+            registro
+            for registro in almacenamiento.cargar("mensajes")
+            if registro.get("tipo") == "conversacion"
+        ]
+        for datos in cargar_demo.SERVICIOS_CHAT_DEMO:
+            conversacion = next(
+                registro
+                for registro in conversaciones_guardadas
+                if registro.get("demo_id") == datos["demo_id"]
+            )
+            self.assertEqual(
+                [propuesta["tipo"] for propuesta in conversacion["propuestas"]],
+                ["propuesta", "contraoferta"],
+            )
+            self.assertEqual(
+                [propuesta["estado"] for propuesta in conversacion["propuestas"]],
+                ["reemplazada", "aceptada"],
+            )
+            self.assertTrue(
+                cargar_demo._foto_perfil_existe(conversacion["foto"])
+            )
+            self.assertTrue(
+                cargar_demo._foto_perfil_existe(conversacion["cliente_foto"])
+            )
+
+        for _, datos, _ in cargar_demo.CUENTAS_DEMO:
+            login_cliente = app.test_client()
+            respuesta = login_cliente.post(
+                "/api/sessions",
+                json={
+                    "email": datos["email"],
+                    "password": self.contrasenas_por_email[datos["email"]],
+                },
+            )
+            self.assertEqual(respuesta.status_code, 200, datos["email"])
+            self.assertTrue(
+                cargar_demo._foto_perfil_existe(
+                    datos["profile"]["photoUrl"]
+                )
+            )
 
         credenciales = self.contrasenas_por_email[
             cargar_demo.CLIENTE["email"]
@@ -185,6 +241,14 @@ class CargarDemoTests(unittest.TestCase):
             if contrato["id"] == completado.id
         )
         self.assertEqual(contrato_visible["estado"], "completado")
+        self.assertEqual(
+            contrato_visible["especialista_foto"],
+            cargar_demo.PROFESIONAL_SECUNDARIO["profile"]["photoUrl"],
+        )
+        self.assertEqual(
+            contrato_visible["cliente_foto"],
+            cargar_demo.CLIENTE["profile"]["photoUrl"],
+        )
         recibo = cliente.get(
             f"/api/me/contratos/{completado.id}/recibo"
         )
@@ -195,7 +259,7 @@ class CargarDemoTests(unittest.TestCase):
             especialista["id"]
             for especialista in especialistas
             if especialista["nombre"]
-            == cargar_demo.PROFESIONAL["profile"]["name"]
+            == cargar_demo.PROFESIONAL_SECUNDARIO["profile"]["name"]
         )
         resenas_publicas = cliente.get(
             f"/api/resenas?especialista_id={perfil_id}"
@@ -206,18 +270,34 @@ class CargarDemoTests(unittest.TestCase):
         for _, datos, _ in cargar_demo.CUENTAS_DEMO:
             self.assertNotIn(datos["email"], salida)
             self.assertNotIn(datos["profile"]["name"], salida)
+            self.assertNotIn(
+                self.contrasenas_por_email[datos["email"]].encode(),
+                (self.data_dir / "cuentas.json").read_bytes(),
+            )
         for contrasena in self.contrasenas_por_email.values():
             self.assertNotIn(contrasena, salida)
 
     def test_segunda_carga_no_duplica_cuentas_servicios_resenas_ni_chats(self):
         self.cargar()
+        self.assertEqual(len(self.credenciales_recibidas), 13)
+        hashes_antes = {
+            cuenta["email"]: cuenta["password_hash"]
+            for cuenta in self.cuentas_guardadas()
+        }
         conversaciones_antes = {
             conversacion["id"] for conversacion in self.conversaciones_demo()
         }
 
         self.cargar()
 
-        self.assertEqual(len(self.cuentas_guardadas()), 6)
+        self.assertEqual(self.credenciales_recibidas, {})
+        self.assertEqual(
+            {
+                cuenta["email"]: cuenta["password_hash"]
+                for cuenta in self.cuentas_guardadas()
+            },
+            hashes_antes,
+        )
         self.assertEqual(len(self.servicios_chat_activos()), 3)
         self.assertEqual(len(almacenamiento.cargar("resenas")), 1)
         self.assertEqual(len(self.conversaciones_demo()), 5)
@@ -233,14 +313,20 @@ class CargarDemoTests(unittest.TestCase):
                 and conversacion.get("demo_id")
                 in {servicio["demo_id"] for servicio in cargar_demo.SERVICIOS_CHAT_DEMO}
             ),
-            3,
+            6,
         )
 
     def test_reinicio_solo_elimina_los_datos_de_sus_correos_demo(self):
         self.cargar()
+        contrasenas_anteriores = dict(self.contrasenas_por_email)
         conversaciones_anteriores = {
             conversacion["id"] for conversacion in self.conversaciones_demo()
         }
+        servicio_demo_eliminado = self.servicios_chat_activos()[0]
+        cargar_demo.fn_eliminar_servicio_demo_chat(
+            servicio_demo_eliminado.id,
+            servicio_demo_eliminado.conversacion_id,
+        )
         unrelated = fn_crear_cuenta(
             "ajeno@demo.worknet.local",
             "contrasena-ajena-de-prueba-larga",
@@ -276,7 +362,43 @@ class CargarDemoTests(unittest.TestCase):
 
         salida = self.cargar(reiniciar=True)
 
-        self.assertEqual(len(self.cuentas_guardadas()), 7)
+        self.assertEqual(len(self.cuentas_guardadas()), 14)
+        self.assertEqual(len(self.credenciales_recibidas), 13)
+        ids_cuentas_demo = {
+            cuenta["id"]
+            for cuenta in self.cuentas_guardadas()
+            if cuenta["email"].endswith("@demo.worknet.local")
+            and cuenta["email"]
+            != "ajeno@demo.worknet.local"
+        }
+        servicios_demo = [
+            servicio
+            for servicio in self.contratos_guardados()
+            if servicio.origen == "chat"
+            and servicio.cliente_id in ids_cuentas_demo
+            and servicio.servicio
+            in {datos["servicio"] for datos in cargar_demo.SERVICIOS_CHAT_DEMO}
+        ]
+        self.assertEqual(len(servicios_demo), 3)
+        self.assertCountEqual(
+            [servicio.estado for servicio in servicios_demo],
+            [datos["estado"] for datos in cargar_demo.SERVICIOS_CHAT_DEMO],
+        )
+        for correo, contrasena in contrasenas_anteriores.items():
+            self.assertNotEqual(
+                self.contrasenas_por_email[correo],
+                contrasena,
+            )
+        for _, datos, _ in cargar_demo.CUENTAS_DEMO:
+            login_cliente = create_app().test_client()
+            respuesta = login_cliente.post(
+                "/api/sessions",
+                json={
+                    "email": datos["email"],
+                    "password": self.contrasenas_por_email[datos["email"]],
+                },
+            )
+            self.assertEqual(respuesta.status_code, 200, datos["email"])
         self.assertIsNotNone(
             cargar_demo.fn_consultar_cuenta_por_email(
                 "ajeno@demo.worknet.local"

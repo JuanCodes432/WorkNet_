@@ -97,6 +97,7 @@
     tarjeta.className = "service-card";
 
     const contenido = document.createElement("div");
+    contenido.className = "service-card__heading";
     const titulo = document.createElement("h3");
     titulo.textContent = servicio.servicio;
     const meta = document.createElement("p");
@@ -105,7 +106,20 @@
       ? `Cliente: ${servicio.cliente}`
       : `Especialista: ${servicio.especialista}`;
     meta.textContent = `${contraparte} · ${formatearPrecio(servicio.precio)}`;
-    contenido.append(titulo, meta);
+    const imagenContraparte = servicio.mi_rol === "especialista"
+      ? servicio.cliente_foto
+      : servicio.especialista_foto;
+    if (imagenContraparte) {
+      const avatar = document.createElement("img");
+      avatar.className = "service-card__avatar";
+      avatar.src = imagenContraparte;
+      avatar.alt = `Foto de ${contraparte.replace(/^(Cliente|Especialista): /, "")}`;
+      avatar.loading = "lazy";
+      contenido.append(avatar);
+    }
+    const detalles = document.createElement("div");
+    detalles.append(titulo, meta);
+    contenido.append(detalles);
 
     const estado = document.createElement("span");
     estado.className = `status status--${servicio.estado}`;

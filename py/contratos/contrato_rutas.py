@@ -6,6 +6,7 @@ from datetime import datetime
 from flask import Blueprint, jsonify, request, send_file, session
 
 import almacenamiento
+from cuentas.cuenta_consulta import fn_consultar_cuenta
 from cuentas.cuenta_gestion import PROFILE_DEFAULTS, fn_obtener_perfil
 from especialistas import (
     buscar_especialista,
@@ -94,6 +95,19 @@ def _contratos_de_cuenta(cuenta_id):
             continue
         datos = contrato.a_diccionario()
         datos["mi_rol"] = rol
+        especialista = buscar_especialista(
+            contrato.especialista_id,
+            incluir_archivados=True,
+        )
+        datos["especialista_foto"] = (
+            especialista.get("foto", "") if especialista else ""
+        )
+        try:
+            cuenta_cliente = fn_consultar_cuenta(contrato.cliente_id)
+        except LookupError:
+            datos["cliente_foto"] = ""
+        else:
+            datos["cliente_foto"] = cuenta_cliente.perfil.get("photoUrl", "")
         resultados.append(datos)
     return resultados
 

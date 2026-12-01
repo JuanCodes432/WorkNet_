@@ -966,7 +966,7 @@ img[hidden] { display: none !important; }
   .tarjeta-propuesta__encabezado { align-items: flex-start; flex-direction: column; }
 }
 
-.wn-shell__main > .page-ad-layout__main.mensajes {
+.wn-shell__main > .page-layout__main.mensajes {
   max-width: 1200px;
   padding: 32px 40px;
 }
@@ -986,13 +986,13 @@ img[hidden] { display: none !important; }
 }
 
 @media (max-width: 900px) {
-  .wn-shell__main > .page-ad-layout__main.mensajes {
+  .wn-shell__main > .page-layout__main.mensajes {
     padding: 24px 20px;
   }
 }
 
 @media (max-width: 520px) {
-  .wn-shell__main > .page-ad-layout__main.mensajes {
+  .wn-shell__main > .page-layout__main.mensajes {
     padding: 20px 14px;
   }
   .mensajes__encabezado h1 { font-size: 24px; }

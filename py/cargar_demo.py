@@ -3,6 +3,7 @@
 import argparse
 from io import BytesIO
 import math
+from pathlib import Path
 import secrets
 import struct
 from types import SimpleNamespace
@@ -10,7 +11,10 @@ import zlib
 
 import almacenamiento
 from cuentas.cuenta_rutas import PROFILE_PHOTOS_DIR, _guardar_foto_perfil
-from cuentas.cuenta_consulta import fn_consultar_cuenta_por_email
+from cuentas.cuenta_consulta import (
+    fn_consultar_cuenta_por_email,
+    fn_listar_cuentas,
+)
 from cuentas.cuenta_gestion import (
     fn_crear_cuenta,
     fn_editar_perfil,
@@ -25,6 +29,7 @@ from mensajes import (
     aceptar_propuesta,
     confirmar_finalizacion_servicio,
     consultar_conversaciones_demo,
+    contraofertar_propuesta,
     eliminar_conversaciones_demo,
     enviar_mensaje,
     enviar_propuesta,
@@ -35,6 +40,7 @@ from resenas import (
     fn_eliminar_resena,
     fn_modificar_resena,
 )
+from werkzeug.security import generate_password_hash
 
 
 PROFESIONAL = {
@@ -46,7 +52,7 @@ PROFESIONAL = {
         "city": "Popayán, Cauca",
         "tarifa": 150000,
         "university": "SENA, Regional Cauca",
-        "photoUrl": "",
+        "photoUrl": "/img/perfiles/alba-demo.webp",
         "coverEyebrow": "Electricidad residencial en Popayán",
         "coverTitle": "Soluciones eléctricas residenciales, explicadas con claridad",
         "about": [
@@ -108,7 +114,7 @@ CLIENTE = {
         "profession": "Docente de primaria",
         "city": "Popayán, Cauca",
         "university": "Universidad del Cauca",
-        "photoUrl": "/profile-photos/afc199f54e2d4c7499ea6f10d3983af0.png",
+        "photoUrl": "/img/perfiles/cliente-mariela.jpg",
         "coverEyebrow": "Cliente de WorkNet",
         "coverTitle": "Contrataciones claras y cuidadas en Popayán",
         "about": [
@@ -152,7 +158,7 @@ PROFESIONAL_INTERACTIVO = {
         "city": "Popayán, Cauca",
         "tarifa": 135000,
         "university": "SENA, Regional Cauca",
-        "photoUrl": "",
+        "photoUrl": "/img/perfiles/bruno-demo.webp",
         "coverEyebrow": "Electricidad residencial en Popayán",
         "coverTitle": "Acuerdos claros para instalaciones seguras",
         "about": [
@@ -199,7 +205,7 @@ CLIENTE_INTERACTIVO = {
         "profession": "Diseñadora independiente",
         "city": "Popayán, Cauca",
         "university": "Universidad del Cauca",
-        "photoUrl": "/profile-photos/demo-interactivo-cliente.png",
+        "photoUrl": "/img/perfiles/cliente-celia.jpg",
         "coverEyebrow": "Cliente de demostración",
         "coverTitle": "Coordinación clara para mejorar el hogar",
         "about": [
@@ -247,7 +253,7 @@ PROFESIONAL_SECUNDARIO = {
         "city": "Popayán, Cauca",
         "tarifa": 120000,
         "university": "SENA, Regional Cauca",
-        "photoUrl": "",
+        "photoUrl": "/img/perfiles/ciro-demo.webp",
         "coverEyebrow": "Plomería residencial en Popayán",
         "coverTitle": "Reparaciones de agua con alcance y precio claros",
         "about": [
@@ -280,8 +286,108 @@ CLIENTE_SECUNDARIO = {
         "name": "Sofía Demo",
         "profession": "Cliente",
         "city": "Popayán, Cauca",
-        "photoUrl": "",
+        "photoUrl": "/img/perfiles/cliente-sofia.jpg",
         "about": ["Cuenta de demostración para interacción desde el chat."],
+    },
+}
+
+PROFESIONAL_JORGE = {
+    "email": "especialista.jorge@demo.worknet.local",
+    "profile": {
+        "accountType": "specialist",
+        "name": "Jorge Andrés Palacios",
+        "profession": "Electricista residencial",
+        "city": "Popayán, Cauca",
+        "tarifa": 145000,
+        "photoUrl": "/img/perfiles/jorge-palacios.webp",
+        "about": [
+            "Realizo diagnósticos e instalaciones eléctricas residenciales. "
+            "Antes de comenzar, explico el alcance, el precio y las medidas "
+            "de seguridad."
+        ],
+        "interests": ["Instalación eléctrica", "Iluminación", "Diagnóstico"],
+    },
+}
+
+PROFESIONAL_WILMER = {
+    "email": "especialista.wilmer@demo.worknet.local",
+    "profile": {
+        "accountType": "specialist",
+        "name": "Wilmer Blanco",
+        "profession": "Plomero residencial",
+        "city": "Popayán, Cauca",
+        "tarifa": 130000,
+        "photoUrl": "/img/perfiles/wilmer-blanco.webp",
+        "about": [
+            "Atiendo reparaciones de tuberías, grifería y fugas en viviendas. "
+            "Coordino el diagnóstico y el costo con el cliente antes de iniciar."
+        ],
+        "interests": ["Reparación de fugas", "Grifería", "Tuberías"],
+    },
+}
+
+PROFESIONAL_ELIANA = {
+    "email": "especialista.eliana@demo.worknet.local",
+    "profile": {
+        "accountType": "specialist",
+        "name": "Eliana Muñoz",
+        "profession": "Técnica de soporte tecnológico",
+        "city": "Popayán, Cauca",
+        "tarifa": 115000,
+        "photoUrl": "/img/perfiles/eliana-demo.webp",
+        "about": [
+            "Ofrezco soporte para computadores y configuración de equipos. "
+            "Explico cada alternativa y dejo el diagnóstico y la tarifa claros."
+        ],
+        "interests": ["Soporte técnico", "Computadores", "Configuración"],
+    },
+}
+
+CLIENTE_MATEO = {
+    "email": "cliente.mateo@demo.worknet.local",
+    "profile": {
+        "accountType": "client",
+        "name": "Mateo Demo",
+        "profession": "Cliente",
+        "city": "Popayán, Cauca",
+        "photoUrl": "/img/perfiles/cliente-mateo.jpg",
+        "about": ["Cuenta de demostración para probar el contacto por chat."],
+    },
+}
+
+CLIENTE_ANA = {
+    "email": "cliente.ana@demo.worknet.local",
+    "profile": {
+        "accountType": "client",
+        "name": "Ana Demo",
+        "profession": "Cliente",
+        "city": "Popayán, Cauca",
+        "photoUrl": "/img/perfiles/cliente-ana.jpg",
+        "about": ["Cuenta de demostración para probar el contacto por chat."],
+    },
+}
+
+CLIENTE_LAURA = {
+    "email": "cliente.laura@demo.worknet.local",
+    "profile": {
+        "accountType": "client",
+        "name": "Laura Demo",
+        "profession": "Cliente",
+        "city": "Popayán, Cauca",
+        "photoUrl": "/img/perfiles/cliente-laura.jpg",
+        "about": ["Cuenta de demostración para probar el historial de servicios."],
+    },
+}
+
+CLIENTE_NORA = {
+    "email": "cliente.nora@demo.worknet.local",
+    "profile": {
+        "accountType": "client",
+        "name": "Nora Demo",
+        "profession": "Cliente",
+        "city": "Popayán, Cauca",
+        "photoUrl": "/img/perfiles/cliente-nora.avif",
+        "about": ["Cuenta de demostración para probar el historial de servicios."],
     },
 }
 
@@ -321,21 +427,40 @@ CUENTAS_DEMO = (
     ("cliente_interactivo", CLIENTE_INTERACTIVO, "cliente interactivo"),
     ("profesional_secundario", PROFESIONAL_SECUNDARIO, "especialista secundario"),
     ("cliente_secundario", CLIENTE_SECUNDARIO, "cliente secundario"),
+    ("profesional_jorge", PROFESIONAL_JORGE, "especialista"),
+    ("profesional_wilmer", PROFESIONAL_WILMER, "especialista"),
+    ("profesional_eliana", PROFESIONAL_ELIANA, "especialista"),
+    ("cliente_mateo", CLIENTE_MATEO, "cliente"),
+    ("cliente_ana", CLIENTE_ANA, "cliente"),
+    ("cliente_laura", CLIENTE_LAURA, "cliente"),
+    ("cliente_nora", CLIENTE_NORA, "cliente"),
 )
 
 AVATAR_SIZE = 512
 AVATAR_FONDO = "#e3f4fc"
 AVATAR_AZUL = "#2463eb"
+PROFILE_IMAGES_DIR = Path(__file__).resolve().parents[1] / "img" / "perfiles"
 
 SERVICIOS_CHAT_DEMO = (
     {
         "demo_id": "worknet-cargar-demo-pendiente-sin-confirmar",
+        "cuenta_profesional": "profesional",
+        "cuenta_cliente": "cliente",
         "servicio": "Instalación de iluminación LED",
         "alcance": "Instalar una luminaria y verificar el interruptor.",
         "precio": 150000,
         "fecha": "2026-12-15",
         "lugar": "Popayán, Cauca",
         "condiciones": "El cliente aporta la luminaria.",
+        "propuesta_inicial": {
+            "precio": 165000,
+            "condiciones": "La luminaria se cotiza aparte.",
+        },
+        "contraoferta": {
+            "mensaje": "Ajustemos la tarifa al valor acordado en el chat.",
+            "precio": 150000,
+            "condiciones": "El cliente aporta la luminaria.",
+        },
         "mensaje": (
             "Quisiera coordinar la instalación y confirmar el funcionamiento "
             "del interruptor."
@@ -345,18 +470,31 @@ SERVICIOS_CHAT_DEMO = (
     },
     {
         "demo_id": "worknet-cargar-demo-pendiente-confirmado",
+        "cuenta_profesional": "profesional_interactivo",
+        "cuenta_cliente": "cliente_interactivo",
         "servicio": "Cambio de tomacorriente",
         "alcance": "Cambiar un tomacorriente y probar su funcionamiento.",
         "precio": 95000,
         "fecha": "2026-12-18",
         "lugar": "Popayán, Cauca",
         "condiciones": "El cliente aporta el repuesto.",
+        "propuesta_inicial": {
+            "precio": 110000,
+            "condiciones": "El repuesto se incluye en el valor.",
+        },
+        "contraoferta": {
+            "mensaje": "Tengo el repuesto; ¿podemos acordar esta tarifa?",
+            "precio": 95000,
+            "condiciones": "El cliente aporta el repuesto.",
+        },
         "mensaje": "Quisiera cambiar un tomacorriente y verificar la conexión.",
         "estado": "pendiente",
         "confirmaciones": 1,
     },
     {
         "demo_id": "worknet-cargar-demo-completado",
+        "cuenta_profesional": "profesional_secundario",
+        "cuenta_cliente": "cliente",
         "servicio": "Revisión preventiva del tablero residencial",
         "alcance": (
             "Revisar conexiones visibles y comprobar el circuito de iluminación."
@@ -365,6 +503,15 @@ SERVICIOS_CHAT_DEMO = (
         "fecha": "2026-11-30",
         "lugar": "Popayán, Cauca",
         "condiciones": "La revisión no incluye cambio de piezas.",
+        "propuesta_inicial": {
+            "precio": 195000,
+            "condiciones": "Incluye revisión y cambio de piezas menores.",
+        },
+        "contraoferta": {
+            "mensaje": "Solo necesito la revisión, sin cambio de piezas.",
+            "precio": 180000,
+            "condiciones": "La revisión no incluye cambio de piezas.",
+        },
         "mensaje": (
             "Necesito una revisión preventiva del tablero y una prueba del "
             "circuito de iluminación."
@@ -480,20 +627,23 @@ def _crear_avatar_png(tipo):
 
 
 def _foto_perfil_existe(url):
-    prefijo = "/profile-photos/"
-    if not isinstance(url, str) or not url.startswith(prefijo):
+    if not isinstance(url, str):
         return False
-    nombre = url[len(prefijo):]
-    if not nombre or "/" in nombre or "\\" in nombre:
-        return False
-    return (PROFILE_PHOTOS_DIR / nombre).is_file()
+    for prefijo, directorio in (
+        ("/img/perfiles/", PROFILE_IMAGES_DIR),
+        ("/profile-photos/", PROFILE_PHOTOS_DIR),
+    ):
+        if not url.startswith(prefijo):
+            continue
+        nombre = url[len(prefijo):]
+        if not nombre or "/" in nombre or "\\" in nombre:
+            return False
+        return (directorio / nombre).is_file()
+    return False
 
 
-def _asegurar_foto_demo(datos, cuenta=None):
+def _asegurar_foto_demo(datos):
     perfil = datos["profile"]
-    foto_actual = (cuenta.perfil or {}).get("photoUrl", "") if cuenta else ""
-    if _foto_perfil_existe(foto_actual):
-        perfil["photoUrl"] = foto_actual
     if not _foto_perfil_existe(perfil.get("photoUrl", "")):
         tipo = "professional" if perfil["accountType"] == "specialist" else "client"
         archivo = SimpleNamespace(
@@ -508,6 +658,19 @@ def _asegurar_foto_demo(datos, cuenta=None):
 
 def _nueva_contrasena_demo():
     return secrets.token_urlsafe(24)
+
+
+def _actualizar_hash_contrasena_demo(cuenta, contrasena):
+    cuentas = fn_listar_cuentas()
+    for actual in cuentas:
+        if actual.id == cuenta.id:
+            actual.password_hash = generate_password_hash(contrasena)
+            almacenamiento.guardar(
+                "cuentas",
+                [elemento.a_diccionario() for elemento in cuentas],
+            )
+            return
+    raise LookupError("No se encontró la cuenta demo que se iba a actualizar.")
 
 
 def _validar_cuenta_demo(cuenta, perfil_esperado):
@@ -550,14 +713,31 @@ def _reiniciar_datos_demo(cuentas_demo):
         IDS_CONVERSACIONES_DEMO
     )
     ids_conversacion = {conversacion["id"] for conversacion in conversaciones_demo}
-    servicios_chat_demo = [
+    ids_cuenta_demo = {
+        cuenta.id for cuenta in cuentas_demo.values() if cuenta is not None
+    }
+    ids_especialista_demo = {
+        especialista["id"]
+        for especialista in listar_especialistas(incluir_archivados=True)
+        if especialista.get("_cuenta_id") in ids_cuenta_demo
+    }
+    servicios_demo = [
         contrato
         for contrato in _historial_contratos_sin_migrar()
-        if contrato.origen == "chat"
-        and contrato.estado != "eliminado"
-        and contrato.conversacion_id in ids_conversacion
+        if (
+            contrato.origen == "chat"
+            and (
+                contrato.conversacion_id in ids_conversacion
+                or (
+                    contrato.cliente_id in ids_cuenta_demo
+                    and contrato.especialista_id in ids_especialista_demo
+                    and contrato.servicio
+                    in {datos["servicio"] for datos in SERVICIOS_CHAT_DEMO}
+                )
+            )
+        )
     ]
-    ids_contrato = {contrato.id for contrato in servicios_chat_demo}
+    ids_contrato = {contrato.id for contrato in servicios_demo}
     resenas = [
         resena
         for resena in almacenamiento.cargar("resenas")
@@ -570,15 +750,26 @@ def _reiniciar_datos_demo(cuentas_demo):
     if resenas_eliminadas:
         print(f"Reseñas demo retiradas: {resenas_eliminadas}.")
 
-    for contrato in servicios_chat_demo:
-        fn_eliminar_servicio_demo_chat(
-            contrato.id,
-            contrato.conversacion_id,
+    for contrato in servicios_demo:
+        if contrato.estado != "eliminado" or contrato.informe is not None:
+            if contrato.conversacion_id:
+                fn_eliminar_servicio_demo_chat(
+                    contrato.id,
+                    contrato.conversacion_id,
+                )
+
+    registros_contratos = almacenamiento.cargar("contratos")
+    contratos_sin_demo = [
+        registro
+        for registro in registros_contratos
+        if not (
+            isinstance(registro, dict)
+            and registro.get("id") in ids_contrato
         )
-    if servicios_chat_demo:
-        print(
-            f"Servicios demo retirados: {len(servicios_chat_demo)}."
-        )
+    ]
+    if len(contratos_sin_demo) != len(registros_contratos):
+        almacenamiento.guardar("contratos", contratos_sin_demo)
+        print(f"Servicios demo retirados: {len(ids_contrato)}.")
 
     conversaciones_eliminadas = eliminar_conversaciones_demo(
         IDS_CONVERSACIONES_DEMO
@@ -593,13 +784,16 @@ def _guardar_cuenta_demo(datos, contrasena):
     cuenta = fn_consultar_cuenta_por_email(datos["email"])
     perfil = datos["profile"]
     _validar_cuenta_demo(cuenta, perfil)
-    _asegurar_foto_demo(datos, cuenta)
+    _asegurar_foto_demo(datos)
     tipo = "especialista" if perfil["accountType"] == "specialist" else "cliente"
     if cuenta is None:
         cuenta = fn_crear_cuenta(datos["email"], contrasena, perfil)
         print(f"Cuenta demo de {tipo}: creada.")
     else:
         fn_editar_perfil(cuenta.id, perfil)
+        cuenta = fn_consultar_cuenta_por_email(datos["email"])
+        if contrasena is not None:
+            _actualizar_hash_contrasena_demo(cuenta, contrasena)
         print(f"Cuenta demo de {tipo}: perfil actualizado.")
     return cuenta
 
@@ -804,14 +998,56 @@ def _asegurar_servicio_chat_demo(
             "condiciones",
         )
     }
+    terminos_iniciales = dict(terminos)
+    if "propuesta_inicial" in datos:
+        terminos_iniciales.update(datos["propuesta_inicial"])
     propuesta = conversacion.get("propuesta_actual")
     if propuesta is None:
         conversacion = enviar_propuesta(
             cuenta_profesional.id,
             conversacion["id"],
-            terminos,
+            terminos_iniciales,
         )
         propuesta = conversacion.get("propuesta_actual")
+    if propuesta is None:
+        raise LookupError("No se pudo crear la propuesta demo.")
+
+    contraoferta_datos = datos.get("contraoferta")
+    if contraoferta_datos:
+        if (
+            propuesta.get("estado") == "enviada"
+            and propuesta.get("autor_rol") == "especialista"
+        ):
+            if any(
+                propuesta.get(campo) != valor
+                for campo, valor in terminos_iniciales.items()
+            ):
+                raise ValueError(
+                    "La propuesta inicial demo no coincide; "
+                    "ejecuta --reiniciar para recrearla."
+                )
+            conversacion = contraofertar_propuesta(
+                cuenta_cliente.id,
+                conversacion["id"],
+                propuesta["id"],
+                contraoferta_datos,
+            )
+            propuesta = conversacion.get("propuesta_actual")
+        if (
+            propuesta is None
+            or propuesta.get("estado") != "contraoferta"
+            or propuesta.get("autor_rol") != "cliente"
+            or any(
+                propuesta.get(campo) != valor
+                for campo, valor in terminos.items()
+            )
+            or propuesta.get("mensaje") != contraoferta_datos["mensaje"]
+        ):
+            raise ValueError(
+                "La contraoferta vigente no coincide con los datos demo; "
+                "ejecuta --reiniciar para recrearla."
+            )
+        cuenta_que_acepta = cuenta_profesional
     elif (
         propuesta.get("autor_rol") != "especialista"
         or propuesta.get("estado") != "enviada"
@@ -824,11 +1060,11 @@ def _asegurar_servicio_chat_demo(
             "La propuesta vigente no coincide con los datos demo; "
             "ejecuta --reiniciar para recrearla."
         )
-    if propuesta is None:
-        raise LookupError("No se pudo crear la propuesta demo.")
+    else:
+        cuenta_que_acepta = cuenta_cliente
 
     resultado = aceptar_propuesta(
-        cuenta_cliente.id,
+        cuenta_que_acepta.id,
         conversacion["id"],
         propuesta["id"],
     )
@@ -927,18 +1163,12 @@ def cargar_demo(reiniciar=False):
         cuenta = fn_consultar_cuenta_por_email(datos["email"])
         _validar_cuenta_demo(cuenta, datos["profile"])
         cuentas_demo[clave] = cuenta
-        if cuenta is None:
+        if cuenta is None or reiniciar:
             contrasenas[datos["email"]] = _nueva_contrasena_demo()
 
     _validar_propiedad_conversaciones_demo(cuentas_demo)
 
     if reiniciar:
-        for clave, datos, _ in CUENTAS_DEMO:
-            cuenta = cuentas_demo[clave]
-            if cuenta and _foto_perfil_existe(
-                cuenta.perfil.get("photoUrl", "")
-            ):
-                datos["profile"]["photoUrl"] = cuenta.perfil["photoUrl"]
         _reiniciar_datos_demo(cuentas_demo)
 
     for clave, datos, _ in CUENTAS_DEMO:
@@ -947,75 +1177,91 @@ def cargar_demo(reiniciar=False):
             contrasenas.get(datos["email"]),
         )
 
-    cuenta_profesional = cuentas_demo["profesional"]
-    cuenta_cliente = cuentas_demo["cliente"]
-    cuenta_profesional_interactivo = cuentas_demo["profesional_interactivo"]
-    cuenta_cliente_interactivo = cuentas_demo["cliente_interactivo"]
-    cuenta_profesional_secundario = cuentas_demo["profesional_secundario"]
-    cuenta_cliente_secundario = cuentas_demo["cliente_secundario"]
-    especialista_id = _id_especialista_demo(cuenta_profesional)
-    especialista_interactivo_id = _id_especialista_demo(
-        cuenta_profesional_interactivo
-    )
-    especialista_secundario_id = _id_especialista_demo(
-        cuenta_profesional_secundario
-    )
+    especialistas_demo = {
+        clave: _id_especialista_demo(cuentas_demo[clave])
+        for clave, _, rol in CUENTAS_DEMO
+        if rol.startswith("especialista")
+    }
 
     servicios = {}
     for servicio in SERVICIOS_CHAT_DEMO:
+        cuenta_profesional = cuentas_demo[servicio["cuenta_profesional"]]
+        cuenta_cliente = cuentas_demo[servicio["cuenta_cliente"]]
         servicios[servicio["demo_id"]] = _asegurar_servicio_chat_demo(
             servicio,
             cuenta_profesional,
             cuenta_cliente,
-            especialista_id,
+            especialistas_demo[servicio["cuenta_profesional"]],
         )
 
-    demo_id_completado = next(
-        datos["demo_id"]
+    servicio_completado_datos = next(
+        datos
         for datos in SERVICIOS_CHAT_DEMO
         if datos["estado"] == "completado"
     )
-    servicio_completado = servicios[demo_id_completado]
-    _asegurar_resena_chat_demo(servicio_completado, cuenta_cliente)
+    servicio_completado = servicios[servicio_completado_datos["demo_id"]]
+    cuenta_cliente_completado = cuentas_demo[
+        servicio_completado_datos["cuenta_cliente"]
+    ]
+    _asegurar_resena_chat_demo(
+        servicio_completado,
+        cuenta_cliente_completado,
+    )
 
-    _asegurar_conversacion_interactiva_demo(
-        cuenta_profesional_interactivo,
-        cuenta_cliente_interactivo,
-        especialista_interactivo_id,
-        CONVERSACIONES_INTERACTIVAS_DEMO[0],
+    conversaciones_interactivas = (
+        (
+            cuentas_demo["profesional_jorge"],
+            cuentas_demo["cliente_mateo"],
+            especialistas_demo["profesional_jorge"],
+            CONVERSACIONES_INTERACTIVAS_DEMO[0],
+        ),
+        (
+            cuentas_demo["profesional_wilmer"],
+            cuentas_demo["cliente_ana"],
+            especialistas_demo["profesional_wilmer"],
+            CONVERSACIONES_INTERACTIVAS_DEMO[1],
+        ),
     )
-    _asegurar_conversacion_interactiva_demo(
-        cuenta_profesional_secundario,
-        cuenta_cliente_secundario,
-        especialista_secundario_id,
-        CONVERSACIONES_INTERACTIVAS_DEMO[1],
-    )
-    conversaciones_a_actualizar = {
-        datos["demo_id"]: (
+    for cuenta_profesional, cuenta_cliente, especialista_id, datos in (
+        conversaciones_interactivas
+    ):
+        _asegurar_conversacion_interactiva_demo(
             cuenta_profesional,
             cuenta_cliente,
             especialista_id,
+            datos,
+        )
+
+    conversaciones_a_actualizar = {
+        datos["demo_id"]: (
+            cuentas_demo[datos["cuenta_profesional"]],
+            cuentas_demo[datos["cuenta_cliente"]],
+            especialistas_demo[datos["cuenta_profesional"]],
         )
         for datos in SERVICIOS_CHAT_DEMO
     }
-    conversaciones_a_actualizar.update({
-        CONVERSACIONES_INTERACTIVAS_DEMO[0]["demo_id"]: (
-            cuenta_profesional_interactivo,
-            cuenta_cliente_interactivo,
-            especialista_interactivo_id,
-        ),
-        CONVERSACIONES_INTERACTIVAS_DEMO[1]["demo_id"]: (
-            cuenta_profesional_secundario,
-            cuenta_cliente_secundario,
-            especialista_secundario_id,
-        ),
-    })
+    conversaciones_a_actualizar.update(
+        {
+            datos["demo_id"]: (
+                cuenta_profesional,
+                cuenta_cliente,
+                especialista_id,
+            )
+            for (
+                cuenta_profesional,
+                cuenta_cliente,
+                especialista_id,
+                datos,
+            ) in conversaciones_interactivas
+        }
+    )
     _actualizar_conversaciones_demo(conversaciones_a_actualizar)
 
     print(
-        "Carga demo terminada: 6 cuentas (3 clientes y 3 especialistas), "
+        "Carga demo terminada: 13 cuentas (7 clientes y 6 especialistas), "
         "3 servicios de chat y 2 conversaciones de contacto."
     )
+    return contrasenas
 
 
 def main():

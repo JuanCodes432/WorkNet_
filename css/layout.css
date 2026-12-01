@@ -1,0 +1,24 @@
+.page-layout {
+  width: 100%;
+  max-width: calc(var(--ancho-contenido) + var(--espacio-10) * 2);
+  margin: 0 auto;
+}
+
+.page-layout__main {
+  width: 100%;
+  max-width: var(--ancho-contenido);
+  margin: 0 auto;
+  padding: var(--espacio-8) var(--espacio-9);
+}
+
+@media (max-width: 1100px) {
+  .page-layout__main {
+    padding-inline: var(--espacio-6);
+  }
+}
+
+@media (max-width: 520px) {
+  .page-layout__main {
+    padding: var(--espacio-6) var(--espacio-4);
+  }
+}

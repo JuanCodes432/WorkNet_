@@ -66,37 +66,33 @@ correspondientes están vacíos.
 ### Cuentas de demostración
 
 Desde la raíz del repositorio, ejecuta `python py\cargar_demo.py` para crear o
-actualizar cuatro cuentas demo: una pareja con ocho reseñas y dos servicios
-acordados en el chat (uno pendiente, con una confirmación del especialista y
-esperando al cliente, y otro completado con recibo PDF disponible), y una
-pareja interactiva con una conversación lista para negociar. La segunda
-ejecución es idempotente y no duplica cuentas, servicios, propuestas,
-confirmaciones, informes ni reseñas.
+actualizar 13 cuentas `@demo.worknet.local` (7 clientes y 6 especialistas),
+cada una con su foto de perfil. Incluye tres servicios creados al aceptar
+propuestas del chat —pendiente sin confirmaciones, pendiente con una y
+completado con dos—, propuestas y contraofertas visibles en el historial, un
+recibo PDF y una reseña del servicio completado. También prepara dos chats de
+contacto entre otras cuentas demo.
 
-Usa `python py\cargar_demo.py --reiniciar` para retirar y volver a crear los
-datos demo. Se eliminan las tres conversaciones identificadas como creadas por
-el cargador y sus mensajes y propuestas; sus servicios chat quedan retirados y
-sin informe. También se retiran las ocho reseñas y las cuatro cuentas demo. Los
-demás chats, contratos, cuentas y reseñas se conservan. Al crear cuentas o
-reiniciar, el script solicita las contraseñas en una terminal interactiva, las
-oculta al escribirlas y no las imprime.
+La carga es idempotente: al repetirla conserva las contraseñas existentes y no
+duplica cuentas, conversaciones, servicios, propuestas, informes ni reseñas.
+Las contraseñas nuevas son aleatorias y se guardan únicamente como hashes; la
+función `cargar_demo()` devuelve las contraseñas recién generadas a su llamador
+en memoria y no las imprime. `python py\cargar_demo.py --reiniciar` retira solo
+las conversaciones, propuestas, servicios y reseñas identificados como demo,
+conserva las cuentas y los datos ajenos, y genera contraseñas nuevas para las
+cuentas demo.
 
 Estas cuentas, sus conversaciones, servicios y reseñas son únicamente de
-demostración y no representan personas ni servicios reales. La pareja
-interactiva está vinculada a cuentas de demostración, no a usuarios externos.
+demostración y no representan personas ni servicios reales. Las conversaciones
+están vinculadas exclusivamente a cuentas de demostración.
 
 ### Pruebas manuales del flujo de servicios
 
-1. Ejecuta `python py\cargar_demo.py` desde una terminal interactiva y asigna
-   contraseñas a las cuentas demo. Inicia sesión con el cliente y el
-   especialista de la pareja que tiene servicios en dos ventanas distintas. En
-   el historial, comprueba que un servicio esté pendiente con una confirmación
-   del especialista y esperando al cliente, y que el otro esté completado con
-   recibo PDF disponible.
-2. Desde el servicio completado, pulsa «Contratar de nuevo» para abrir el chat
-   con ese especialista. El especialista envía una propuesta y el cliente la
-   acepta. Comprueba que se cree un servicio pendiente independiente y que el
-   servicio completado no cambie.
+1. Inicia sesión con una cuenta cliente y una especialista. En el historial,
+   comprueba los servicios pendiente sin confirmaciones, pendiente con una
+   confirmación y completado con recibo PDF disponible.
+2. Abre el chat de un servicio y verifica que la propuesta inicial y la
+   contraoferta aceptada permanezcan en el historial de negociación.
 3. En esa conversación, envía otra propuesta. Comprueba que la nueva
    negociación empiece en ronda 1, que la anterior siga aceptada y que los
    servicios sean independientes.
@@ -114,8 +110,8 @@ interactiva está vinculada a cuentas de demostración, no a usuarios externos.
    sesión y verifica que conversaciones, servicios, confirmaciones y recibos
    persistan.
 7. Ejecuta `python -m unittest` desde `py\`. Ejecuta dos veces
-   `python py\cargar_demo.py` y comprueba que no se dupliquen las ocho reseñas,
-   los dos servicios chat, las confirmaciones ni la conversación interactiva.
+   `python py\cargar_demo.py` y comprueba que no se dupliquen las cuentas, los
+   tres servicios, las negociaciones, las confirmaciones ni las reseñas.
    Finalmente ejecuta `python py\cargar_demo.py --reiniciar` y confirma que se
    regeneren los datos demo sin retirar otros datos.
 
