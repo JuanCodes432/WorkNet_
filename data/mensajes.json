@@ -780,5 +780,185 @@
     "propuesto_por": null,
     "precio_acordado": null,
     "contrato_id": null
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "f2ebdae08dff48c0a778ef87e02b918a",
+    "participantes": [
+      9,
+      8
+    ],
+    "cliente_id": 9,
+    "cliente_nombre": "Mariela Cerón Pino",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "/profile-photos/afc199f54e2d4c7499ea6f10d3983af0.png",
+    "especialista_cuenta_id": 8,
+    "especialista_id": 18,
+    "nombre": "Leandro Montalvo Burbano",
+    "oficio": "Electricista residencial",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "/profile-photos/88bb943ffe924409893cb209059dd5e6.png",
+    "inicio": "2026-12-01T04:07:48+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": 150000,
+    "contrato_id": 26,
+    "demo_id": "worknet-cargar-demo-servicio-pendiente",
+    "propuestas": [
+      {
+        "id": "775dc56d05824d48b030d2c2e5461c0a",
+        "conversacion_id": "f2ebdae08dff48c0a778ef87e02b918a",
+        "ronda": 1,
+        "tipo": "propuesta",
+        "estado": "aceptada",
+        "autor_id": 8,
+        "autor_rol": "especialista",
+        "servicio": "Instalación de iluminación LED",
+        "alcance": "Instalar una luminaria y verificar el interruptor.",
+        "precio": 150000,
+        "fecha": "2026-12-05",
+        "lugar": "Popayán, Cauca",
+        "condiciones": "El cliente aporta la luminaria.",
+        "mensaje": "",
+        "fecha_creacion": "2026-12-01T04:07:48+00:00",
+        "fecha_aceptacion": "2026-12-01T04:07:48+00:00"
+      }
+    ],
+    "propuesta_aceptada_id": "775dc56d05824d48b030d2c2e5461c0a",
+    "acuerdo_confirmado_por": 9
+  },
+  {
+    "tipo": "mensaje",
+    "id": "99f8293019e042a896d3ad514c045cc7",
+    "conversacion_id": "f2ebdae08dff48c0a778ef87e02b918a",
+    "remitente_id": 9,
+    "texto": "Quisiera coordinar la instalación y confirmar el funcionamiento del interruptor.",
+    "fecha": "2026-12-01T04:07:48+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "propuesta_servicio",
+    "id": "227147866e5642cb9849bd26a97780da",
+    "conversacion_id": "f2ebdae08dff48c0a778ef87e02b918a",
+    "remitente_id": 8,
+    "propuesta_id": "775dc56d05824d48b030d2c2e5461c0a",
+    "texto": "El especialista envió la propuesta 1.",
+    "fecha": "2026-12-01T04:07:48+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "propuesta_aceptada",
+    "id": "87598159112441aa9b31c331d4f549a5",
+    "conversacion_id": "f2ebdae08dff48c0a778ef87e02b918a",
+    "remitente_id": 9,
+    "propuesta_id": "775dc56d05824d48b030d2c2e5461c0a",
+    "texto": "Se aceptó la propuesta 1.",
+    "fecha": "2026-12-01T04:07:48+00:00"
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "e482ab93b9254dd4b5fe07b5f76fd08c",
+    "participantes": [
+      9,
+      8
+    ],
+    "cliente_id": 9,
+    "cliente_nombre": "Mariela Cerón Pino",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "/profile-photos/afc199f54e2d4c7499ea6f10d3983af0.png",
+    "especialista_cuenta_id": 8,
+    "especialista_id": 18,
+    "nombre": "Leandro Montalvo Burbano",
+    "oficio": "Electricista residencial",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "/profile-photos/88bb943ffe924409893cb209059dd5e6.png",
+    "inicio": "2026-12-01T04:07:48+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": 180000,
+    "contrato_id": 27,
+    "demo_id": "worknet-cargar-demo-servicio-completado",
+    "propuestas": [
+      {
+        "id": "a2c7856cc2b749d9b30641088896d43a",
+        "conversacion_id": "e482ab93b9254dd4b5fe07b5f76fd08c",
+        "ronda": 1,
+        "tipo": "propuesta",
+        "estado": "aceptada",
+        "autor_id": 8,
+        "autor_rol": "especialista",
+        "servicio": "Revisión preventiva del tablero residencial",
+        "alcance": "Revisar conexiones visibles y comprobar el circuito de iluminación.",
+        "precio": 180000,
+        "fecha": "2026-11-27",
+        "lugar": "Popayán, Cauca",
+        "condiciones": "La revisión no incluye cambio de piezas.",
+        "mensaje": "",
+        "fecha_creacion": "2026-12-01T04:07:49+00:00",
+        "fecha_aceptacion": "2026-12-01T04:07:49+00:00"
+      }
+    ],
+    "propuesta_aceptada_id": "a2c7856cc2b749d9b30641088896d43a",
+    "acuerdo_confirmado_por": 9
+  },
+  {
+    "tipo": "mensaje",
+    "id": "83eeca5547e24ede8f156c5b3b4a8135",
+    "conversacion_id": "e482ab93b9254dd4b5fe07b5f76fd08c",
+    "remitente_id": 9,
+    "texto": "Necesito una revisión preventiva del tablero y una prueba del circuito de iluminación.",
+    "fecha": "2026-12-01T04:07:48+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "propuesta_servicio",
+    "id": "7ea7daac3b08414a939316bbd0fdbd45",
+    "conversacion_id": "e482ab93b9254dd4b5fe07b5f76fd08c",
+    "remitente_id": 8,
+    "propuesta_id": "a2c7856cc2b749d9b30641088896d43a",
+    "texto": "El especialista envió la propuesta 1.",
+    "fecha": "2026-12-01T04:07:49+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "propuesta_aceptada",
+    "id": "d916fb028a0f461b8d6d778718c2bbd0",
+    "conversacion_id": "e482ab93b9254dd4b5fe07b5f76fd08c",
+    "remitente_id": 9,
+    "propuesta_id": "a2c7856cc2b749d9b30641088896d43a",
+    "texto": "Se aceptó la propuesta 1.",
+    "fecha": "2026-12-01T04:07:49+00:00"
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "aedeb4d211824f899a5c50ffc535c8dc",
+    "participantes": [
+      12,
+      11
+    ],
+    "cliente_id": 12,
+    "cliente_nombre": "Celia Monteverde Demo",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "/profile-photos/89b90ff0e5e048ac98b24b4a6fd1ba6d.png",
+    "especialista_cuenta_id": 11,
+    "especialista_id": 21,
+    "nombre": "Dario Solano Demo",
+    "oficio": "Electricista residencial",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "/profile-photos/6ee4774bc7714b398d62be070c34ddc0.png",
+    "inicio": "2026-12-01T04:07:49+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null,
+    "demo_id": "worknet-cargar-demo-negociacion-interactiva"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "2eb5da13909248e1973172f92b4c7cf5",
+    "conversacion_id": "aedeb4d211824f899a5c50ffc535c8dc",
+    "remitente_id": 12,
+    "texto": "Hola, quisiera revisar una luminaria y un tomacorriente. ¿Podemos acordar el alcance y el precio por este chat?",
+    "fecha": "2026-12-01T04:07:49+00:00"
   }
 ]
