@@ -15,7 +15,12 @@ from contratos.contrato_gestion import (
     ConflictoEstadoError,
     fn_generar_informe_chat,
 )
-from mensajes import consultar_conversaciones_demo
+from mensajes import (
+    aceptar_propuesta,
+    consultar_conversaciones_demo,
+    enviar_propuesta,
+    iniciar_conversacion_demo,
+)
 from resenas import fn_consultar_resenas_especialista
 from cuentas.cuenta_gestion import fn_crear_cuenta
 
@@ -87,7 +92,7 @@ class CargarDemoTests(unittest.TestCase):
 
     def conversaciones_demo(self):
         return consultar_conversaciones_demo(
-            [servicio["demo_id"] for servicio in cargar_demo.SERVICIOS_CHAT_DEMO]
+            cargar_demo.IDS_CONVERSACIONES_DEMO
         )
 
     def test_crea_servicios_chat_y_conserva_ocho_resenas_con_promedio_45(self):
@@ -99,7 +104,7 @@ class CargarDemoTests(unittest.TestCase):
             if contrato.origen == "chat"
         ]
         resenas = self.resenas_guardadas()
-        self.assertEqual(len(self.cuentas_guardadas()), 2)
+        self.assertEqual(len(self.cuentas_guardadas()), 4)
         self.assertEqual(len(servicios_chat), 2)
         self.assertCountEqual(
             [contrato.estado for contrato in servicios_chat],
@@ -143,9 +148,18 @@ class CargarDemoTests(unittest.TestCase):
             / len(resenas_perfil),
             4.5,
         )
+        especialista_interactivo_id = cargar_demo._id_especialista_demo(
+            cargar_demo.fn_consultar_cuenta_por_email(
+                cargar_demo.PROFESIONAL_INTERACTIVO["email"]
+            )
+        )
+        perfil_interactivo = cliente_web.get(
+            f"/api/especialistas/{especialista_interactivo_id}/perfil"
+        )
+        self.assertEqual(perfil_interactivo.status_code, 200)
 
         conversaciones = self.conversaciones_demo()
-        self.assertEqual(len(conversaciones), 2)
+        self.assertEqual(len(conversaciones), 3)
         registros = almacenamiento.cargar("mensajes")
         for conversacion in conversaciones:
             guardada = next(
@@ -153,13 +167,34 @@ class CargarDemoTests(unittest.TestCase):
                 for registro in registros
                 if registro.get("conversacion_id") == conversacion["id"]
             )
-            self.assertEqual(len(guardada["propuestas"]), 1)
-            self.assertEqual(guardada["propuestas"][0]["estado"], "aceptada")
+            if conversacion["demo_id"] == (
+                cargar_demo.CONVERSACION_INTERACTIVA_DEMO["demo_id"]
+            ):
+                self.assertEqual(guardada.get("propuestas", []), [])
+                cuenta_cliente = cargar_demo.fn_consultar_cuenta_por_email(
+                    cargar_demo.CLIENTE_INTERACTIVO["email"]
+                )
+                self.assertTrue(any(
+                    mensaje.get("remitente_id") == cuenta_cliente.id
+                    and mensaje.get("tipo") == "mensaje"
+                    for mensaje in registros
+                    if mensaje.get("conversacion_id") == conversacion["id"]
+                ))
+            else:
+                self.assertEqual(len(guardada["propuestas"]), 1)
+                self.assertEqual(
+                    guardada["propuestas"][0]["estado"],
+                    "aceptada",
+                )
         for dato in (
             cargar_demo.PROFESIONAL["email"],
             cargar_demo.CLIENTE["email"],
             cargar_demo.PROFESIONAL["profile"]["name"],
             cargar_demo.CLIENTE["profile"]["name"],
+            cargar_demo.PROFESIONAL_INTERACTIVO["email"],
+            cargar_demo.CLIENTE_INTERACTIVO["email"],
+            cargar_demo.PROFESIONAL_INTERACTIVO["profile"]["name"],
+            cargar_demo.CLIENTE_INTERACTIVO["profile"]["name"],
             *self.contrasenas_usadas,
         ):
             self.assertNotIn(dato, salida)
@@ -182,7 +217,7 @@ class CargarDemoTests(unittest.TestCase):
             sum(contrato.informe is not None for contrato in servicios_chat),
             1,
         )
-        self.assertEqual(len(conversaciones), 2)
+        self.assertEqual(len(conversaciones), 3)
         registros = almacenamiento.cargar("mensajes")
         for conversacion in conversaciones:
             guardada = next(
@@ -190,18 +225,78 @@ class CargarDemoTests(unittest.TestCase):
                 for registro in registros
                 if registro.get("conversacion_id") == conversacion["id"]
             )
-            self.assertEqual(len(guardada["propuestas"]), 1)
+            propuestas_esperadas = (
+                0
+                if conversacion["demo_id"]
+                == cargar_demo.CONVERSACION_INTERACTIVA_DEMO["demo_id"]
+                else 1
+            )
+            self.assertEqual(
+                len(guardada.get("propuestas", [])),
+                propuestas_esperadas,
+            )
 
     def test_reinicio_solo_retira_las_conversaciones_y_servicios_demo(self):
         self.cargar()
         conversaciones_anteriores = {
             conversacion["id"] for conversacion in self.conversaciones_demo()
         }
+        conversacion_interactiva = next(
+            conversacion
+            for conversacion in self.conversaciones_demo()
+            if conversacion["demo_id"]
+            == cargar_demo.CONVERSACION_INTERACTIVA_DEMO["demo_id"]
+        )
+        cuenta_cliente_interactivo = cargar_demo.fn_consultar_cuenta_por_email(
+            cargar_demo.CLIENTE_INTERACTIVO["email"]
+        )
+        cuenta_profesional_interactivo = (
+            cargar_demo.fn_consultar_cuenta_por_email(
+                cargar_demo.PROFESIONAL_INTERACTIVO["email"]
+            )
+        )
+        conversacion_detallada = iniciar_conversacion_demo(
+            cuenta_cliente_interactivo.id,
+            cargar_demo._id_especialista_demo(cuenta_profesional_interactivo),
+            cargar_demo.CONVERSACION_INTERACTIVA_DEMO["demo_id"],
+        )
+        self.assertFalse(conversacion_detallada["es_demo"])
+        propuesta = enviar_propuesta(
+            cuenta_profesional_interactivo.id,
+            conversacion_interactiva["id"],
+            {
+                campo: cargar_demo.SERVICIOS_CHAT_DEMO[0][campo]
+                for campo in (
+                    "servicio",
+                    "alcance",
+                    "precio",
+                    "fecha",
+                    "lugar",
+                    "condiciones",
+                )
+            },
+        )["propuesta_actual"]
+        propuesta_interactiva_id = propuesta["id"]
+        self.assertEqual(conversacion_detallada["id"], conversacion_interactiva["id"])
+        aceptar_propuesta(
+            cuenta_cliente_interactivo.id,
+            conversacion_interactiva["id"],
+            propuesta_interactiva_id,
+        )
         unrelated = fn_crear_contrato(
             "Cliente ajeno",
             "Especialista ajeno",
             "Servicio ajeno",
             50000,
+        )
+        cuenta_ajena = fn_crear_cuenta(
+            "cuenta.ajena.demo@example.com",
+            secrets.token_urlsafe(20),
+            {
+                "accountType": "client",
+                "name": "Cuenta ajena de prueba",
+                "city": "Popayán, Cauca",
+            },
         )
         registros = almacenamiento.cargar("mensajes")
         registros.extend([
@@ -228,7 +323,7 @@ class CargarDemoTests(unittest.TestCase):
             if contrato.origen == "chat"
             and contrato.conversacion_id in conversaciones_anteriores
         ]
-        self.assertEqual(len(servicios_chat_anteriores), 2)
+        self.assertEqual(len(servicios_chat_anteriores), 3)
         self.assertTrue(all(
             contrato.estado == "eliminado" and contrato.informe is None
             for contrato in servicios_chat_anteriores
@@ -239,13 +334,27 @@ class CargarDemoTests(unittest.TestCase):
         )
         self.assertEqual(len(self.servicios_activos()), 11)
         self.assertEqual(len(self.resenas_guardadas()), 8)
-        self.assertEqual(len(self.cuentas_guardadas()), 2)
+        self.assertEqual(len(self.cuentas_guardadas()), 5)
         conversaciones_nuevas = {
             conversacion["id"] for conversacion in self.conversaciones_demo()
         }
-        self.assertEqual(len(conversaciones_nuevas), 2)
+        self.assertEqual(len(conversaciones_nuevas), 3)
         self.assertTrue(conversaciones_nuevas.isdisjoint(conversaciones_anteriores))
         registros_nuevos = almacenamiento.cargar("mensajes")
+        self.assertFalse(any(
+            propuesta_guardada.get("id") == propuesta_interactiva_id
+            for registro in registros_nuevos
+            if registro.get("tipo") == "conversacion"
+            for propuesta_guardada in registro.get("propuestas", [])
+        ))
+        self.assertFalse(any(
+            registro.get("conversacion_id") == conversacion_interactiva["id"]
+            for registro in registros_nuevos
+        ))
+        cuenta_ajena_recuperada = cargar_demo.fn_consultar_cuenta_por_email(
+            "cuenta.ajena.demo@example.com"
+        )
+        self.assertEqual(cuenta_ajena_recuperada.id, cuenta_ajena.id)
         self.assertTrue(any(
             registro.get("conversacion_id") == "chat-ajeno"
             for registro in registros_nuevos
@@ -259,6 +368,10 @@ class CargarDemoTests(unittest.TestCase):
             cargar_demo.CLIENTE["email"],
             cargar_demo.PROFESIONAL["profile"]["name"],
             cargar_demo.CLIENTE["profile"]["name"],
+            cargar_demo.PROFESIONAL_INTERACTIVO["email"],
+            cargar_demo.CLIENTE_INTERACTIVO["email"],
+            cargar_demo.PROFESIONAL_INTERACTIVO["profile"]["name"],
+            cargar_demo.CLIENTE_INTERACTIVO["profile"]["name"],
             *self.contrasenas_usadas,
         ):
             self.assertNotIn(dato, salida)
@@ -296,6 +409,25 @@ class CargarDemoTests(unittest.TestCase):
             respuesta = sesion.post(
                 "/api/sessions",
                 json={"email": correo, "password": contrasena},
+            )
+            self.assertEqual(respuesta.status_code, 200)
+            self.assertEqual(respuesta.get_json()["accountType"], tipo)
+
+        for datos, tipo in (
+            (cargar_demo.CLIENTE_INTERACTIVO, "client"),
+            (cargar_demo.PROFESIONAL_INTERACTIVO, "specialist"),
+        ):
+            sesion_demo = aplicacion.test_client()
+            respuesta = sesion_demo.post(
+                "/api/sessions",
+                json={
+                    "email": datos["email"],
+                    "password": self.contrasenas_por_tipo[
+                        "cliente interactivo"
+                        if tipo == "client"
+                        else "especialista interactivo"
+                    ],
+                },
             )
             self.assertEqual(respuesta.status_code, 200)
             self.assertEqual(respuesta.get_json()["accountType"], tipo)

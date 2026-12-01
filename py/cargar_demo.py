@@ -152,6 +152,119 @@ CLIENTE = {
     },
 }
 
+PROFESIONAL_INTERACTIVO = {
+    "email": "especialista.interactivo.demo@example.com",
+    "profile": {
+        "accountType": "specialist",
+        "name": "Dario Solano Demo",
+        "profession": "Electricista residencial",
+        "city": "Popayán, Cauca",
+        "university": "SENA, Regional Cauca",
+        "photoUrl": "/profile-photos/demo-interactivo-especialista.png",
+        "coverEyebrow": "Electricidad residencial en Popayán",
+        "coverTitle": "Acuerdos claros para instalaciones seguras",
+        "about": [
+            "Soy electricista residencial y atiendo hogares de Popayán con "
+            "explicaciones claras antes de iniciar. Reviso luminarias, "
+            "tomacorrientes e interruptores, y coordino cada visita con "
+            "alcance y precio acordados."
+        ],
+        "interests": [
+            "Instalación de luminarias",
+            "Revisión de tomacorrientes",
+            "Mantenimiento preventivo",
+        ],
+        "education": [
+            {
+                "program": "Técnico en instalaciones eléctricas residenciales",
+                "institution": "SENA, Regional Cauca",
+                "place": "Popayán, Cauca",
+            }
+        ],
+        "experience": [
+            {
+                "role": "Electricista residencial independiente",
+                "company": "Servicios eléctricos independientes",
+                "period": "2022–actualidad",
+                "description": (
+                    "Instalación y revisión de puntos eléctricos en viviendas, "
+                    "con verificación del funcionamiento al finalizar."
+                ),
+            }
+        ],
+        "activity": [],
+        "punctuality": {"onTime": 0, "total": 0},
+        "hasUnreadMessages": False,
+        "shareUrl": "",
+    },
+}
+
+CLIENTE_INTERACTIVO = {
+    "email": "cliente.interactivo.demo@example.com",
+    "profile": {
+        "accountType": "client",
+        "name": "Celia Monteverde Demo",
+        "profession": "Diseñadora independiente",
+        "city": "Popayán, Cauca",
+        "university": "Universidad del Cauca",
+        "photoUrl": "/profile-photos/demo-interactivo-cliente.png",
+        "coverEyebrow": "Cliente de demostración",
+        "coverTitle": "Coordinación clara para mejorar el hogar",
+        "about": [
+            "Trabajo como diseñadora independiente en Popayán y valoro "
+            "conversar el alcance antes de acordar un servicio. Me gusta "
+            "coordinar horarios con tiempo y dejar claros los detalles de "
+            "cada visita."
+        ],
+        "interests": [
+            "Mantenimiento del hogar",
+            "Iluminación interior",
+            "Instalaciones seguras",
+        ],
+        "education": [
+            {
+                "program": "Diseño de interiores",
+                "institution": "Universidad del Cauca",
+                "place": "Popayán, Cauca",
+            }
+        ],
+        "experience": [
+            {
+                "role": "Diseñadora independiente",
+                "company": "Proyectos residenciales",
+                "period": "2022–actualidad",
+                "description": (
+                    "Acompañamiento en propuestas de distribución e "
+                    "iluminación para espacios residenciales."
+                ),
+            }
+        ],
+        "activity": [],
+        "punctuality": {"onTime": 0, "total": 0},
+        "hasUnreadMessages": False,
+        "shareUrl": "",
+    },
+}
+
+CONVERSACION_INTERACTIVA_DEMO = {
+    "demo_id": "worknet-cargar-demo-negociacion-interactiva",
+    "mensaje": (
+        "Hola, quisiera revisar una luminaria y un tomacorriente. "
+        "¿Podemos acordar el alcance y el precio por este chat?"
+    ),
+}
+
+CUENTAS_DEMO = (
+    ("profesional", PROFESIONAL, "especialista"),
+    ("cliente", CLIENTE, "cliente"),
+    (
+        "profesional_interactivo",
+        PROFESIONAL_INTERACTIVO,
+        "especialista interactivo",
+    ),
+    ("cliente_interactivo", CLIENTE_INTERACTIVO, "cliente interactivo"),
+)
+
 AVATAR_SIZE = 512
 AVATAR_FONDO = "#e3f4fc"
 AVATAR_AZUL = "#2463eb"
@@ -263,6 +376,10 @@ SERVICIOS_CHAT_DEMO = (
         "estado": "completado",
     },
 )
+
+IDS_CONVERSACIONES_DEMO = tuple(
+    servicio["demo_id"] for servicio in SERVICIOS_CHAT_DEMO
+) + (CONVERSACION_INTERACTIVA_DEMO["demo_id"],)
 
 
 def _rgb(color):
@@ -435,7 +552,8 @@ def _es_contrato_demo(contrato, especialista_id=None):
     )
 
 
-def _reiniciar_datos_demo(cuenta_profesional, cuenta_cliente):
+def _reiniciar_datos_demo(cuentas_demo):
+    cuenta_profesional = cuentas_demo["profesional"]
     especialista_id = (
         _id_especialista_demo(cuenta_profesional)
         if cuenta_profesional is not None
@@ -447,7 +565,7 @@ def _reiniciar_datos_demo(cuenta_profesional, cuenta_cliente):
         if _es_contrato_demo(contrato, especialista_id)
     ]
     conversaciones_demo = consultar_conversaciones_demo(
-        [servicio["demo_id"] for servicio in SERVICIOS_CHAT_DEMO]
+        IDS_CONVERSACIONES_DEMO
     )
     ids_conversacion = {conversacion["id"] for conversacion in conversaciones_demo}
     servicios_chat_demo = [
@@ -485,7 +603,7 @@ def _reiniciar_datos_demo(cuenta_profesional, cuenta_cliente):
         )
 
     conversaciones_eliminadas = eliminar_conversaciones_demo(
-        [servicio["demo_id"] for servicio in SERVICIOS_CHAT_DEMO]
+        IDS_CONVERSACIONES_DEMO
     )
     if conversaciones_eliminadas:
         print(
@@ -493,10 +611,10 @@ def _reiniciar_datos_demo(cuenta_profesional, cuenta_cliente):
             f"{conversaciones_eliminadas}."
         )
 
-    for cuenta in (cuenta_profesional, cuenta_cliente):
+    for cuenta in cuentas_demo.values():
         if cuenta is not None:
             fn_eliminar_cuenta(cuenta.id)
-    if cuenta_profesional is not None or cuenta_cliente is not None:
+    if any(cuenta is not None for cuenta in cuentas_demo.values()):
         print("Cuentas demo anteriores: eliminadas.")
 
 
@@ -754,40 +872,67 @@ def _asegurar_servicio_chat_demo(
     return servicio
 
 
-def cargar_demo(reiniciar=False):
-    cuenta_profesional = fn_consultar_cuenta_por_email(PROFESIONAL["email"])
-    cuenta_cliente = fn_consultar_cuenta_por_email(CLIENTE["email"])
-    _validar_cuenta_demo(cuenta_profesional, PROFESIONAL["profile"])
-    _validar_cuenta_demo(cuenta_cliente, CLIENTE["profile"])
+def _asegurar_conversacion_interactiva_demo(
+    cuenta_profesional,
+    cuenta_cliente,
+    especialista_id,
+):
+    conversacion = iniciar_conversacion_demo(
+        cuenta_cliente.id,
+        especialista_id,
+        CONVERSACION_INTERACTIVA_DEMO["demo_id"],
+    )
+    if not any(
+        mensaje.get("de") == "yo" and mensaje.get("tipo") == "mensaje"
+        for mensaje in conversacion["mensajes"]
+    ):
+        enviar_mensaje(
+            cuenta_cliente.id,
+            conversacion["id"],
+            CONVERSACION_INTERACTIVA_DEMO["mensaje"],
+        )
+    if conversacion.get("es_demo"):
+        raise ValueError(
+            "La conversación interactiva debe estar vinculada a dos cuentas."
+        )
+    print("Conversación demo interactiva: lista para negociar.")
+    return conversacion
 
+
+def cargar_demo(reiniciar=False):
+    cuentas_demo = {}
     contrasenas = {}
-    if reiniciar or cuenta_profesional is None:
-        contrasenas[PROFESIONAL["email"]] = _pedir_contrasena("especialista")
-    if reiniciar or cuenta_cliente is None:
-        contrasenas[CLIENTE["email"]] = _pedir_contrasena("cliente")
+    for clave, datos, tipo in CUENTAS_DEMO:
+        cuenta = fn_consultar_cuenta_por_email(datos["email"])
+        _validar_cuenta_demo(cuenta, datos["profile"])
+        cuentas_demo[clave] = cuenta
+        if reiniciar or cuenta is None:
+            contrasenas[datos["email"]] = _pedir_contrasena(tipo)
 
     if reiniciar:
-        for datos, cuenta in (
-            (PROFESIONAL, cuenta_profesional),
-            (CLIENTE, cuenta_cliente),
-        ):
+        for clave, datos, _ in CUENTAS_DEMO:
+            cuenta = cuentas_demo[clave]
             if cuenta and _foto_perfil_existe(
                 cuenta.perfil.get("photoUrl", "")
             ):
                 datos["profile"]["photoUrl"] = cuenta.perfil["photoUrl"]
-        _reiniciar_datos_demo(cuenta_profesional, cuenta_cliente)
-        cuenta_profesional = None
-        cuenta_cliente = None
+        _reiniciar_datos_demo(cuentas_demo)
+        cuentas_demo = dict.fromkeys(cuentas_demo)
 
-    cuenta_profesional = _guardar_cuenta_demo(
-        PROFESIONAL,
-        contrasenas.get(PROFESIONAL["email"]),
-    )
-    cuenta_cliente = _guardar_cuenta_demo(
-        CLIENTE,
-        contrasenas.get(CLIENTE["email"]),
-    )
+    for clave, datos, _ in CUENTAS_DEMO:
+        cuentas_demo[clave] = _guardar_cuenta_demo(
+            datos,
+            contrasenas.get(datos["email"]),
+        )
+
+    cuenta_profesional = cuentas_demo["profesional"]
+    cuenta_cliente = cuentas_demo["cliente"]
+    cuenta_profesional_interactivo = cuentas_demo["profesional_interactivo"]
+    cuenta_cliente_interactivo = cuentas_demo["cliente_interactivo"]
     especialista_id = _id_especialista_demo(cuenta_profesional)
+    especialista_interactivo_id = _id_especialista_demo(
+        cuenta_profesional_interactivo
+    )
 
     for (
         cliente,
@@ -815,9 +960,15 @@ def cargar_demo(reiniciar=False):
             especialista_id,
         )
 
+    _asegurar_conversacion_interactiva_demo(
+        cuenta_profesional_interactivo,
+        cuenta_cliente_interactivo,
+        especialista_interactivo_id,
+    )
+
     print(
-        "Carga demo terminada: 2 cuentas, 8 reseñas y 2 servicios "
-        "negociados por chat."
+        "Carga demo terminada: 4 cuentas, 8 reseñas, 2 servicios negociados "
+        "y 1 conversación interactiva."
     )
 
 

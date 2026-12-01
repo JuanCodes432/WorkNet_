@@ -58,27 +58,32 @@ correspondientes están vacíos.
 ### Cuentas de demostración
 
 Desde la raíz del repositorio, ejecuta `python py\cargar_demo.py` para crear o
-actualizar las dos cuentas demo, sus ocho reseñas y dos servicios acordados en
-el chat: uno pendiente y otro completado con informe HTML. La segunda ejecución
-es idempotente y no duplica servicios, propuestas, informes ni reseñas.
+actualizar cuatro cuentas demo: una pareja con ocho reseñas y dos servicios
+acordados en el chat (uno pendiente y otro completado con informe HTML), y una
+pareja interactiva con una conversación lista para negociar. La segunda
+ejecución es idempotente y no duplica cuentas, servicios, propuestas, informes
+ni reseñas.
 
 Usa `python py\cargar_demo.py --reiniciar` para retirar y volver a crear los
-datos demo. Se eliminan las conversaciones y propuestas identificadas como
-creadas por el cargador; sus servicios chat quedan retirados y sin informe, y
-se retiran las ocho reseñas y las cuentas demo. Los demás chats, contratos y
-reseñas se conservan. Al crear cuentas o reiniciar, el script solicita las
-contraseñas en una terminal interactiva, las oculta al escribirlas y no las
-imprime.
+datos demo. Se eliminan las tres conversaciones identificadas como creadas por
+el cargador y sus mensajes y propuestas; sus servicios chat quedan retirados y
+sin informe. También se retiran las ocho reseñas y las cuatro cuentas demo. Los
+demás chats, contratos, cuentas y reseñas se conservan. Al crear cuentas o
+reiniciar, el script solicita las contraseñas en una terminal interactiva, las
+oculta al escribirlas y no las imprime.
 
-Estas cuentas, sus contratos y sus reseñas son únicamente de demostración y no representan servicios reales.
+Estas cuentas, sus conversaciones, servicios y reseñas son únicamente de
+demostración y no representan personas ni servicios reales. La pareja
+interactiva está vinculada a cuentas de demostración, no a usuarios externos.
 
 ### Pruebas manuales del flujo de servicios
 
-1. Inicia sesión con la cuenta cliente en una ventana y con la cuenta especialista
-   en otra.
-2. Desde el cliente, inicia un chat y envía un mensaje. Como especialista, envía
-   una propuesta con todos sus términos; como cliente, acéptala o contraoferta.
-   Comprueba que solo se pueda responder a la propuesta vigente.
+1. Inicia sesión con el cliente y especialista de la pareja interactiva en dos
+   ventanas. Abre Mensajes: el chat de demostración ya incluye el primer
+   mensaje del cliente.
+2. Como especialista, envía una propuesta con todos sus términos; como cliente,
+   acéptala o contraoferta. Comprueba que solo se pueda responder a la propuesta
+   vigente y que la negociación aparezca en el hilo.
 3. Comprueba que el servicio aparezca como pendiente en ambos historiales y que
    solo el especialista pueda marcarlo como completado. Intenta completarlo con
    la cuenta cliente y consultar el informe con una tercera cuenta; ambas
@@ -93,7 +98,8 @@ Estas cuentas, sus contratos y sus reseñas son únicamente de demostración y n
    servicio, y revisa el resumen público.
 6. Ejecuta `python -m unittest` desde `py\`. Ejecuta dos veces
    `python py\cargar_demo.py` y comprueba que sigan existiendo ocho reseñas con
-   promedio 4,5 y solo dos servicios de chat demo. Finalmente prueba
+   promedio 4,5, dos servicios de chat demo y una conversación interactiva.
+   Finalmente prueba
    `python py\cargar_demo.py --reiniciar` y confirma que se regeneren los datos
    demo sin retirar otros datos.
 
