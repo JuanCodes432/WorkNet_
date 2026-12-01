@@ -102,7 +102,7 @@ body.wn-sidebar-open {
   height: 100%;
   margin: 0;
   object-fit: cover;
-  object-position: center;
+  object-position: center 35%;
 }
 
 .wn-shell__profile {

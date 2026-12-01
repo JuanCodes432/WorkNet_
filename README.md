@@ -163,7 +163,9 @@ agrupadas en subcarpetas con el mismo nombre en cada tipo de archivo.
 
 - `GET /api/especialistas`: lista los perfiles disponibles.
 - `GET /api/especialistas/match?q=<solicitud>`: ordena los perfiles segun la
-  solicitud escrita en el buscador de inicio.
+  solicitud escrita en el buscador de inicio. Reconoce descripciones de tareas,
+  sinónimos de plomería, electricidad y tecnología, consultas generales del
+  hogar y solicitudes amplias para mostrar todos los perfiles disponibles.
 - `GET /api/especialistas/<id>/perfil`: consulta el perfil profesional público
   que se abre desde cada resultado de búsqueda.
 

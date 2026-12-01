@@ -236,6 +236,9 @@ function specialistCard(s) {
   const profileUrl = `/Perfil%20Profesional/Perfil_Profesional.html?especialista_id=${encodeURIComponent(s.id)}`;
   const messageUrl = `/mensajes?especialista_id=${encodeURIComponent(s.id)}`;
   const photo = safeUrl(s.photoUrl);
+  const uploadedPhotoClass = photo.startsWith('/profile-photos/')
+    ? 'is-user-photo'
+    : '';
   const badge = s.badge
     ? `<span class="badge-near">${icon('map-pin')}${esc(s.badge)}</span>`
     : '';
@@ -256,7 +259,7 @@ function specialistCard(s) {
   return `
     <article class="card" data-id="${esc(s.id)}">
       <a class="card__media" href="${esc(profileUrl)}" aria-label="Ver el perfil profesional de ${esc(s.name)}">
-        ${photo ? `<img src="${esc(photo)}" alt="${esc(s.name)}, ${esc(s.profession)}" loading="lazy">` : ''}
+        ${photo ? `<img class="${uploadedPhotoClass}" src="${esc(photo)}" alt="${esc(s.name)}, ${esc(s.profession)}" loading="lazy">` : ''}
         ${badge}
       </a>
       <div class="card__body">

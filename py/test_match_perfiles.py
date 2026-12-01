@@ -63,6 +63,39 @@ class BuscarPerfilesTests(unittest.TestCase):
 
         self.assertEqual(resultados[0]["profesion"], "Electricista")
 
+    def test_solicitud_especifica_con_sinonimos_recomienda_el_oficio_correcto(self):
+        casos = (
+            ("El lavaplatos está tapado", "Plomero"),
+            ("El breaker se dispara y se va la energía", "Electricista"),
+            ("Mi portátil está lento y necesito arreglarlo", "Ingeniero de sistemas"),
+        )
+        for solicitud, profesion in casos:
+            with self.subTest(solicitud=solicitud):
+                resultados = buscar_perfiles(solicitud, self.perfiles)
+                self.assertEqual(resultados[0]["profesion"], profesion)
+
+    def test_solicitud_vaga_de_hogar_devuelve_oficios_del_hogar(self):
+        resultados = buscar_perfiles(
+            "Necesito ayuda con un arreglo en casa",
+            self.perfiles,
+        )
+
+        self.assertEqual(
+            {perfil["nombre"] for perfil in resultados},
+            {"Carlos", "Ana", "Elena"},
+        )
+
+    def test_solicitud_general_devuelve_todos_los_perfiles(self):
+        resultados = buscar_perfiles(
+            "Busco un profesional para resolver un problema",
+            self.perfiles,
+        )
+
+        self.assertEqual(
+            {perfil["nombre"] for perfil in resultados},
+            {"Carlos", "Ana", "Elena", "David"},
+        )
+
     def test_solicitud_sin_coincidencias_no_recomienda_perfiles(self):
         resultados = buscar_perfiles("Receta de cocina", self.perfiles)
 

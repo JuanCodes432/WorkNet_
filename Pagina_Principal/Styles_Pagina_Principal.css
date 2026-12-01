@@ -336,7 +336,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card__media {
   position: relative;
   display: block;
-  height: 146px;
+  height: 180px;
   overflow: hidden;
   background: linear-gradient(135deg, var(--azul-claro) 0%, var(--azul-claro) 60%, var(--fondo) 100%);
 }
@@ -346,6 +346,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 35%;
+}
+.card__media img.is-user-photo {
+  padding: 10px 24px;
+  border-radius: 20px;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 8px 14px rgba(31, 52, 73, 0.18));
 }
 .card__media img.is-broken { display: none; }
 
