@@ -81,7 +81,6 @@
   const serviciosActivo = seccion === "Historial de servicios" ? 'aria-current="page"' : "";
   const perfilActivo = esPerfil && !esPerfilPublico ? 'aria-current="page"' : "";
   const recibosActivo = seccion === "Historial de recibos" ? 'aria-current="page"' : "";
-  const reciboActivo = seccion === "Generar recibo" ? 'aria-current="page"' : "";
   const shell = document.createElement("div");
   shell.className = "wn-shell";
   shell.innerHTML = `
@@ -112,9 +111,6 @@
           </a>
           <a class="wn-shell__nav-link" href="/historial-contratos" data-worknet-session hidden ${recibosActivo}>
             <svg aria-hidden="true"><use href="#i-file-text"/></svg><span>Historial de recibos</span>
-          </a>
-          <a class="wn-shell__nav-link" href="/generar-recibo" data-worknet-session hidden ${reciboActivo}>
-            <svg aria-hidden="true"><use href="#i-file-text"/></svg><span>Generar recibo</span>
           </a>
         </div>
       </nav>

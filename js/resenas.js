@@ -579,6 +579,10 @@ async function iniciarResenas() {
       cargarResenas(),
       cargarContratosDisponibles(),
     ]);
+    if (window.location.hash === "#form-resena" && !formularioResena.hidden) {
+      formularioResena.scrollIntoView({ behavior: "smooth", block: "start" });
+      selectorContrato.focus({ preventScroll: true });
+    }
   } catch (error) {
     console.error("No se pudieron cargar las reseñas:", error);
     mostrarErrorLista(error.message, iniciarResenas);

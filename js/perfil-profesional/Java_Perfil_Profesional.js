@@ -100,6 +100,7 @@ const state = {
   city: CONFIG.DEFAULT_CITY,
   profile: FALLBACK.profile,
   authenticated: false,
+  accountType: 'guest',
   authMode: 'login',
 };
 let reviewLoadId = 0;
@@ -257,8 +258,18 @@ function renderProfile(profile) {
 
   $('#tab-reviews').hidden = !hasSpecialistProfile;
   $('#all-profile-reviews').hidden = !hasSpecialistProfile;
+  $('#profile-review-cta').hidden =
+    !hasSpecialistProfile || state.accountType === 'specialist';
   if (hasSpecialistProfile) {
-    $('#all-profile-reviews').href = `/resenas?especialista_id=${specialistId}`;
+    const urlResenas = `/resenas?especialista_id=${specialistId}`;
+    $('#all-profile-reviews').href = urlResenas;
+    $('#all-profile-reviews').textContent = state.accountType === 'client'
+      ? 'Ver reseñas y editar las mías'
+      : 'Ver todas las reseñas';
+    $('#profile-review-cta').href = `${urlResenas}#form-resena`;
+    $('#profile-review-cta').textContent = state.accountType === 'client'
+      ? 'Dejar una reseña'
+      : 'Inicia sesión para dejar una reseña';
     cargarResenasPerfil(specialistId);
   } else {
     reviewLoadId += 1;
@@ -815,14 +826,22 @@ async function cargarPerfilPublico(id) {
     return;
   }
 
-  const [profileResult, citiesResult] = await Promise.all([
+  const [profileResult, citiesResult, viewerResult] = await Promise.all([
     Api.getSpecialistProfile(specialistId)
       .then((profile) => ({ profile }))
       .catch((error) => ({ error })),
     Api.getCities()
       .then((cities) => ({ cities }))
       .catch((error) => ({ error })),
+    Api.getProfile()
+      .then((profile) => ({ profile }))
+      .catch((error) => ({ error })),
   ]);
+  state.accountType = viewerResult.profile?.accountType || 'guest';
+  state.authenticated = Boolean(viewerResult.profile);
+  if (viewerResult.error && viewerResult.error.message !== 'HTTP 401') {
+    console.error('[Worknet] No se pudo comprobar la cuenta actual:', viewerResult.error);
+  }
   const cities = citiesResult.cities || FALLBACK.cities;
   if (citiesResult.error) {
     console.error('[Worknet] No se pudieron cargar las ciudades:', citiesResult.error);
@@ -885,11 +904,13 @@ async function init() {
   renderCities(cities);
   if (profileResult.profile) {
     state.authenticated = true;
+    state.accountType = profileResult.profile.accountType || 'client';
     if (!readStoredCity() && profileResult.profile.city) state.city = profileResult.profile.city;
     renderCities(cities);
     renderProfile(profileResult.profile);
   } else {
     state.authenticated = false;
+    state.accountType = 'guest';
     if (profileResult.error.message === 'HTTP 401') {
       clearSessionHint();
       window.location.assign('/Perfil%20Profesional/Iniciar_Sesion.html');

@@ -585,6 +585,8 @@ body[data-public-profile="true"] .profile-back-link {
 .card__head h2 { font-size: 17px; }
 .reviews-summary { margin-left: auto; color: var(--muted); font-size: 12px; }
 .profile-reviews { display: flex; flex-direction: column; gap: 14px; }
+.profile-review-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.profile-review-help { color: var(--muted); font-size: 12px; line-height: 1.5; }
 .profile-review {
   display: flex;
   flex-direction: column;
