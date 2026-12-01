@@ -125,6 +125,10 @@
       mostrarAnuncio(contenedor, servicio);
       return;
     }
+    if (normalizar(valor)) {
+      mostrarAnuncio(contenedor, "");
+      return;
+    }
     mostrarAnuncio(
       contenedor,
       usarServicioGuardado ? servicioGuardado() : "",

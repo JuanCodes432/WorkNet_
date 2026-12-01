@@ -77,7 +77,7 @@
   display: block;
   width: 100%;
   max-width: var(--ancho-publicidad-imagen);
-  max-height: var(--alto-publicidad);
+  max-height: var(--alto-imagen-publicidad);
   justify-self: end;
   object-fit: contain;
 }
@@ -98,6 +98,7 @@
   }
 
   .publicidad {
+    min-height: var(--alto-publicidad-movil);
     gap: var(--espacio-2);
     padding: var(--espacio-3);
   }
