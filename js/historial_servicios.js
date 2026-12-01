@@ -7,6 +7,11 @@
   const titulo = document.getElementById("services-title");
   const introduccion = document.getElementById("services-intro");
   const enlaceNuevo = document.getElementById("new-service");
+  const feedback = document.getElementById("service-feedback");
+  const dialogoConfirmacion = document.getElementById("service-confirmation");
+  const mensajeConfirmacion = document.getElementById(
+    "service-confirmation-message",
+  );
   const etiquetasEstado = {
     pendiente: "Pendiente",
     activo: "Activo",
@@ -33,6 +38,25 @@
       currency: "COP",
       maximumFractionDigits: 0,
     }).format(precio);
+  }
+
+  function confirmarAccion(texto) {
+    mensajeConfirmacion.textContent = texto;
+    dialogoConfirmacion.returnValue = "";
+    return new Promise(resolve => {
+      dialogoConfirmacion.addEventListener("close", () => {
+        resolve(dialogoConfirmacion.returnValue === "confirmar");
+      }, { once: true });
+      dialogoConfirmacion.showModal();
+    });
+  }
+
+  function mostrarFeedback(texto, esError = false) {
+    feedback.textContent = texto;
+    feedback.hidden = !texto;
+    feedback.classList.toggle("service-feedback--error", esError);
+    feedback.setAttribute("role", esError ? "alert" : "status");
+    feedback.setAttribute("aria-live", esError ? "assertive" : "polite");
   }
 
   function mostrarMensaje(texto, enlace, esError = false) {
@@ -91,7 +115,34 @@
       tarjeta.append(descripcion);
     }
 
-    if (servicio.mi_rol === "especialista" &&
+    if (servicio.origen === "chat") {
+      if (servicio.mi_rol === "especialista" && servicio.estado === "pendiente") {
+        const completar = document.createElement("button");
+        completar.type = "button";
+        completar.className = "service-action";
+        completar.textContent = "Marcar como completado";
+        completar.addEventListener("click", async () => {
+          if (await confirmarAccion(
+            "¿Confirmas que finalizaste el servicio acordado en el chat?",
+          )) {
+            actualizarServicio(
+              servicio,
+              { estado: "completado" },
+              completar,
+            );
+          }
+        });
+        tarjeta.append(completar);
+      }
+      if (servicio.estado === "completado") {
+        const informe = document.createElement("button");
+        informe.type = "button";
+        informe.className = "service-action service-action--secondary";
+        informe.textContent = "Descargar informe";
+        informe.addEventListener("click", () => descargarInforme(servicio, informe));
+        tarjeta.append(informe);
+      }
+    } else if (servicio.mi_rol === "especialista" &&
       ["pendiente", "activo"].includes(servicio.estado)) {
       agregarAccionesEspecialista(tarjeta, servicio);
     } else if (servicio.mi_rol === "cliente" &&
@@ -100,14 +151,18 @@
       cancelar.type = "button";
       cancelar.className = "service-action service-action--secondary";
       cancelar.textContent = "Cancelar servicio";
-      cancelar.addEventListener("click", () => {
-        if (window.confirm("¿Quieres cancelar este servicio?")) {
+      cancelar.addEventListener("click", async () => {
+        if (await confirmarAccion("¿Quieres cancelar este servicio?")) {
           actualizarServicio(servicio, { estado: "cancelado" }, cancelar);
         }
       });
       tarjeta.append(cancelar);
     }
-    if (servicio.mi_rol === "cliente" && servicio.estado === "completado") {
+    if (
+      servicio.origen !== "chat"
+      && servicio.mi_rol === "cliente"
+      && servicio.estado === "completado"
+    ) {
       const recibo = document.createElement("button");
       recibo.type = "button";
       recibo.className = "service-action service-action--secondary";
@@ -151,8 +206,8 @@
       rechazar.type = "button";
       rechazar.className = "service-action service-action--secondary";
       rechazar.textContent = "Rechazar solicitud";
-      rechazar.addEventListener("click", () => {
-        if (window.confirm("¿Quieres rechazar esta solicitud?")) {
+      rechazar.addEventListener("click", async () => {
+        if (await confirmarAccion("¿Quieres rechazar esta solicitud?")) {
           actualizarServicio(servicio, { estado: "rechazado" }, rechazar);
         }
       });
@@ -162,12 +217,12 @@
       completar.type = "button";
       completar.className = "service-action";
       completar.textContent = "Marcar servicio como completado";
-      completar.addEventListener("click", () => {
+      completar.addEventListener("click", async () => {
         if (!descripcion.value.trim()) {
           descripcion.reportValidity();
           return;
         }
-        if (window.confirm("¿Confirmas que el servicio fue completado?")) {
+        if (await confirmarAccion("¿Confirmas que el servicio fue completado?")) {
           actualizarServicio(servicio, {
             descripcion: descripcion.value.trim(),
             estado: "completado",
@@ -200,12 +255,64 @@
         actual.id === resultado.id ? resultado : actual
       ));
       mostrarServicios();
+      mostrarFeedback(resultado.estado === "completado"
+        ? "El servicio quedó marcado como completado."
+        : "Se actualizó el servicio.");
     } catch (error) {
       const mensaje = document.createElement("p");
       mensaje.className = "service-error";
       mensaje.setAttribute("role", "alert");
       mensaje.textContent = error.message;
       boton.closest(".service-card").append(mensaje);
+      mostrarFeedback(error.message, true);
+      boton.disabled = false;
+    }
+  }
+
+  async function descargarInforme(servicio, boton) {
+    boton.disabled = true;
+    const tarjeta = boton.closest(".service-card");
+    tarjeta.querySelector(".service-error")?.remove();
+    try {
+      const respuesta = await fetch(
+        `/api/me/contratos/${encodeURIComponent(servicio.id)}/informe`,
+        { headers: { Accept: "text/html" }, credentials: "same-origin" },
+      );
+      if (!respuesta.ok) {
+        let detalle = null;
+        try {
+          detalle = await respuesta.json();
+        } catch {
+          detalle = null;
+        }
+        throw new Error(
+          detalle?.error || `No se pudo descargar el informe (HTTP ${respuesta.status}).`,
+        );
+      }
+      if (!(respuesta.headers.get("Content-Type") || "").includes("text/html")) {
+        throw new Error("El servidor no devolvió un informe HTML válido.");
+      }
+
+      const archivo = await respuesta.blob();
+      const url = URL.createObjectURL(archivo);
+      const enlace = document.createElement("a");
+      enlace.href = url;
+      enlace.download = `informe-servicio-${servicio.id}.html`;
+      document.body.append(enlace);
+      enlace.click();
+      enlace.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      mostrarFeedback("El informe del servicio se descargó.");
+    } catch (error) {
+      const mensaje = document.createElement("p");
+      mensaje.className = "service-error";
+      mensaje.setAttribute("role", "alert");
+      mensaje.textContent = error instanceof Error
+        ? error.message
+        : "No se pudo descargar el informe.";
+      tarjeta.append(mensaje);
+      mostrarFeedback(mensaje.textContent, true);
+    } finally {
       boton.disabled = false;
     }
   }

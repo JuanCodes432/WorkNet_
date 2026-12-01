@@ -23,12 +23,26 @@
   const $enviar = $form.querySelector('[type="submit"]');
   const $verPerfil = document.getElementById("verPerfil");
   const $chatDemoNotice = document.getElementById("chatDemoNotice");
+  const $chat = document.querySelector(".chat");
   const $contratar = document.getElementById("contratarChat");
   const $acuerdoPrecio = document.getElementById("acuerdoPrecio");
   const $estadoPrecio = document.getElementById("estadoPrecio");
   const $formPrecio = document.getElementById("formPrecio");
   const $precioPropuesto = document.getElementById("precioPropuesto");
+  const $etiquetaPrecio = document.getElementById("etiquetaPrecio");
+  const $servicioPropuesto = document.getElementById("servicioPropuesto");
+  const $alcancePropuesto = document.getElementById("alcancePropuesto");
+  const $fechaPropuesta = document.getElementById("fechaPropuesta");
+  const $lugarPropuesta = document.getElementById("lugarPropuesta");
+  const $condicionesPropuesta = document.getElementById("condicionesPropuesta");
+  const $mensajeContraoferta = document.getElementById("mensajeContraoferta");
   const $aceptarPrecio = document.getElementById("aceptarPrecio");
+  const $camposEspecialista = Array.from(
+    $formPrecio.querySelectorAll("[data-solo-especialista]"),
+  );
+  const $camposCliente = Array.from(
+    $formPrecio.querySelectorAll("[data-solo-cliente]"),
+  );
   const $cuentaFoto = document.getElementById("cuentaFoto");
   const $cuentaNombre = document.getElementById("cuentaNombre");
   const $cuentaProfesion = document.getElementById("cuentaProfesion");
@@ -150,6 +164,8 @@
   function mostrarEstado(texto, esError = false) {
     $estado.textContent = texto;
     $estado.classList.toggle("mensaje-estado--error", esError);
+    $estado.setAttribute("role", esError ? "alert" : "status");
+    $estado.setAttribute("aria-live", esError ? "assertive" : "polite");
     $estado.hidden = !texto;
   }
 
@@ -264,6 +280,14 @@
   }
 
   function crearMensaje(mensaje, conversacion) {
+    if (
+      mensaje.tipo === "propuesta_servicio"
+      || mensaje.tipo === "contraoferta"
+      || mensaje.tipo === "propuesta_aceptada"
+    ) {
+      return crearEventoPropuesta(mensaje, conversacion);
+    }
+
     const fila = el("div", `mensaje mensaje--${mensaje.de}`);
     if (mensaje.de === "otro") {
       fila.appendChild(foto(conversacion.foto, 30, conversacion.nombre));
@@ -292,13 +316,89 @@
     return fila;
   }
 
+  function crearEventoPropuesta(mensaje, conversacion) {
+    const propuesta = conversacion.propuestas.find(
+      item => item.id === mensaje.propuesta_id,
+    );
+    if (!propuesta) {
+      const evento = el("p", "evento-acuerdo", mensaje.texto);
+      evento.setAttribute("role", "status");
+      return evento;
+    }
+
+    if (mensaje.tipo === "propuesta_aceptada") {
+      const evento = el(
+        "p",
+        "evento-acuerdo",
+        `Se aceptó la propuesta ${propuesta.ronda}. El servicio quedó pendiente.`,
+      );
+      evento.setAttribute("role", "status");
+      return evento;
+    }
+
+    const tarjeta = el("article", "tarjeta-propuesta");
+    tarjeta.dataset.propuestaCard = propuesta.id;
+    tarjeta.classList.toggle("tarjeta-propuesta--yo", mensaje.de === "yo");
+
+    const encabezado = el("div", "tarjeta-propuesta__encabezado");
+    const titulo = el(
+      "h3",
+      "",
+      `${propuesta.tipo === "contraoferta" ? "Contraoferta" : "Propuesta"} · Ronda ${propuesta.ronda}`,
+    );
+    const estados = {
+      enviada: "Enviada",
+      contraoferta: "Contraoferta",
+      aceptada: "Aceptada",
+      reemplazada: "Reemplazada",
+      rechazada: "Rechazada",
+    };
+    const estado = el(
+      "span",
+      `propuesta-estado propuesta-estado--${propuesta.estado}`,
+      estados[propuesta.estado] || propuesta.estado,
+    );
+    encabezado.append(titulo, estado);
+
+    const detalles = el("dl", "tarjeta-propuesta__detalles");
+    [
+      ["Servicio", propuesta.servicio],
+      ["Alcance", propuesta.alcance],
+      ["Precio", formatearPrecio(propuesta.precio)],
+      ["Fecha", propuesta.fecha || "No especificada"],
+      ["Lugar", propuesta.lugar || "No especificado"],
+      ["Condiciones", propuesta.condiciones || "Sin condiciones adicionales"],
+    ].forEach(([etiqueta, valor]) => {
+      const tituloDetalle = el("dt", "", etiqueta);
+      const valorDetalle = el("dd", "", valor);
+      detalles.append(tituloDetalle, valorDetalle);
+    });
+
+    tarjeta.append(encabezado, detalles);
+    if (propuesta.mensaje) {
+      tarjeta.appendChild(
+        el("p", "tarjeta-propuesta__mensaje", propuesta.mensaje),
+      );
+    }
+    const fecha = formatearFecha(propuesta.fecha_creacion);
+    if (fecha) {
+      const hora = el("time", "tarjeta-propuesta__fecha", fecha);
+      hora.dateTime = propuesta.fecha_creacion;
+      tarjeta.appendChild(hora);
+    }
+    return tarjeta;
+  }
+
   function renderChat(conversacion) {
     actualizarEnlacesPerfil(conversacion);
     $chatDemoNotice.hidden = !conversacion || !conversacion.es_demo;
+    $acuerdoPrecio.remove();
     if (!conversacion) {
       renderFotoChat($chatFoto, "", "WorkNet");
       $chatNombre.textContent = "Selecciona una conversación";
       $chatSub.textContent = "";
+      $historial.replaceChildren();
+      $chat.insertBefore($acuerdoPrecio, $historial);
       $historial.replaceChildren(el(
         "p",
         "lista__vacia",
@@ -322,39 +422,75 @@
     $enviar.disabled = false;
     $texto.disabled = false;
 
-    $contratar.hidden = !conversacion.puede_contratar;
-    if (conversacion.puede_contratar) {
-      const parametros = new URLSearchParams({
-        especialista_id: conversacion.especialista_id,
-        conversacion_id: conversacion.id,
+    const propuestaActual = conversacion.propuesta_actual;
+    const propuestaAceptada = conversacion.propuestas.find(
+      item => item.id === conversacion.propuesta_aceptada_id,
+    );
+    const puedeEnviar = conversacion.puede_enviar_propuesta === true;
+    const puedeContraofertar = conversacion.puede_contraofertar === true;
+    const puedeAceptar = conversacion.puede_aceptar_propuesta === true;
+    const esEspecialista = conversacion.mi_rol === "especialista";
+    const mostrarFormulario = puedeEnviar || puedeContraofertar;
+    const mostrarPanel = !conversacion.es_demo && (
+      mostrarFormulario
+      || puedeAceptar
+      || propuestaActual
+      || propuestaAceptada
+      || conversacion.contrato_id
+      || conversacion.precio_propuesto !== null
+    );
+
+    $acuerdoPrecio.hidden = !mostrarPanel;
+    $formPrecio.hidden = !mostrarFormulario;
+    $aceptarPrecio.hidden = !puedeAceptar;
+    $aceptarPrecio.textContent = esEspecialista
+      ? "Aceptar contraoferta"
+      : "Aceptar propuesta";
+    $formPrecio.querySelector('[type="submit"]').textContent = esEspecialista
+      ? "Enviar propuesta"
+      : "Enviar contraoferta";
+    $camposEspecialista.forEach(campo => {
+      campo.hidden = !esEspecialista || !puedeEnviar;
+      campo.querySelectorAll("input, textarea").forEach(control => {
+        control.disabled = campo.hidden;
       });
-      $contratar.href = `/contratar?${parametros}`;
-    }
+    });
+    $camposCliente.forEach(campo => {
+      campo.hidden = esEspecialista || !puedeContraofertar;
+      campo.querySelectorAll("input, textarea").forEach(control => {
+        control.disabled = campo.hidden;
+      });
+    });
+    $precioPropuesto.disabled = !mostrarFormulario;
+    $precioPropuesto.required = puedeEnviar;
+    $precioPropuesto.placeholder = puedeContraofertar
+      ? "Opcional si solo cambian condiciones"
+      : "";
+    $etiquetaPrecio.textContent = puedeContraofertar
+      ? "Precio de la contraoferta (COP)"
+      : "Precio de la propuesta (COP)";
+    $condicionesPropuesta.disabled = !mostrarFormulario;
+    $estadoPrecio.textContent = conversacion.contrato_id
+      ? `Servicio #${conversacion.contrato_id} creado al aceptar el acuerdo.`
+      : propuestaActual
+        ? `Propuesta ${propuestaActual.ronda}: ${
+          propuestaActual.estado === "contraoferta"
+            ? "contraoferta del cliente"
+            : "enviada por el especialista"
+        }.`
+        : puedeEnviar
+          ? "Completa los términos para enviar una propuesta de servicio."
+          : conversacion.precio_propuesto !== null
+            ? "El acuerdo anterior requiere una propuesta completa en este chat."
+            : "La propuesta aceptada se conservará en el historial del chat.";
 
-    const hayAcuerdo = conversacion.precio_acordado !== null &&
-      conversacion.precio_acordado !== undefined;
-    const puedeNegociar = conversacion.puede_proponer_precio ||
-      conversacion.precio_propuesto !== null &&
-      conversacion.precio_propuesto !== undefined;
-    $acuerdoPrecio.hidden = !puedeNegociar && !hayAcuerdo;
-    $formPrecio.hidden = !conversacion.puede_proponer_precio;
-    $aceptarPrecio.hidden = !conversacion.puede_aceptar_precio;
-
-    if (conversacion.contrato_id) {
-      $estadoPrecio.textContent = `Contrato #${conversacion.contrato_id} creado.`;
-      $formPrecio.hidden = true;
-      $aceptarPrecio.hidden = true;
-    } else if (hayAcuerdo) {
-      $estadoPrecio.textContent =
-        `Precio acordado: ${formatearPrecio(conversacion.precio_acordado)}.`;
-    } else if (conversacion.precio_propuesto !== null &&
-      conversacion.precio_propuesto !== undefined) {
-      $estadoPrecio.textContent = conversacion.puede_aceptar_precio
-        ? `Propuesta recibida: ${formatearPrecio(conversacion.precio_propuesto)}.`
-        : `Esperando respuesta a la propuesta de ${formatearPrecio(conversacion.precio_propuesto)}.`;
-    } else {
-      $estadoPrecio.textContent = "Acuerden el precio para habilitar la contratación.";
-    }
+    $contratar.hidden = !mostrarPanel;
+    $contratar.href = "#acuerdoPrecio";
+    $contratar.textContent = puedeEnviar
+      ? "Crear propuesta"
+      : puedeContraofertar
+        ? "Responder propuesta"
+        : "Ver propuesta";
 
     $historial.replaceChildren();
     const inicio = el("div", "inicio-chat");
@@ -369,10 +505,19 @@
     conversacion.mensajes.forEach(mensaje =>
       $historial.appendChild(crearMensaje(mensaje, conversacion))
     );
+    const idPropuestaVisible = propuestaActual?.id
+      || conversacion.propuesta_aceptada_id;
+    const tarjetaActual = idPropuestaVisible
+      ? Array.from($historial.querySelectorAll("[data-propuesta-card]"))
+        .find(tarjeta => tarjeta.dataset.propuestaCard === idPropuestaVisible)
+      : null;
+    if (tarjetaActual) tarjetaActual.appendChild($acuerdoPrecio);
+    else $chat.insertBefore($acuerdoPrecio, $historial);
     bajarAlFinal(false);
   }
 
   function abrirConversacion(id) {
+    if (activaId !== id) $formPrecio.reset();
     activaId = id;
     const conversacion = conversaciones.find(item => item.id === id);
     renderLista($buscar.value);
@@ -433,21 +578,50 @@
     evento.preventDefault();
     const conversacion = conversaciones.find(item => item.id === activaId);
     if (!conversacion) return;
-    const precio = Number($precioPropuesto.value);
+    const esEspecialista = conversacion.mi_rol === "especialista";
+    const propuesta = conversacion.propuesta_actual;
+    const datos = {
+      precio: Number($precioPropuesto.value),
+    };
+    let ruta = `/api/mensajes/${encodeURIComponent(conversacion.id)}/propuestas`;
+    if (esEspecialista) {
+      datos.servicio = $servicioPropuesto.value.trim();
+      datos.alcance = $alcancePropuesto.value.trim();
+      datos.fecha = $fechaPropuesta.value;
+      datos.lugar = $lugarPropuesta.value.trim();
+      datos.condiciones = $condicionesPropuesta.value.trim();
+    } else {
+      if (!propuesta) return;
+      ruta += `/${encodeURIComponent(propuesta.id)}/contraoferta`;
+      if ($precioPropuesto.value.trim()) {
+        datos.precio = Number($precioPropuesto.value);
+      } else {
+        delete datos.precio;
+      }
+      const condiciones = $condicionesPropuesta.value.trim();
+      if (condiciones) datos.condiciones = condiciones;
+      datos.mensaje = $mensajeContraoferta.value.trim();
+      if (datos.precio === undefined && !datos.condiciones) {
+        mostrarEstado("Indica un precio o nuevas condiciones.", true);
+        $condicionesPropuesta.focus();
+        return;
+      }
+    }
+
     const boton = $formPrecio.querySelector('[type="submit"]');
     boton.disabled = true;
     mostrarEstado("");
     try {
-      const actualizada = await api(
-        `/api/mensajes/${encodeURIComponent(conversacion.id)}/precio`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ accion: "proponer", precio }),
-        },
-      );
+      const actualizada = await api(ruta, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos),
+      });
       actualizarConversacion(actualizada);
-      mostrarEstado("La propuesta de precio se envió al chat.");
+      $formPrecio.reset();
+      mostrarEstado(esEspecialista
+        ? "La propuesta de servicio quedó registrada en el chat."
+        : "La contraoferta quedó registrada en el chat.");
     } catch (error) {
       mostrarEstado(error.message, true);
     } finally {
@@ -457,20 +631,19 @@
 
   $aceptarPrecio.addEventListener("click", async () => {
     const conversacion = conversaciones.find(item => item.id === activaId);
-    if (!conversacion) return;
+    if (!conversacion || !conversacion.propuesta_actual) return;
     $aceptarPrecio.disabled = true;
     mostrarEstado("");
     try {
-      const actualizada = await api(
-        `/api/mensajes/${encodeURIComponent(conversacion.id)}/precio`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ accion: "aceptar" }),
-        },
+      const resultado = await api(
+        `/api/mensajes/${encodeURIComponent(conversacion.id)}/propuestas/` +
+        `${encodeURIComponent(conversacion.propuesta_actual.id)}/aceptar`,
+        { method: "POST" },
       );
-      actualizarConversacion(actualizada);
-      mostrarEstado("Precio acordado. Ya pueden continuar con la contratación.");
+      actualizarConversacion(resultado.conversacion);
+      mostrarEstado(
+        `Acuerdo aceptado. Se creó el servicio #${resultado.servicio.id} pendiente.`,
+      );
     } catch (error) {
       mostrarEstado(error.message, true);
     } finally {

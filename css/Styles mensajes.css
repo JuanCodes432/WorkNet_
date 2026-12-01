@@ -583,61 +583,166 @@ img[hidden] { display: none !important; }
 
 .precio-acuerdo {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 12px 24px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--espacio-3);
+  margin: var(--espacio-4);
+  padding: var(--espacio-4);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
   border-bottom: 1px solid var(--borde);
-  background: var(--cuenta);
+  background: var(--blanco);
 }
 .precio-acuerdo__estado {
-  color: var(--texto-suave);
-  font-size: 12px;
+  color: var(--texto);
+  font-size: var(--texto-secundario);
   font-weight: 600;
 }
 .precio-acuerdo__form {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+  display: grid;
+  gap: var(--espacio-3);
 }
-.precio-acuerdo__form label {
+.precio-acuerdo__campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3);
+}
+.precio-acuerdo__campos label {
+  display: grid;
+  min-width: 0;
+  gap: var(--espacio-1);
   color: var(--texto-suave);
-  font-size: 11px;
+  font-size: var(--texto-detalle);
   font-weight: 600;
 }
-.precio-acuerdo__form > div {
-  display: flex;
-  align-items: center;
-  gap: 7px;
+.precio-acuerdo__campos label[hidden] {
+  display: none !important;
 }
-.precio-acuerdo__form input {
-  width: 120px;
-  height: 34px;
-  padding: 0 9px;
-  border: 1px solid var(--borde);
-  border-radius: 8px;
+.precio-acuerdo__campos input,
+.precio-acuerdo__campos textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--alto-campo);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-boton);
+  background: var(--blanco);
   color: var(--texto);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--texto-cuerpo);
+}
+.precio-acuerdo__campos textarea {
+  min-height: 72px;
+  resize: vertical;
 }
 .precio-acuerdo__form button {
-  min-height: 34px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 8px;
+  justify-self: start;
+  min-height: var(--alto-boton);
+  padding: 0 var(--espacio-4);
+  border: var(--borde-ancho) solid var(--azul);
+  border-radius: var(--radio-boton);
   font: inherit;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--texto-boton);
+  font-weight: 600;
+  cursor: pointer;
 }
 .precio-acuerdo__proponer {
-  background: var(--primario-suave);
-  color: var(--primario);
-}
-.precio-acuerdo__aceptar {
   background: var(--primario);
   color: var(--blanco);
 }
+.precio-acuerdo__aceptar {
+  align-self: flex-start;
+  min-height: var(--alto-boton);
+  padding: 0 var(--espacio-4);
+  border: var(--borde-ancho) solid var(--estado-completado-borde);
+  border-radius: var(--radio-boton);
+  background: var(--primario);
+  color: var(--blanco);
+  font: inherit;
+  font-size: var(--texto-boton);
+  font-weight: 600;
+  cursor: pointer;
+}
 .precio-acuerdo [hidden] { display: none !important; }
+.precio-acuerdo button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.tarjeta-propuesta {
+  display: grid;
+  width: min(100%, 600px);
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--blanco);
+  box-shadow: var(--sombra-tarjeta);
+  overflow-wrap: anywhere;
+}
+.tarjeta-propuesta--yo {
+  align-self: flex-end;
+}
+.tarjeta-propuesta__encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+.tarjeta-propuesta__encabezado h3 {
+  font-size: var(--texto-titulo-tarjeta);
+}
+.propuesta-estado {
+  flex: none;
+  padding: var(--espacio-1) var(--espacio-2);
+  border-radius: var(--radio-circulo);
+  background: var(--estado-pendiente-fondo);
+  color: var(--estado-pendiente-texto);
+  font-size: var(--texto-detalle);
+  font-weight: 600;
+}
+.propuesta-estado--aceptada {
+  background: var(--estado-completado-fondo);
+  color: var(--estado-completado-texto);
+}
+.propuesta-estado--reemplazada,
+.propuesta-estado--rechazada {
+  background: var(--estado-cancelado-fondo);
+  color: var(--estado-cancelado-texto);
+}
+.tarjeta-propuesta__detalles {
+  display: grid;
+  grid-template-columns: minmax(72px, auto) minmax(0, 1fr);
+  gap: var(--espacio-1) var(--espacio-3);
+  font-size: var(--texto-secundario);
+  line-height: 1.5;
+}
+.tarjeta-propuesta__detalles dt {
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+.tarjeta-propuesta__detalles dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--texto);
+}
+.tarjeta-propuesta__mensaje,
+.tarjeta-propuesta__fecha {
+  color: var(--texto-suave);
+  font-size: var(--texto-detalle);
+  line-height: 1.5;
+}
+.evento-acuerdo {
+  align-self: center;
+  max-width: 100%;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: var(--borde-ancho) solid var(--estado-completado-borde);
+  border-radius: var(--radio-circulo);
+  background: var(--estado-completado-fondo);
+  color: var(--estado-completado-texto);
+  font-size: var(--texto-detalle);
+  text-align: center;
+}
 
 /* Historial */
 .historial {
@@ -814,8 +919,7 @@ img[hidden] { display: none !important; }
   .consejo { padding: 14px 18px; }
   .chat { height: 620px; }
   .mensajes__encabezado { flex-direction: column; align-items: flex-start; }
-  .precio-acuerdo { align-items: flex-start; flex-direction: column; gap: 9px; }
-  .precio-acuerdo__form { flex-wrap: wrap; }
+  .precio-acuerdo { margin: var(--espacio-3); padding: var(--espacio-3); }
 }
 
 @media (max-width: 520px) {
@@ -825,9 +929,8 @@ img[hidden] { display: none !important; }
   .profesional__nombre h2 { font-size: 13px; }
   .chat__acciones { gap: 8px; }
   .ver-perfil { font-size: 11px; }
-  .precio-acuerdo { padding: 12px 14px; }
-  .precio-acuerdo__form { align-items: flex-start; flex-direction: column; }
-  .precio-acuerdo__form > div { flex-wrap: wrap; }
+  .precio-acuerdo__campos { grid-template-columns: minmax(0, 1fr); }
+  .tarjeta-propuesta__encabezado { align-items: flex-start; flex-direction: column; }
 }
 
 .wn-shell__main > .page-ad-layout__main.mensajes {

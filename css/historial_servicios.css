@@ -71,6 +71,60 @@
   box-shadow: var(--sombra-tarjeta);
 }
 
+.service-feedback {
+  margin: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  border: var(--borde-ancho) solid var(--estado-exito-borde);
+  border-radius: var(--radio-boton);
+  background: var(--estado-exito-fondo);
+  color: var(--estado-exito-texto);
+  font-size: var(--texto-secundario);
+}
+
+.service-feedback--error {
+  border-color: var(--estado-error-borde);
+  background: var(--estado-error-fondo);
+  color: var(--estado-error-texto);
+}
+
+.service-confirmation {
+  width: min(calc(100% - var(--espacio-6)), var(--ancho-dialogo));
+  padding: var(--espacio-6);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--blanco);
+  color: var(--texto);
+  box-shadow: var(--sombra-dialogo);
+}
+
+.service-confirmation::backdrop {
+  background: var(--fondo-modal);
+}
+
+.service-confirmation form {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.service-confirmation h2 {
+  margin: 0;
+  font-size: var(--texto-titulo-tarjeta);
+}
+
+.service-confirmation p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--texto-cuerpo);
+  line-height: 1.5;
+}
+
+.service-confirmation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+}
+
 .panel-heading {
   flex-wrap: wrap;
   padding-bottom: var(--espacio-4);

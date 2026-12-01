@@ -86,7 +86,7 @@
                   <div class="profesional__nombre">
                     <h2><a id="chatNombre" class="profesional__perfil-link">Selecciona una conversación</a></h2>
                     <svg id="badgeEspecialista" class="icon icon--17 icon--azul"><use href="#i-badge-check"/></svg>
-                    <a id="contratarChat" href="#" class="btn-contratar-chat" hidden>Contratar</a>
+                    <a id="contratarChat" href="#acuerdoPrecio" class="btn-contratar-chat" hidden>Ir a la propuesta</a>
                   </div>
                   <p id="chatSubtitulo"></p>
                 </div>
@@ -101,17 +101,49 @@
 
             <section id="acuerdoPrecio" class="precio-acuerdo" aria-live="polite" hidden>
               <p id="estadoPrecio" class="precio-acuerdo__estado"></p>
-              <form id="formPrecio" class="precio-acuerdo__form">
-                <label for="precioPropuesto">Proponer un precio (COP)</label>
-                <div>
-                  <input id="precioPropuesto" name="precio" type="number" min="0.01"
-                    step="0.01" inputmode="decimal" required>
-                  <button type="submit" class="precio-acuerdo__proponer">Proponer</button>
-                  <button id="aceptarPrecio" type="button" class="precio-acuerdo__aceptar" hidden>
-                    Aceptar precio
-                  </button>
+              <form id="formPrecio" class="precio-acuerdo__form" hidden>
+                <div class="precio-acuerdo__campos">
+                  <label data-solo-especialista for="servicioPropuesto">
+                    Servicio
+                    <input id="servicioPropuesto" name="servicio" type="text"
+                      maxlength="160" autocomplete="off" required>
+                  </label>
+                  <label data-solo-especialista for="alcancePropuesto">
+                    Alcance del trabajo
+                    <textarea id="alcancePropuesto" name="alcance" rows="2"
+                      maxlength="4000" required></textarea>
+                  </label>
+                  <label for="precioPropuesto">
+                    <span id="etiquetaPrecio">Precio de la propuesta (COP)</span>
+                    <input id="precioPropuesto" name="precio" type="number"
+                      min="0.01" step="0.01" inputmode="decimal">
+                  </label>
+                  <label data-solo-especialista for="fechaPropuesta">
+                    Fecha acordada
+                    <input id="fechaPropuesta" name="fecha" type="date" required>
+                  </label>
+                  <label data-solo-especialista for="lugarPropuesta">
+                    Lugar del servicio
+                    <input id="lugarPropuesta" name="lugar" type="text"
+                      maxlength="300" autocomplete="street-address" required>
+                  </label>
+                  <label for="condicionesPropuesta">
+                    Condiciones
+                    <textarea id="condicionesPropuesta" name="condiciones" rows="2"
+                      maxlength="2000"></textarea>
+                  </label>
+                  <label data-solo-cliente for="mensajeContraoferta">
+                    Mensaje breve
+                    <textarea id="mensajeContraoferta" name="mensaje" rows="2"
+                      maxlength="500" required></textarea>
+                  </label>
                 </div>
+                <button type="submit" class="precio-acuerdo__proponer">
+                  Enviar propuesta
+                </button>
               </form>
+              <button id="aceptarPrecio" type="button"
+                class="precio-acuerdo__aceptar" hidden>Aceptar propuesta</button>
             </section>
 
             <div class="historial" id="historial" aria-live="polite"></div>

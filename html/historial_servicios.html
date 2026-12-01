@@ -24,6 +24,7 @@
       </header>
 
       <aside class="publicidad" data-publicidad aria-label="Publicidad"></aside>
+      <p class="service-feedback" id="service-feedback" role="status" aria-live="polite" hidden></p>
 
       <section class="services-panel" aria-labelledby="services-title">
         <div class="panel-heading">
@@ -45,6 +46,24 @@
           <p class="message">Cargando servicios…</p>
         </div>
       </section>
+
+      <dialog class="service-confirmation" id="service-confirmation"
+        aria-labelledby="service-confirmation-title"
+        aria-describedby="service-confirmation-message">
+        <form method="dialog">
+          <h2 id="service-confirmation-title">Confirmar acción</h2>
+          <p id="service-confirmation-message"></p>
+          <div class="service-confirmation__actions">
+            <button class="service-action service-action--secondary" value="cancelar">
+              Volver
+            </button>
+            <button class="service-action" value="confirmar">
+              Confirmar
+            </button>
+          </div>
+        </form>
+      </dialog>
+
     </main>
 
   </div>

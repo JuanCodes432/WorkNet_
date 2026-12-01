@@ -245,7 +245,7 @@ async function cargarContratosDisponibles() {
       resenasExistentes.map((resena) => resena.contrato_id)
     );
     const disponibles = contratos.filter((contrato) => (
-      contrato.estado === "activo"
+      contrato.estado === "completado"
       && contrato.especialista === ESPECIALISTA
       && contrato.cliente === CLIENTE_ACTUAL
       && !contratosResenados.has(contrato.id)
@@ -255,7 +255,7 @@ async function cargarContratosDisponibles() {
       new Option("Selecciona un contrato", ""),
       ...disponibles.map((contrato) => {
         const opcion = new Option(
-          `#${contrato.id} · ${contrato.cliente} — ${contrato.servicio}`,
+          `#${contrato.id} · ${contrato.servicio}`,
           contrato.id
         );
         return opcion;
