@@ -5,7 +5,8 @@
     "profesion": "Plomero",
     "ciudad": "Popayán, Cauca",
     "descripcion": "Reparación de fugas, cambio de grifos y mantenimiento de tuberías para el hogar.",
-    "foto": "/Pagina_Principal/img/carlos-gomez.png"
+    "foto": "/Pagina_Principal/img/carlos-gomez.png",
+    "archived": true
   },
   {
     "id": 4,
@@ -13,7 +14,8 @@
     "profesion": "Electricista",
     "ciudad": "Popayán, Cauca",
     "descripcion": "Instalación de lámparas, revisión de cables, enchufes e interruptores.",
-    "foto": "/Pagina_Principal/img/juan-david-almeria.png"
+    "foto": "/Pagina_Principal/img/juan-david-almeria.png",
+    "archived": true
   },
   {
     "id": 6,
@@ -21,55 +23,40 @@
     "profesion": "Ingeniero de sistemas",
     "ciudad": "Popayán, Cauca",
     "descripcion": "Soporte para computadores, reparación de software y desarrollo web.",
-    "foto": "/Pagina_Principal/img/david-ruiz.png"
+    "foto": "/Pagina_Principal/img/david-ruiz.png",
+    "archived": true
   },
   {
-    "id": 2,
-    "nombre": "Ana Martínez",
-    "profesion": "Plomera",
-    "ciudad": "Popayán, Cauca",
-    "descripcion": "Reparación de tuberías, fugas de agua, grifos y desagües para el hogar."
-  },
-  {
-    "id": 3,
-    "nombre": "Mauricio Pérez",
+    "id": 11,
+    "nombre": "Juan Jose",
     "profesion": "Plomero",
     "ciudad": "Popayán, Cauca",
-    "descripcion": "Instalación de lavamanos y lavaplatos, destape de tuberías y mantenimiento."
+    "descripcion": "",
+    "archived": true
   },
   {
-    "id": 5,
-    "nombre": "María Fernanda López",
+    "id": 14,
+    "nombre": "Roberto Martinez",
     "profesion": "Electricista",
     "ciudad": "Popayán, Cauca",
-    "descripcion": "Solución de cortes de luz, cortocircuitos e instalaciones eléctricas seguras."
+    "descripcion": "",
+    "archived": true
   },
   {
-    "id": 7,
-    "nombre": "Camila Torres",
-    "profesion": "Ingeniera de sistemas",
-    "ciudad": "Popayán, Cauca",
-    "descripcion": "Mantenimiento de computadores, configuración de redes y soporte técnico."
+    "id": 16,
+    "nombre": "Leandro Montalvo Burbano",
+    "profesion": "No disponible",
+    "ciudad": "No disponible",
+    "descripcion": "",
+    "archived": true
   },
   {
-    "id": 10,
-    "nombre": "Andrés Morales",
-    "profesion": "Técnico en soporte informático",
-    "ciudad": "Popayán, Cauca",
-    "descripcion": "Reparación de computadores y ayuda con programas, internet y software."
-  },
-  {
-    "id": 8,
-    "nombre": "Felipe Rojas",
-    "profesion": "Plomero",
-    "ciudad": "Cali, Valle del Cauca",
-    "descripcion": "Atención de fugas, tuberías dañadas, grifos y reparaciones de plomería."
-  },
-  {
-    "id": 9,
-    "nombre": "Laura Gómez",
+    "id": 19,
+    "nombre": "Manuel ordoñez",
     "profesion": "Electricista",
-    "ciudad": "Cali, Valle del Cauca",
-    "descripcion": "Reparación de instalaciones, tomacorrientes y fallas de electricidad."
+    "ciudad": "Popayán, Cauca",
+    "descripcion": "",
+    "archived": true,
+    "_cuenta_id": 9
   }
 ]
