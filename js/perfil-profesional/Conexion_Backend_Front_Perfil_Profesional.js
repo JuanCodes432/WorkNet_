@@ -13,7 +13,9 @@
         ...options,
         headers: {
           Accept: "application/json",
-          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(options.body && !(options.body instanceof window.FormData)
+            ? { "Content-Type": "application/json" }
+            : {}),
           ...(options.headers || {}),
         },
         signal: controller.signal,
@@ -48,10 +50,19 @@
       body: JSON.stringify({ email, password }),
     }),
     logout: () => solicitarApi("/me/session", { method: "DELETE" }),
-    saveProfile: (profile) => solicitarApi("/me/profile", {
-      method: "PATCH",
-      body: JSON.stringify(profile),
-    }),
+    saveProfile: (profile, photo) => {
+      if (!photo) {
+        return solicitarApi("/me/profile", {
+          method: "PATCH",
+          body: JSON.stringify(profile),
+        });
+      }
+
+      const body = new window.FormData();
+      body.append("profile", JSON.stringify(profile));
+      body.append("photo", photo);
+      return solicitarApi("/me/profile", { method: "PATCH", body });
+    },
     deleteAccount: () => solicitarApi("/me/account", { method: "DELETE" }),
   });
 })();

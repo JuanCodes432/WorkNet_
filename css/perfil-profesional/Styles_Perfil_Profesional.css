@@ -414,6 +414,23 @@ body[data-public-profile="true"] .profile-back-link {
   gap: 24px;
   padding: 28px;
 }
+.identity__photo {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.profile-photo-edit { cursor: pointer; }
+.profile-photo-input { display: none; }
+.profile-photo-hint,
+.profile-photo-error {
+  max-width: 150px;
+  font-size: 11px;
+  text-align: center;
+}
+.profile-photo-hint { color: var(--muted); }
+.profile-photo-error { color: var(--estado-error-texto); }
 .identity__text {
   display: flex;
   flex: 1 1 0;

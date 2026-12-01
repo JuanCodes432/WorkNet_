@@ -103,6 +103,8 @@ const state = {
   authMode: 'login',
 };
 let reviewLoadId = 0;
+let selectedProfilePhoto = null;
+let profilePhotoPreviewUrl = '';
 
 function setText(selector, value) {
   const el = $(selector);
@@ -132,6 +134,54 @@ function setAvatar(selector, photoUrl, alt) {
   }, { once: true });
   iconoPersona?.setAttribute('hidden', '');
   container.appendChild(img);
+}
+
+function clearProfilePhotoSelection() {
+  if (profilePhotoPreviewUrl) URL.revokeObjectURL(profilePhotoPreviewUrl);
+  profilePhotoPreviewUrl = '';
+  selectedProfilePhoto = null;
+  $('#profile-photo-input').value = '';
+  $('#profile-photo-input').removeAttribute('aria-invalid');
+  $('#profile-photo-error').textContent = '';
+  $('#profile-photo-error').hidden = true;
+}
+
+function previewProfilePhoto() {
+  const input = $('#profile-photo-input');
+  const error = $('#profile-photo-error');
+  const file = input.files[0];
+  error.textContent = '';
+  error.hidden = true;
+  input.removeAttribute('aria-invalid');
+
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    error.textContent = 'La foto debe pesar 5 MB o menos.';
+  } else if (file.type && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    error.textContent = 'Selecciona una imagen JPG, PNG o WebP.';
+  }
+  if (error.textContent) {
+    const mensajeError = error.textContent;
+    clearProfilePhotoSelection();
+    setAvatar('#profile-avatar', state.profile.photoUrl, `Foto de ${state.profile.name}`);
+    input.value = '';
+    input.setAttribute('aria-invalid', 'true');
+    error.textContent = mensajeError;
+    error.hidden = false;
+    return;
+  }
+
+  if (profilePhotoPreviewUrl) URL.revokeObjectURL(profilePhotoPreviewUrl);
+  selectedProfilePhoto = file;
+  profilePhotoPreviewUrl = URL.createObjectURL(file);
+  const avatar = $('#profile-avatar');
+  const icon = avatar.querySelector('svg');
+  avatar.querySelectorAll('img').forEach((img) => img.remove());
+  const image = document.createElement('img');
+  image.src = profilePhotoPreviewUrl;
+  image.alt = `Vista previa de la foto de ${state.profile.name}`;
+  icon?.setAttribute('hidden', '');
+  avatar.appendChild(image);
 }
 
 function renderProfile(profile) {
@@ -494,11 +544,15 @@ function setProfileEditing(editing) {
   $('#btn-edit-profile').hidden = editing;
   $('#btn-cancel-edit').hidden = !editing;
   $('#btn-save-profile').hidden = !editing;
+  $('#profile-photo-edit').hidden = !editing;
+  $('#profile-photo-hint').hidden = !editing;
   if (!editing) {
+    clearProfilePhotoSelection();
     renderProfile(state.profile);
     return;
   }
 
+  clearProfilePhotoSelection();
   const fields = [
     ['#cover-eyebrow', 'coverEyebrow', 'Texto superior de portada'],
     ['#cover-title', 'coverTitle', 'Título de portada'],
@@ -584,7 +638,7 @@ async function saveProfile() {
   button.disabled = true;
   try {
     const profile = profileFromEditor();
-    const savedProfile = await Api.saveProfile(profile);
+    const savedProfile = await Api.saveProfile(profile, selectedProfilePhoto);
     renderProfile(savedProfile || profile);
     setProfileEditing(false);
     showToast('Perfil actualizado');
@@ -680,6 +734,8 @@ function bindEvents() {
   });
   $('#btn-cancel-edit').addEventListener('click', () => setProfileEditing(false));
   $('#btn-save-profile').addEventListener('click', saveProfile);
+  $('#profile-photo-edit').addEventListener('click', () => $('#profile-photo-input').click());
+  $('#profile-photo-input').addEventListener('change', previewProfilePhoto);
   $('#btn-delete-account').addEventListener('click', () => {
     if (state.authenticated) deleteAccount();
     else openAccountDialog('login');

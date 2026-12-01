@@ -148,9 +148,18 @@
           </div>
 
           <div class="identity">
-            <span class="avatar avatar--100" id="profile-avatar">
-              <svg class="icon icon--60" aria-hidden="true"><use href="#i-user-round"/></svg>
-            </span>
+            <div class="identity__photo">
+              <span class="avatar avatar--100" id="profile-avatar">
+                <svg class="icon icon--60" aria-hidden="true"><use href="#i-user-round"/></svg>
+              </span>
+              <button type="button" class="btn btn--outline btn--sm profile-photo-edit" id="profile-photo-edit" aria-controls="profile-photo-input" hidden>
+                Cambiar foto
+              </button>
+              <input class="profile-photo-input" id="profile-photo-input" type="file"
+                accept="image/jpeg,image/png,image/webp" aria-label="Selecciona una nueva foto de perfil" hidden>
+              <p class="profile-photo-hint" id="profile-photo-hint" hidden>JPG, PNG o WebP · máximo 5 MB.</p>
+              <p class="profile-photo-error" id="profile-photo-error" role="alert" hidden></p>
+            </div>
             <div class="identity__text">
               <p class="identity__name" id="profile-name"></p>
               <p class="identity__role" id="profile-role"></p>

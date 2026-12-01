@@ -209,7 +209,9 @@ Ninguno de los documentos acredita pago ni reemplaza una factura.
 - `POST /api/accounts`: crea una cuenta de cliente o especialista e inicia sesi?n.
 - `POST /api/sessions`: inicia sesi?n.
 - `DELETE /api/me/session`: cierra sesi?n.
-- `GET`, `PATCH /api/me/profile`: consulta o actualiza el perfil.
+- `GET`, `PATCH /api/me/profile`: consulta o actualiza el perfil. La edición
+  acepta JSON o `multipart/form-data` con `profile` como JSON y una `photo`
+  opcional (JPG, PNG o WebP, hasta 5 MB) para reemplazar la foto de perfil.
 - `DELETE /api/me/account`: elimina la cuenta.
 - `GET /api/cities`: consulta ciudades disponibles.
 
