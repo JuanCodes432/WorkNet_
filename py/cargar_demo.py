@@ -2,28 +2,21 @@
 
 import argparse
 from io import BytesIO
-from getpass import getpass
 import math
+import secrets
 import struct
-import sys
 from types import SimpleNamespace
 import zlib
 
+import almacenamiento
 from cuentas.cuenta_rutas import PROFILE_PHOTOS_DIR, _guardar_foto_perfil
 from cuentas.cuenta_consulta import fn_consultar_cuenta_por_email
 from cuentas.cuenta_gestion import (
     fn_crear_cuenta,
     fn_editar_perfil,
-    fn_eliminar_cuenta,
-)
-from contratos import (
-    fn_cambiar_estado_contrato,
-    fn_crear_contrato,
-    fn_eliminar_contrato,
-    fn_historial_contratos,
-    fn_modificar_contrato,
 )
 from contratos.contrato_consulta import fn_consultar_contrato
+from contratos.contrato_modelo import Contrato
 from contratos.contrato_gestion import (
     fn_eliminar_servicio_demo_chat,
 )
@@ -38,7 +31,6 @@ from mensajes import (
     iniciar_conversacion_demo,
 )
 from resenas import (
-    fn_consultar_resenas_especialista,
     fn_crear_resena,
     fn_eliminar_resena,
     fn_modificar_resena,
@@ -46,14 +38,15 @@ from resenas import (
 
 
 PROFESIONAL = {
-    "email": "leandro.montalvo.demo@example.com",
+    "email": "especialista.electricidad@demo.worknet.local",
     "profile": {
         "accountType": "specialist",
-        "name": "Leandro Montalvo Burbano",
+        "name": "Alba Demo Uno",
         "profession": "Electricista residencial",
         "city": "Popayán, Cauca",
+        "tarifa": 150000,
         "university": "SENA, Regional Cauca",
-        "photoUrl": "/profile-photos/88bb943ffe924409893cb209059dd5e6.png",
+        "photoUrl": "",
         "coverEyebrow": "Electricidad residencial en Popayán",
         "coverTitle": "Soluciones eléctricas residenciales, explicadas con claridad",
         "about": [
@@ -108,7 +101,7 @@ PROFESIONAL = {
 }
 
 CLIENTE = {
-    "email": "mariela.ceron.demo@example.com",
+    "email": "cliente.principal@demo.worknet.local",
     "profile": {
         "accountType": "client",
         "name": "Mariela Cerón Pino",
@@ -151,14 +144,15 @@ CLIENTE = {
 }
 
 PROFESIONAL_INTERACTIVO = {
-    "email": "especialista.interactivo.demo@example.com",
+    "email": "especialista.instalaciones@demo.worknet.local",
     "profile": {
         "accountType": "specialist",
-        "name": "Dario Solano Demo",
+        "name": "Bruno Demo Dos",
         "profession": "Electricista residencial",
         "city": "Popayán, Cauca",
+        "tarifa": 135000,
         "university": "SENA, Regional Cauca",
-        "photoUrl": "/profile-photos/demo-interactivo-especialista.png",
+        "photoUrl": "",
         "coverEyebrow": "Electricidad residencial en Popayán",
         "coverTitle": "Acuerdos claros para instalaciones seguras",
         "about": [
@@ -198,7 +192,7 @@ PROFESIONAL_INTERACTIVO = {
 }
 
 CLIENTE_INTERACTIVO = {
-    "email": "cliente.interactivo.demo@example.com",
+    "email": "cliente.interactivo@demo.worknet.local",
     "profile": {
         "accountType": "client",
         "name": "Celia Monteverde Demo",
@@ -244,11 +238,75 @@ CLIENTE_INTERACTIVO = {
     },
 }
 
-CONVERSACION_INTERACTIVA_DEMO = {
-    "demo_id": "worknet-cargar-demo-negociacion-interactiva",
-    "mensaje": (
-        "Hola, quisiera revisar una luminaria y un tomacorriente. "
-        "¿Podemos acordar el alcance y el precio por este chat?"
+PROFESIONAL_SECUNDARIO = {
+    "email": "especialista.plomeria@demo.worknet.local",
+    "profile": {
+        "accountType": "specialist",
+        "name": "Ciro Demo Tres",
+        "profession": "Plomero residencial",
+        "city": "Popayán, Cauca",
+        "tarifa": 120000,
+        "university": "SENA, Regional Cauca",
+        "photoUrl": "",
+        "coverEyebrow": "Plomería residencial en Popayán",
+        "coverTitle": "Reparaciones de agua con alcance y precio claros",
+        "about": [
+            "Atiendo reparaciones e instalaciones de plomería en viviendas. "
+            "Explico el diagnóstico, el alcance y la tarifa antes de comenzar."
+        ],
+        "interests": ["Reparación de fugas", "Grifería", "Mantenimiento"],
+        "education": [{
+            "program": "Técnico en instalaciones hidráulicas",
+            "institution": "SENA, Regional Cauca",
+            "place": "Popayán, Cauca",
+        }],
+        "experience": [{
+            "role": "Plomero residencial",
+            "company": "Servicios de plomería",
+            "period": "2022-actualidad",
+            "description": "Reparación e instalación en espacios residenciales.",
+        }],
+        "activity": [],
+        "punctuality": {"onTime": 0, "total": 0},
+        "hasUnreadMessages": False,
+        "shareUrl": "",
+    },
+}
+
+CLIENTE_SECUNDARIO = {
+    "email": "cliente.secundario@demo.worknet.local",
+    "profile": {
+        "accountType": "client",
+        "name": "Sofía Demo",
+        "profession": "Cliente",
+        "city": "Popayán, Cauca",
+        "photoUrl": "",
+        "about": ["Cuenta de demostración para interacción desde el chat."],
+    },
+}
+
+CONVERSACIONES_INTERACTIVAS_DEMO = (
+    {
+        "demo_id": "worknet-cargar-demo-chat-interactivo-dos",
+        "mensaje": (
+            "Hola, quisiera revisar una luminaria y un tomacorriente. "
+            "¿Podemos acordar el alcance y el precio por este chat?"
+        ),
+    },
+    {
+        "demo_id": "worknet-cargar-demo-chat-interactivo-tres",
+        "mensaje": (
+            "Hola, quisiera consultar una reparación de plomería y coordinar "
+            "el alcance del servicio."
+        ),
+    },
+)
+
+RESENA_SERVICIO_COMPLETADO_DEMO = {
+    "calificacion": 5,
+    "comentario": (
+        "Servicio de demostración completado; el alcance y la tarifa se "
+        "confirmaron por el chat."
     ),
 }
 
@@ -261,94 +319,21 @@ CUENTAS_DEMO = (
         "especialista interactivo",
     ),
     ("cliente_interactivo", CLIENTE_INTERACTIVO, "cliente interactivo"),
+    ("profesional_secundario", PROFESIONAL_SECUNDARIO, "especialista secundario"),
+    ("cliente_secundario", CLIENTE_SECUNDARIO, "cliente secundario"),
 )
 
 AVATAR_SIZE = 512
 AVATAR_FONDO = "#e3f4fc"
 AVATAR_AZUL = "#2463eb"
 
-RESENAS_DEMO = (
-    (
-        "Mariela Cerón Pino",
-        "Instalación de lámpara LED",
-        125000,
-        "Montaje de una luminaria y comprobación del interruptor.",
-        5,
-        "Llegó a la hora acordada, protegió la mesa y dejó la lámpara funcionando. "
-        "Me explicó la prueba final y recogió los empaques.",
-    ),
-    (
-        "Nayra Pardo Salazar",
-        "Cambio de tomacorriente y revisión del punto",
-        95000,
-        "Reemplazo del tomacorriente y revisión de la conexión.",
-        5,
-        "Encontró un contacto flojo que no había notado; el cambio quedó firme y "
-        "el cobro fue exactamente el acordado.",
-    ),
-    (
-        "Elkin Burbano Mera",
-        "Revisión y ajuste de tablero eléctrico",
-        160000,
-        "Revisión del tablero y ajuste de una conexión.",
-        4,
-        "El tablero quedó revisado y el trabajo fue cuidadoso. La visita se retrasó "
-        "unos veinte minutos; me habría servido un aviso antes de la hora pactada.",
-    ),
-    (
-        "Lucía Samboní Vallejo",
-        "Instalación de dos luminarias",
-        190000,
-        "Instalación de dos luminarias y verificación de interruptores.",
-        5,
-        "Instaló ambas luminarias con buen acabado y verificó los interruptores. "
-        "Trato amable y dejó el pasillo limpio.",
-    ),
-    (
-        "Tadeo Quintero Paz",
-        "Diagnóstico de falla intermitente",
-        110000,
-        "Diagnóstico de una falla intermitente de iluminación.",
-        4,
-        "La falla quedó resuelta y agradecí que explicara cada paso. El diagnóstico "
-        "tomó más tiempo del previsto, aunque el valor final fue claro.",
-    ),
-    (
-        "Rocío Muñoz Quilindo",
-        "Reemplazo de interruptor",
-        80000,
-        "Reemplazo del interruptor y prueba de funcionamiento.",
-        5,
-        "Cambió el interruptor sin dejar residuos y comprobó que encendiera bien. "
-        "La comunicación antes de la visita fue excelente.",
-    ),
-    (
-        "Gael Cerón Tovar",
-        "Revisión de circuito de iluminación",
-        135000,
-        "Revisión del circuito y ajuste posterior de un interruptor.",
-        3,
-        "El circuito volvió a funcionar, pero hubo que coordinar otra visita para "
-        "ajustar un detalle. Valoro que regresara; la revisión inicial pudo ser más completa.",
-    ),
-    (
-        "Mara Zúñiga Burbano",
-        "Mantenimiento preventivo de conexiones",
-        145000,
-        "Mantenimiento preventivo y comprobación de conexiones.",
-        5,
-        "Respondió rápido, llegó con los materiales acordados y probó todo antes "
-        "de irse. La coordinación fue sencilla de principio a fin.",
-    ),
-)
-
 SERVICIOS_CHAT_DEMO = (
     {
-        "demo_id": "worknet-cargar-demo-servicio-pendiente",
+        "demo_id": "worknet-cargar-demo-pendiente-sin-confirmar",
         "servicio": "Instalación de iluminación LED",
         "alcance": "Instalar una luminaria y verificar el interruptor.",
         "precio": 150000,
-        "fecha": "2026-12-05",
+        "fecha": "2026-12-15",
         "lugar": "Popayán, Cauca",
         "condiciones": "El cliente aporta la luminaria.",
         "mensaje": (
@@ -356,15 +341,28 @@ SERVICIOS_CHAT_DEMO = (
             "del interruptor."
         ),
         "estado": "pendiente",
+        "confirmaciones": 0,
     },
     {
-        "demo_id": "worknet-cargar-demo-servicio-completado",
+        "demo_id": "worknet-cargar-demo-pendiente-confirmado",
+        "servicio": "Cambio de tomacorriente",
+        "alcance": "Cambiar un tomacorriente y probar su funcionamiento.",
+        "precio": 95000,
+        "fecha": "2026-12-18",
+        "lugar": "Popayán, Cauca",
+        "condiciones": "El cliente aporta el repuesto.",
+        "mensaje": "Quisiera cambiar un tomacorriente y verificar la conexión.",
+        "estado": "pendiente",
+        "confirmaciones": 1,
+    },
+    {
+        "demo_id": "worknet-cargar-demo-completado",
         "servicio": "Revisión preventiva del tablero residencial",
         "alcance": (
             "Revisar conexiones visibles y comprobar el circuito de iluminación."
         ),
         "precio": 180000,
-        "fecha": "2026-11-27",
+        "fecha": "2026-11-30",
         "lugar": "Popayán, Cauca",
         "condiciones": "La revisión no incluye cambio de piezas.",
         "mensaje": (
@@ -372,12 +370,16 @@ SERVICIOS_CHAT_DEMO = (
             "circuito de iluminación."
         ),
         "estado": "completado",
+        "confirmaciones": 2,
     },
 )
 
 IDS_CONVERSACIONES_DEMO = tuple(
     servicio["demo_id"] for servicio in SERVICIOS_CHAT_DEMO
-) + (CONVERSACION_INTERACTIVA_DEMO["demo_id"],)
+) + tuple(
+    conversacion["demo_id"]
+    for conversacion in CONVERSACIONES_INTERACTIVAS_DEMO
+)
 
 
 def _rgb(color):
@@ -504,100 +506,78 @@ def _asegurar_foto_demo(datos, cuenta=None):
     print(f"Foto demo de {tipo}: asignada.")
 
 
-def _pedir_contrasena(tipo):
-    if not sys.stdin.isatty():
-        raise ValueError(
-            "Ejecuta el script desde una terminal interactiva para ingresar "
-            "las contraseñas de forma oculta."
-        )
-    contrasena = getpass(
-        f"Contraseña demo para {tipo} (entrada oculta): "
-    )
-    confirmacion = getpass("Confirma la contraseña: ")
-    if contrasena != confirmacion:
-        raise ValueError("Las contraseñas ingresadas no coinciden.")
-    if len(contrasena) < 12:
-        raise ValueError("La contraseña debe tener al menos 12 caracteres.")
-    return contrasena
+def _nueva_contrasena_demo():
+    return secrets.token_urlsafe(24)
 
 
 def _validar_cuenta_demo(cuenta, perfil_esperado):
-    if cuenta is None:
+    if not cuenta or not cuenta.email.lower().endswith("@demo.worknet.local"):
+        if cuenta is not None:
+            raise ValueError(
+                "El correo configurado para la demostración no es de su dominio."
+            )
         return
     perfil_actual = cuenta.perfil
-    if (
-        perfil_actual.get("name") != perfil_esperado["name"]
-        or perfil_actual.get("accountType") != perfil_esperado["accountType"]
-    ):
+    if perfil_actual.get("accountType") != perfil_esperado["accountType"]:
         raise ValueError(
             "El correo demo ya pertenece a una cuenta con otro perfil; "
             "no se modificó."
         )
 
 
-def _es_contrato_demo(contrato, especialista_id=None):
-    return (
-        contrato.especialista == PROFESIONAL["profile"]["name"]
-        and (
-            especialista_id is None
-            or contrato.especialista_id in (None, especialista_id)
-        )
-        and any(
-            contrato.cliente == cliente
-            and contrato.servicio == servicio
-            for cliente, servicio, _, _, _, _ in RESENAS_DEMO
-        )
-    )
+def _validar_propiedad_conversaciones_demo(cuentas_demo):
+    cuentas_propias = {
+        cuenta.id for cuenta in cuentas_demo.values() if cuenta is not None
+    }
+    conversaciones_registradas = [
+        registro
+        for registro in almacenamiento.cargar("mensajes")
+        if registro.get("tipo") == "conversacion"
+        and registro.get("demo_id") in IDS_CONVERSACIONES_DEMO
+    ]
+    for conversacion in conversaciones_registradas:
+        participantes = set(conversacion.get("participantes", []))
+        if not participantes or not participantes.issubset(cuentas_propias):
+            raise ValueError(
+                "Una conversación demo está asociada a cuentas ajenas; "
+                "no se modificó."
+            )
 
 
 def _reiniciar_datos_demo(cuentas_demo):
-    cuenta_profesional = cuentas_demo["profesional"]
-    especialista_id = (
-        _id_especialista_demo(cuenta_profesional)
-        if cuenta_profesional is not None
-        else None
-    )
-    contratos_demo = [
-        contrato
-        for contrato in fn_historial_contratos()
-        if _es_contrato_demo(contrato, especialista_id)
-    ]
+    _validar_propiedad_conversaciones_demo(cuentas_demo)
     conversaciones_demo = consultar_conversaciones_demo(
         IDS_CONVERSACIONES_DEMO
     )
     ids_conversacion = {conversacion["id"] for conversacion in conversaciones_demo}
     servicios_chat_demo = [
         contrato
-        for contrato in fn_historial_contratos()
+        for contrato in _historial_contratos_sin_migrar()
         if contrato.origen == "chat"
+        and contrato.estado != "eliminado"
         and contrato.conversacion_id in ids_conversacion
     ]
-    ids_contrato = {
-        contrato.id for contrato in contratos_demo + servicios_chat_demo
-    }
-    resenas = fn_consultar_resenas_especialista(
-        PROFESIONAL["profile"]["name"]
-    )
+    ids_contrato = {contrato.id for contrato in servicios_chat_demo}
+    resenas = [
+        resena
+        for resena in almacenamiento.cargar("resenas")
+        if resena.get("contrato_id") in ids_contrato
+    ]
     resenas_eliminadas = 0
     for resena in resenas:
-        if resena.contrato_id in ids_contrato:
-            fn_eliminar_resena(resena.id, resena.cliente)
-            resenas_eliminadas += 1
+        fn_eliminar_resena(resena["id"], resena["cliente"])
+        resenas_eliminadas += 1
     if resenas_eliminadas:
         print(f"Reseñas demo retiradas: {resenas_eliminadas}.")
 
-    for contrato in contratos_demo:
-        if contrato.estado != "eliminado":
-            fn_eliminar_contrato(contrato.id)
     for contrato in servicios_chat_demo:
         fn_eliminar_servicio_demo_chat(
             contrato.id,
             contrato.conversacion_id,
         )
-    if contratos_demo or servicios_chat_demo:
+    if servicios_chat_demo:
         print(
-            "Servicios demo retirados: "
-            f"{len(contratos_demo) + len(servicios_chat_demo)}."
+            f"Servicios demo retirados: {len(servicios_chat_demo)}."
         )
 
     conversaciones_eliminadas = eliminar_conversaciones_demo(
@@ -608,13 +588,6 @@ def _reiniciar_datos_demo(cuentas_demo):
             "Conversaciones y propuestas demo eliminadas: "
             f"{conversaciones_eliminadas}."
         )
-
-    for cuenta in cuentas_demo.values():
-        if cuenta is not None:
-            fn_eliminar_cuenta(cuenta.id)
-    if any(cuenta is not None for cuenta in cuentas_demo.values()):
-        print("Cuentas demo anteriores: eliminadas.")
-
 
 def _guardar_cuenta_demo(datos, contrasena):
     cuenta = fn_consultar_cuenta_por_email(datos["email"])
@@ -631,6 +604,13 @@ def _guardar_cuenta_demo(datos, contrasena):
     return cuenta
 
 
+def _historial_contratos_sin_migrar():
+    return [
+        Contrato.desde_diccionario(datos)
+        for datos in almacenamiento.cargar("contratos")
+    ]
+
+
 def _id_especialista_demo(cuenta_profesional):
     especialista = next(
         (
@@ -645,110 +625,46 @@ def _id_especialista_demo(cuenta_profesional):
     return especialista["id"]
 
 
-def _buscar_contrato_demo(cliente, servicio, especialista_id):
-    contratos = [
-        contrato
-        for contrato in fn_historial_contratos()
-        if contrato.estado != "eliminado"
-        and contrato.especialista == PROFESIONAL["profile"]["name"]
-        and contrato.especialista_id in (None, especialista_id)
-        and contrato.cliente == cliente
-        and contrato.servicio == servicio
-    ]
-    if len(contratos) > 1:
-        raise ValueError(
-            f"Hay contratos duplicados para el servicio demo '{servicio}'."
-        )
-    return contratos[0] if contratos else None
-
-
-def _asegurar_contrato(
-    cliente,
-    servicio,
-    precio,
-    descripcion,
-    especialista_id,
-    cliente_id,
-):
-    contrato = _buscar_contrato_demo(
-        cliente,
-        servicio,
-        especialista_id,
-    )
-    if contrato is None:
-        contrato = fn_crear_contrato(
-            cliente,
-            PROFESIONAL["profile"]["name"],
-            servicio,
-            precio,
-            descripcion,
-            p_cliente_id=cliente_id,
-            p_estado="pendiente",
-            p_especialista_id=especialista_id,
-        )
-        print(f"Contrato demo '{servicio}': creado.")
-
-    if contrato.estado not in ("pendiente", "activo", "completado"):
-        raise ValueError(
-            f"El contrato demo '{servicio}' está '{contrato.estado}'; "
-            "ejecuta --reiniciar para recrearlo."
-        )
-    if contrato.precio != precio or contrato.descripcion != descripcion:
-        contrato = fn_modificar_contrato(
-            contrato.id,
-            p_precio=precio,
-            p_descripcion=descripcion,
-        )
-    if contrato.estado == "pendiente":
-        contrato = fn_cambiar_estado_contrato(contrato.id, "activo")
-    if contrato.estado == "activo":
-        contrato = fn_cambiar_estado_contrato(contrato.id, "completado")
-    if contrato.estado == "completado":
-        print(f"Contrato demo '{servicio}': completado.")
-    return contrato
-
-
-def _asegurar_resena(contrato, cliente, calificacion, comentario):
+def _asegurar_resena_chat_demo(contrato, cuenta_cliente):
     resenas = [
         resena
-        for resena in fn_consultar_resenas_especialista(
-            PROFESIONAL["profile"]["name"]
-        )
-        if resena.contrato_id == contrato.id
+        for resena in almacenamiento.cargar("resenas")
+        if resena.get("contrato_id") == contrato.id
     ]
     if len(resenas) > 1:
-        raise ValueError(
-            f"El contrato demo {contrato.id} ya tiene reseñas duplicadas."
-        )
+        raise ValueError("El servicio demo tiene reseñas duplicadas.")
     if not resenas:
-        fn_crear_resena(contrato.id, cliente, calificacion, comentario)
-        print(f"Reseña demo para '{contrato.servicio}': creada.")
+        fn_crear_resena(
+            contrato.id,
+            cuenta_cliente.perfil["name"],
+            RESENA_SERVICIO_COMPLETADO_DEMO["calificacion"],
+            RESENA_SERVICIO_COMPLETADO_DEMO["comentario"],
+        )
+        print("Reseña demo del servicio completado: creada.")
         return
 
     resena = resenas[0]
-    if resena.cliente != cliente:
-        raise ValueError(
-            f"La reseña del contrato demo {contrato.id} tiene otro autor."
-        )
+    if resena["cliente"] != cuenta_cliente.perfil["name"]:
+        raise ValueError("La reseña del servicio demo tiene otro autor.")
     if (
-        resena.calificacion != calificacion
-        or resena.comentario != comentario
+        resena["calificacion"] != RESENA_SERVICIO_COMPLETADO_DEMO["calificacion"]
+        or resena["comentario"] != RESENA_SERVICIO_COMPLETADO_DEMO["comentario"]
     ):
         fn_modificar_resena(
-            resena.id,
-            cliente,
-            p_calificacion=calificacion,
-            p_comentario=comentario,
+            resena["id"],
+            cuenta_cliente.perfil["name"],
+            p_calificacion=RESENA_SERVICIO_COMPLETADO_DEMO["calificacion"],
+            p_comentario=RESENA_SERVICIO_COMPLETADO_DEMO["comentario"],
         )
-        print(f"Reseña demo para '{contrato.servicio}': actualizada.")
+        print("Reseña demo del servicio completado: actualizada.")
     else:
-        print(f"Reseña demo para '{contrato.servicio}': ya existe; omitida.")
+        print("Reseña demo del servicio completado: ya existe; omitida.")
 
 
 def _buscar_servicio_chat_demo(conversacion_id):
     servicios = [
         contrato
-        for contrato in fn_historial_contratos()
+        for contrato in _historial_contratos_sin_migrar()
         if contrato.estado != "eliminado"
         and contrato.origen == "chat"
         and contrato.conversacion_id == conversacion_id
@@ -758,19 +674,27 @@ def _buscar_servicio_chat_demo(conversacion_id):
     return servicios[0] if servicios else None
 
 
-def _asegurar_confirmacion_pendiente_demo(contrato, cuenta_profesional):
+def _asegurar_confirmacion_pendiente_demo(
+    contrato,
+    cuenta_profesional,
+    confirmaciones_esperadas,
+):
     cantidad_confirmaciones = sum((
         bool(contrato.confirmacion_cliente_fecha),
         bool(contrato.confirmacion_especialista_fecha),
     ))
-    if cantidad_confirmaciones == 0:
+    if confirmaciones_esperadas == 0 and cantidad_confirmaciones != 0:
+        raise ValueError(
+            "El servicio demo pendiente no debe tener confirmaciones."
+        )
+    if confirmaciones_esperadas == 1 and cantidad_confirmaciones == 0:
         confirmar_finalizacion_servicio(
             cuenta_profesional.id,
             contrato.id,
         )
-    elif cantidad_confirmaciones > 1:
+    elif cantidad_confirmaciones != confirmaciones_esperadas:
         raise ValueError(
-            "El servicio demo pendiente debe tener una sola confirmación."
+            "El número de confirmaciones del servicio demo no coincide."
         )
     return fn_consultar_contrato(contrato.id)
 
@@ -838,6 +762,7 @@ def _asegurar_servicio_chat_demo(
             servicio = _asegurar_confirmacion_pendiente_demo(
                 servicio,
                 cuenta_profesional,
+                datos["confirmaciones"],
             )
         elif servicio.estado == "completado":
             servicio = _completar_servicio_chat_demo(
@@ -918,6 +843,7 @@ def _asegurar_servicio_chat_demo(
         servicio = _asegurar_confirmacion_pendiente_demo(
             servicio,
             cuenta_profesional,
+            datos["confirmaciones"],
         )
     print(f"Servicio demo {datos['estado']}: creado.")
     return servicio
@@ -927,11 +853,12 @@ def _asegurar_conversacion_interactiva_demo(
     cuenta_profesional,
     cuenta_cliente,
     especialista_id,
+    datos,
 ):
     conversacion = iniciar_conversacion_demo(
         cuenta_cliente.id,
         especialista_id,
-        CONVERSACION_INTERACTIVA_DEMO["demo_id"],
+        datos["demo_id"],
     )
     if not any(
         mensaje.get("de") == "yo" and mensaje.get("tipo") == "mensaje"
@@ -940,7 +867,7 @@ def _asegurar_conversacion_interactiva_demo(
         enviar_mensaje(
             cuenta_cliente.id,
             conversacion["id"],
-            CONVERSACION_INTERACTIVA_DEMO["mensaje"],
+            datos["mensaje"],
         )
     if conversacion.get("es_demo"):
         raise ValueError(
@@ -950,15 +877,60 @@ def _asegurar_conversacion_interactiva_demo(
     return conversacion
 
 
+def _actualizar_conversaciones_demo(conversaciones):
+    registros = almacenamiento.cargar("mensajes")
+    modificados = False
+    for registro in registros:
+        if (
+            not isinstance(registro, dict)
+            or registro.get("tipo") != "conversacion"
+            or registro.get("demo_id") not in conversaciones
+        ):
+            continue
+        cuenta_profesional, cuenta_cliente, especialista_id = conversaciones[
+            registro["demo_id"]
+        ]
+        if set(registro.get("participantes", [])) != {
+            cuenta_profesional.id,
+            cuenta_cliente.id,
+        }:
+            raise ValueError(
+                "Una conversación demo está asociada a cuentas ajenas; "
+                "no se modificó."
+            )
+        perfil_profesional = cuenta_profesional.perfil
+        perfil_cliente = cuenta_cliente.perfil
+        valores = {
+            "especialista_cuenta_id": cuenta_profesional.id,
+            "especialista_id": especialista_id,
+            "nombre": perfil_profesional["name"],
+            "oficio": perfil_profesional["profession"],
+            "ubicacion": perfil_profesional["city"],
+            "foto": perfil_profesional.get("photoUrl", ""),
+            "cliente_id": cuenta_cliente.id,
+            "cliente_nombre": perfil_cliente["name"],
+            "cliente_ciudad": perfil_cliente.get("city", ""),
+            "cliente_foto": perfil_cliente.get("photoUrl", ""),
+        }
+        for campo, valor in valores.items():
+            if registro.get(campo) != valor:
+                registro[campo] = valor
+                modificados = True
+    if modificados:
+        almacenamiento.guardar("mensajes", registros)
+
+
 def cargar_demo(reiniciar=False):
     cuentas_demo = {}
     contrasenas = {}
-    for clave, datos, tipo in CUENTAS_DEMO:
+    for clave, datos, _ in CUENTAS_DEMO:
         cuenta = fn_consultar_cuenta_por_email(datos["email"])
         _validar_cuenta_demo(cuenta, datos["profile"])
         cuentas_demo[clave] = cuenta
-        if reiniciar or cuenta is None:
-            contrasenas[datos["email"]] = _pedir_contrasena(tipo)
+        if cuenta is None:
+            contrasenas[datos["email"]] = _nueva_contrasena_demo()
+
+    _validar_propiedad_conversaciones_demo(cuentas_demo)
 
     if reiniciar:
         for clave, datos, _ in CUENTAS_DEMO:
@@ -968,7 +940,6 @@ def cargar_demo(reiniciar=False):
             ):
                 datos["profile"]["photoUrl"] = cuenta.perfil["photoUrl"]
         _reiniciar_datos_demo(cuentas_demo)
-        cuentas_demo = dict.fromkeys(cuentas_demo)
 
     for clave, datos, _ in CUENTAS_DEMO:
         cuentas_demo[clave] = _guardar_cuenta_demo(
@@ -980,46 +951,70 @@ def cargar_demo(reiniciar=False):
     cuenta_cliente = cuentas_demo["cliente"]
     cuenta_profesional_interactivo = cuentas_demo["profesional_interactivo"]
     cuenta_cliente_interactivo = cuentas_demo["cliente_interactivo"]
+    cuenta_profesional_secundario = cuentas_demo["profesional_secundario"]
+    cuenta_cliente_secundario = cuentas_demo["cliente_secundario"]
     especialista_id = _id_especialista_demo(cuenta_profesional)
     especialista_interactivo_id = _id_especialista_demo(
         cuenta_profesional_interactivo
     )
+    especialista_secundario_id = _id_especialista_demo(
+        cuenta_profesional_secundario
+    )
 
-    for (
-        cliente,
-        servicio,
-        precio,
-        descripcion,
-        calificacion,
-        comentario,
-    ) in RESENAS_DEMO:
-        contrato = _asegurar_contrato(
-            cliente,
-            servicio,
-            precio,
-            descripcion,
-            especialista_id,
-            cuenta_cliente.id if cliente == CLIENTE["profile"]["name"] else None,
-        )
-        _asegurar_resena(contrato, cliente, calificacion, comentario)
-
+    servicios = {}
     for servicio in SERVICIOS_CHAT_DEMO:
-        _asegurar_servicio_chat_demo(
+        servicios[servicio["demo_id"]] = _asegurar_servicio_chat_demo(
             servicio,
             cuenta_profesional,
             cuenta_cliente,
             especialista_id,
         )
 
+    demo_id_completado = next(
+        datos["demo_id"]
+        for datos in SERVICIOS_CHAT_DEMO
+        if datos["estado"] == "completado"
+    )
+    servicio_completado = servicios[demo_id_completado]
+    _asegurar_resena_chat_demo(servicio_completado, cuenta_cliente)
+
     _asegurar_conversacion_interactiva_demo(
         cuenta_profesional_interactivo,
         cuenta_cliente_interactivo,
         especialista_interactivo_id,
+        CONVERSACIONES_INTERACTIVAS_DEMO[0],
     )
+    _asegurar_conversacion_interactiva_demo(
+        cuenta_profesional_secundario,
+        cuenta_cliente_secundario,
+        especialista_secundario_id,
+        CONVERSACIONES_INTERACTIVAS_DEMO[1],
+    )
+    conversaciones_a_actualizar = {
+        datos["demo_id"]: (
+            cuenta_profesional,
+            cuenta_cliente,
+            especialista_id,
+        )
+        for datos in SERVICIOS_CHAT_DEMO
+    }
+    conversaciones_a_actualizar.update({
+        CONVERSACIONES_INTERACTIVAS_DEMO[0]["demo_id"]: (
+            cuenta_profesional_interactivo,
+            cuenta_cliente_interactivo,
+            especialista_interactivo_id,
+        ),
+        CONVERSACIONES_INTERACTIVAS_DEMO[1]["demo_id"]: (
+            cuenta_profesional_secundario,
+            cuenta_cliente_secundario,
+            especialista_secundario_id,
+        ),
+    })
+    _actualizar_conversaciones_demo(conversaciones_a_actualizar)
 
     print(
-        "Carga demo terminada: 4 cuentas, 8 reseñas, 2 servicios negociados "
-        "y 1 conversación interactiva."
+        "Carga demo terminada: 6 cuentas (3 clientes y 3 especialistas), "
+        "3 servicios de chat y 2 conversaciones de contacto."
     )
 
 
@@ -1030,7 +1025,10 @@ def main():
     parser.add_argument(
         "--reiniciar",
         action="store_true",
-        help="Elimina los datos demo identificados y los vuelve a crear.",
+        help=(
+            "Recrea servicios y conversaciones demo sin borrar las cuentas "
+            "ni modificar datos ajenos."
+        ),
     )
     argumentos = parser.parse_args()
     try:

@@ -66,6 +66,7 @@ class ApiEspecialistasTests(unittest.TestCase):
                 "email": "privado@example.com",
                 "password_hash": "no-debe-publicarse",
                 "profile": {
+                    "accountType": "specialist",
                     "name": "Lucía Rojas",
                     "profession": "Electricista",
                     "city": "Cali, Valle del Cauca",

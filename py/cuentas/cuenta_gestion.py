@@ -1,4 +1,5 @@
 import json
+import math
 import re
 from threading import RLock
 
@@ -18,6 +19,7 @@ PROFILE_DEFAULTS = {
     "name": "",
     "profession": "",
     "city": "",
+    "tarifa": None,
     "university": "",
     "photoUrl": "",
     "coverEyebrow": "",
@@ -74,10 +76,7 @@ def _normalizar_perfil(perfil, existente=None):
         if campo in perfil:
             normalizado[campo] = perfil[campo]
     if "accountType" not in perfil:
-        perfil_previo = existente or perfil
-        normalizado["accountType"] = (
-            "specialist" if perfil_previo.get("profession") else "client"
-        )
+        normalizado["accountType"] = "client"
 
     for campo, limite in PROFILE_TEXT_LIMITS.items():
         valor = normalizado[campo]
@@ -97,6 +96,15 @@ def _normalizar_perfil(perfil, existente=None):
         raise ValueError("Selecciona un tipo de cuenta válido.")
     if normalizado["accountType"] == "specialist" and not normalizado["profession"]:
         raise ValueError("La profesión es obligatoria para especialistas.")
+
+    tarifa = normalizado["tarifa"]
+    if tarifa is not None and (
+        isinstance(tarifa, bool)
+        or not isinstance(tarifa, (int, float))
+        or not math.isfinite(tarifa)
+        or tarifa <= 0
+    ):
+        raise ValueError("La tarifa debe ser un número mayor que cero.")
 
     for campo in ("about", "interests"):
         valores = normalizado[campo]
@@ -175,10 +183,7 @@ def fn_obtener_perfil(cuenta_id):
     perfil = fn_consultar_cuenta(cuenta_id).perfil
     if "accountType" in perfil:
         return perfil
-    return {
-        **perfil,
-        "accountType": "specialist" if perfil.get("profession") else "client",
-    }
+    return {**perfil, "accountType": "client"}
 
 
 def fn_editar_perfil(cuenta_id, perfil):

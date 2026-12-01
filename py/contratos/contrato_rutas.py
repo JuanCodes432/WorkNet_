@@ -76,7 +76,10 @@ def _contrato_de_cuenta(contrato_id, cuenta_id):
 def _rol_en_contrato(contrato, cuenta_id):
     if contrato.cliente_id == cuenta_id:
         return "cliente"
-    especialista = buscar_especialista(contrato.especialista_id)
+    especialista = buscar_especialista(
+        contrato.especialista_id,
+        incluir_archivados=True,
+    )
     if especialista and especialista.get("_cuenta_id") == cuenta_id:
         return "especialista"
     raise PermissionError("No puedes consultar ni modificar este contrato")

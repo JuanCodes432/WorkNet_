@@ -219,6 +219,7 @@ data/contadores.json
 data/contratos.json
 data/resenas.json
 data/profile_photos/
+backups/
 
 # Streamlit
 .streamlit/secrets.toml

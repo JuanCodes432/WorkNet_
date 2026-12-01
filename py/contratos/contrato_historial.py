@@ -23,7 +23,10 @@ def fn_historial_contratos():
         )
         if not fecha_legada:
             continue
-        especialista = buscar_especialista(datos.get("especialista_id"))
+        especialista = buscar_especialista(
+            datos.get("especialista_id"),
+            incluir_archivados=True,
+        )
         confirmaciones = (
             (
                 "confirmacion_cliente_por",
