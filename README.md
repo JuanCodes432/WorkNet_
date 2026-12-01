@@ -53,6 +53,12 @@ Las fotos se guardan en `data/profile_photos/` y se excluyen de Git.
 Al arrancar, los contratos y las seis rese?as de ejemplo de Carlos G?mez se
 cargan ?nicamente cuando sus archivos correspondientes est?n vac?os.
 
+### Cuentas de demostración
+
+Desde la raíz del repositorio, ejecuta `python py\cargar_demo.py` para crear o actualizar las dos cuentas de demostración y sus datos asociados. Usa `python py\cargar_demo.py --reiniciar` para eliminarlos y volverlos a crear. El script solicita las contraseñas en una terminal interactiva y las oculta al escribirlas.
+
+Estas cuentas, sus contratos y sus reseñas son únicamente de demostración y no representan servicios reales.
+
 ## Rutas web
 
 Los archivos de páginas están en `html/`, las hojas de estilo en `css/` y los
