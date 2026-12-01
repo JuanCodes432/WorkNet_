@@ -1610,9 +1610,35 @@
     "inicio": "2026-12-01T06:44:13+00:00",
     "precio_propuesto": null,
     "propuesto_por": null,
-    "precio_acordado": null,
-    "contrato_id": null,
-    "demo_id": "worknet-cargar-demo-chat-interactivo-dos"
+    "precio_acordado": 200,
+    "contrato_id": 59,
+    "demo_id": "worknet-cargar-demo-chat-interactivo-dos",
+    "propuestas": [
+      {
+        "id": "963d0d3a09a8460ead55bf36eb44e267",
+        "conversacion_id": "fec18da64f264e2aa9be15008fa5148c",
+        "negociacion_id": "b2cffedc6fbd4f14ab93ca05459382c0",
+        "ronda": 1,
+        "tipo": "propuesta",
+        "estado": "aceptada",
+        "autor_id": 21,
+        "autor_rol": "especialista",
+        "servicio": "Arreglo toma corriente",
+        "alcance": "Lograr su correcto funcionamiento",
+        "precio": 200,
+        "fecha": "2026-12-01",
+        "lugar": "Cll 6a-Trv-20-53",
+        "condiciones": "No existan más daños.",
+        "mensaje": "",
+        "fecha_creacion": "2026-12-01T15:48:18+00:00",
+        "fecha_aceptacion": "2026-12-01T15:49:07+00:00"
+      }
+    ],
+    "propuesta_aceptada_id": "963d0d3a09a8460ead55bf36eb44e267",
+    "acuerdo_confirmado_por": 24,
+    "contrato_ids": [
+      59
+    ]
   },
   {
     "tipo": "mensaje",
@@ -1655,6 +1681,7 @@
     "fecha": "2026-12-01T06:44:13+00:00"
   },
   {
+<<<<<<< HEAD
     "tipo": "conversacion",
     "conversacion_id": "22d21ada0b1d4226adf7788c781e9eda",
     "participantes": [
@@ -1676,5 +1703,47 @@
     "propuesto_por": null,
     "precio_acordado": null,
     "contrato_id": null
+=======
+    "tipo": "mensaje",
+    "tipo_mensaje": "propuesta_servicio",
+    "id": "523016faab93403787d284a8e3496ff6",
+    "conversacion_id": "fec18da64f264e2aa9be15008fa5148c",
+    "remitente_id": 21,
+    "propuesta_id": "963d0d3a09a8460ead55bf36eb44e267",
+    "texto": "El especialista envió la propuesta 1.",
+    "fecha": "2026-12-01T15:48:18+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "propuesta_aceptada",
+    "id": "8d8d27ebd8b64e06ba58f7804cf28842",
+    "conversacion_id": "fec18da64f264e2aa9be15008fa5148c",
+    "remitente_id": 24,
+    "propuesta_id": "963d0d3a09a8460ead55bf36eb44e267",
+    "texto": "Se aceptó la propuesta 1.",
+    "fecha": "2026-12-01T15:48:18+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "confirmacion_finalizacion",
+    "id": "6ad535b9414d48d2b60ca0f15c132117",
+    "conversacion_id": "fec18da64f264e2aa9be15008fa5148c",
+    "remitente_id": 21,
+    "servicio_id": 59,
+    "rol_confirmacion": "especialista",
+    "texto": "El especialista confirmó la finalización del servicio.",
+    "fecha": "2026-12-01T15:49:46+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "confirmacion_finalizacion",
+    "id": "80c1013d11c64a10a326a90b0345f97e",
+    "conversacion_id": "fec18da64f264e2aa9be15008fa5148c",
+    "remitente_id": 24,
+    "servicio_id": 59,
+    "rol_confirmacion": "cliente",
+    "texto": "El cliente confirmó la finalización del servicio.",
+    "fecha": "2026-12-01T15:50:11+00:00"
+>>>>>>> 015c5e52eab7fa264d85cd37adc7795b3417827a
   }
 ]
