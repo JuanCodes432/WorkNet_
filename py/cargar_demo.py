@@ -1,9 +1,15 @@
 """Crea o reinicia las cuentas y reseñas de demostración de WorkNet."""
 
 import argparse
+from io import BytesIO
 from getpass import getpass
+import math
+import struct
 import sys
+from types import SimpleNamespace
+import zlib
 
+from cuentas.cuenta_rutas import PROFILE_PHOTOS_DIR, _guardar_foto_perfil
 from cuentas.cuenta_consulta import fn_consultar_cuenta_por_email
 from cuentas.cuenta_gestion import (
     fn_crear_cuenta,
@@ -34,7 +40,7 @@ PROFESIONAL = {
         "profession": "Electricista residencial",
         "city": "Popayán, Cauca",
         "university": "SENA, Regional Cauca",
-        "photoUrl": "",
+        "photoUrl": "/profile-photos/88bb943ffe924409893cb209059dd5e6.png",
         "coverEyebrow": "Electricidad residencial en Popayán",
         "coverTitle": "Soluciones eléctricas residenciales, explicadas con claridad",
         "about": [
@@ -96,7 +102,7 @@ CLIENTE = {
         "profession": "Docente de primaria",
         "city": "Popayán, Cauca",
         "university": "Universidad del Cauca",
-        "photoUrl": "",
+        "photoUrl": "/profile-photos/afc199f54e2d4c7499ea6f10d3983af0.png",
         "coverEyebrow": "Cliente de WorkNet",
         "coverTitle": "Contrataciones claras y cuidadas en Popayán",
         "about": [
@@ -130,6 +136,10 @@ CLIENTE = {
         "shareUrl": "",
     },
 }
+
+AVATAR_SIZE = 512
+AVATAR_FONDO = "#e3f4fc"
+AVATAR_AZUL = "#2463eb"
 
 RESENAS_DEMO = (
     (
@@ -205,6 +215,129 @@ RESENAS_DEMO = (
         "de irse. La coordinación fue sencilla de principio a fin.",
     ),
 )
+
+
+def _rgb(color):
+    return bytes.fromhex(color.lstrip("#"))
+
+
+def _pintar_elipse(pixeles, centro_x, centro_y, radio_x, radio_y, color):
+    tono = _rgb(color)
+    limite_y = range(max(0, centro_y - radio_y), min(AVATAR_SIZE, centro_y + radio_y))
+    for y in limite_y:
+        proporcion_y = (y - centro_y) / radio_y
+        alcance_x = int(radio_x * math.sqrt(1 - proporcion_y * proporcion_y))
+        inicio_x = max(0, centro_x - alcance_x)
+        fin_x = min(AVATAR_SIZE, centro_x + alcance_x)
+        for x in range(inicio_x, fin_x):
+            inicio = (y * AVATAR_SIZE + x) * 3
+            pixeles[inicio:inicio + 3] = tono
+
+
+def _pintar_poligono(pixeles, puntos, color):
+    tono = _rgb(color)
+    inicio_y = max(0, min(punto[1] for punto in puntos))
+    fin_y = min(AVATAR_SIZE, max(punto[1] for punto in puntos))
+    for y in range(inicio_y, fin_y):
+        cruces = []
+        for indice, (x1, y1) in enumerate(puntos):
+            x2, y2 = puntos[(indice + 1) % len(puntos)]
+            if (y1 <= y < y2) or (y2 <= y < y1):
+                cruces.append(x1 + (y - y1) * (x2 - x1) / (y2 - y1))
+        cruces.sort()
+        for indice in range(0, len(cruces) - 1, 2):
+            inicio_x = max(0, int(cruces[indice]))
+            fin_x = min(AVATAR_SIZE, int(cruces[indice + 1]))
+            for x in range(inicio_x, fin_x):
+                inicio = (y * AVATAR_SIZE + x) * 3
+                pixeles[inicio:inicio + 3] = tono
+
+
+def _png_chunk(tipo, contenido):
+    datos = tipo + contenido
+    return (
+        struct.pack(">I", len(contenido))
+        + datos
+        + struct.pack(">I", zlib.crc32(datos) & 0xFFFFFFFF)
+    )
+
+
+def _crear_avatar_png(tipo):
+    fondo = _rgb(AVATAR_FONDO)
+    pixeles = bytearray(fondo * (AVATAR_SIZE * AVATAR_SIZE))
+    _pintar_elipse(pixeles, 256, 256, 222, 222, "#d5edf9")
+
+    color_cabello = "#293750" if tipo == "professional" else "#3b3048"
+    color_piel = "#efc49e" if tipo == "professional" else "#d99c78"
+    color_camisa = AVATAR_AZUL if tipo == "professional" else "#427cae"
+    _pintar_poligono(
+        pixeles,
+        [(52, 512), (87, 427), (162, 382), (350, 382), (425, 427), (460, 512)],
+        color_camisa,
+    )
+    _pintar_poligono(
+        pixeles,
+        [(205, 378), (256, 432), (307, 378), (284, 365), (228, 365)],
+        "#ffffff",
+    )
+    _pintar_poligono(
+        pixeles,
+        [(226, 318), (286, 318), (286, 392), (256, 412), (226, 392)],
+        color_piel,
+    )
+    _pintar_elipse(pixeles, 256, 221, 123, 151, color_cabello)
+    _pintar_elipse(pixeles, 160, 228, 22, 34, color_piel)
+    _pintar_elipse(pixeles, 352, 228, 22, 34, color_piel)
+    _pintar_elipse(pixeles, 256, 218, 96, 119, color_piel)
+    _pintar_elipse(pixeles, 256, 139, 107, 69, color_cabello)
+    if tipo == "client":
+        _pintar_elipse(pixeles, 347, 142, 30, 30, "#3b3048")
+
+    _pintar_poligono(pixeles, [(214, 208), (239, 204), (239, 210), (214, 215)], color_cabello)
+    _pintar_poligono(pixeles, [(273, 204), (298, 208), (298, 215), (273, 210)], color_cabello)
+    _pintar_elipse(pixeles, 227, 226, 5, 7, "#253348")
+    _pintar_elipse(pixeles, 285, 226, 5, 7, "#253348")
+    _pintar_poligono(pixeles, [(253, 232), (246, 260), (260, 260)], "#c88b6d")
+    _pintar_poligono(pixeles, [(236, 281), (276, 281), (269, 289), (243, 289)], "#9f4f50")
+
+    filas = []
+    ancho_fila = AVATAR_SIZE * 3
+    for y in range(AVATAR_SIZE):
+        inicio = y * ancho_fila
+        filas.append(b"\x00" + pixeles[inicio:inicio + ancho_fila])
+    cabecera = struct.pack(">IIBBBBB", AVATAR_SIZE, AVATAR_SIZE, 8, 2, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + _png_chunk(b"IHDR", cabecera)
+        + _png_chunk(b"IDAT", zlib.compress(b"".join(filas)))
+        + _png_chunk(b"IEND", b"")
+    )
+
+
+def _foto_perfil_existe(url):
+    prefijo = "/profile-photos/"
+    if not isinstance(url, str) or not url.startswith(prefijo):
+        return False
+    nombre = url[len(prefijo):]
+    if not nombre or "/" in nombre or "\\" in nombre:
+        return False
+    return (PROFILE_PHOTOS_DIR / nombre).is_file()
+
+
+def _asegurar_foto_demo(datos, cuenta=None):
+    perfil = datos["profile"]
+    foto_actual = (cuenta.perfil or {}).get("photoUrl", "") if cuenta else ""
+    if _foto_perfil_existe(foto_actual):
+        perfil["photoUrl"] = foto_actual
+    if not _foto_perfil_existe(perfil.get("photoUrl", "")):
+        tipo = "professional" if perfil["accountType"] == "specialist" else "client"
+        archivo = SimpleNamespace(
+            filename="avatar-demo.png",
+            stream=BytesIO(_crear_avatar_png(tipo)),
+        )
+        foto_url, _ = _guardar_foto_perfil(archivo)
+        perfil["photoUrl"] = foto_url
+    print(f"Foto demo para {datos['email']}: asignada.")
 
 
 def _pedir_contrasena(email):
@@ -286,6 +419,7 @@ def _guardar_cuenta_demo(datos, contrasena):
     cuenta = fn_consultar_cuenta_por_email(datos["email"])
     perfil = datos["profile"]
     _validar_cuenta_demo(cuenta, perfil)
+    _asegurar_foto_demo(datos, cuenta)
     if cuenta is None:
         cuenta = fn_crear_cuenta(datos["email"], contrasena, perfil)
         print(f"Cuenta demo {datos['email']}: creada.")
@@ -424,6 +558,14 @@ def cargar_demo(reiniciar=False):
         contrasenas[CLIENTE["email"]] = _pedir_contrasena(CLIENTE["email"])
 
     if reiniciar:
+        for datos, cuenta in (
+            (PROFESIONAL, cuenta_profesional),
+            (CLIENTE, cuenta_cliente),
+        ):
+            if cuenta and _foto_perfil_existe(
+                cuenta.perfil.get("photoUrl", "")
+            ):
+                datos["profile"]["photoUrl"] = cuenta.perfil["photoUrl"]
         _reiniciar_datos_demo(cuenta_profesional, cuenta_cliente)
         cuenta_profesional = None
         cuenta_cliente = None
