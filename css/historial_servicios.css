@@ -218,7 +218,11 @@
 }
 
 .service-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   justify-self: start;
+  max-width: 100%;
   min-height: var(--alto-boton);
   padding: 0 var(--espacio-4);
   border: var(--borde-ancho) solid var(--azul);
@@ -229,6 +233,9 @@
   font-size: var(--texto-boton);
   font-weight: 600;
   cursor: pointer;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-decoration: none;
   transition: background-color var(--duracion-transicion), border-color var(--duracion-transicion);
 }
 
@@ -257,6 +264,28 @@
   margin: 0;
   color: var(--estado-error-texto);
   font-size: var(--texto-secundario);
+}
+
+.service-confirmation-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--espacio-3);
+  border: var(--borde-ancho) solid var(--estado-pendiente-borde);
+  border-radius: var(--radio-boton);
+  background: var(--estado-pendiente-fondo);
+  color: var(--estado-pendiente-texto);
+  font-size: var(--texto-secundario);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.service-confirmation-meta {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--texto-detalle);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .service-date {
@@ -353,5 +382,6 @@
 
   .service-date {
     text-align: left;
+    white-space: normal;
   }
 }

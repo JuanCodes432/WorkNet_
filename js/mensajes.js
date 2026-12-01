@@ -280,6 +280,21 @@
   }
 
   function crearMensaje(mensaje, conversacion) {
+    if (mensaje.tipo === "confirmacion_finalizacion") {
+      const evento = el("p", "evento-acuerdo", mensaje.texto);
+      evento.setAttribute("role", "status");
+      if (mensaje.servicio_id) {
+        evento.append(` · Servicio #${mensaje.servicio_id}`);
+      }
+      const fecha = formatearFecha(mensaje.fecha);
+      if (fecha) {
+        const hora = el("time", "evento-acuerdo__fecha", fecha);
+        hora.dateTime = mensaje.fecha;
+        evento.append(" · ", hora);
+      }
+      return evento;
+    }
+
     if (
       mensaje.tipo === "propuesta_servicio"
       || mensaje.tipo === "contraoferta"
@@ -386,6 +401,18 @@
       hora.dateTime = propuesta.fecha_creacion;
       tarjeta.appendChild(hora);
     }
+
+    if (["aceptada", "reemplazada", "rechazada"].includes(propuesta.estado)) {
+      const historial = el("details", "propuesta-historica");
+      historial.classList.toggle("propuesta-historica--yo", mensaje.de === "yo");
+      const resumen = el(
+        "summary",
+        "propuesta-historica__resumen",
+        `${titulo.textContent} · ${estados[propuesta.estado]}`,
+      );
+      historial.append(resumen, tarjeta);
+      return historial;
+    }
     return tarjeta;
   }
 
@@ -470,14 +497,14 @@
       ? "Precio de la contraoferta (COP)"
       : "Precio de la propuesta (COP)";
     $condicionesPropuesta.disabled = !mostrarFormulario;
-    $estadoPrecio.textContent = conversacion.contrato_id
-      ? `Servicio #${conversacion.contrato_id} creado al aceptar el acuerdo.`
-      : propuestaActual
-        ? `Propuesta ${propuestaActual.ronda}: ${
-          propuestaActual.estado === "contraoferta"
-            ? "contraoferta del cliente"
-            : "enviada por el especialista"
-        }.`
+    $estadoPrecio.textContent = propuestaActual
+      ? `Propuesta ${propuestaActual.ronda}: ${
+        propuestaActual.estado === "contraoferta"
+          ? "contraoferta del cliente"
+          : "enviada por el especialista"
+      }.`
+      : conversacion.contrato_id
+        ? `Servicio #${conversacion.contrato_id} creado al aceptar el acuerdo.`
         : puedeEnviar
           ? "Completa los términos para enviar una propuesta de servicio."
           : conversacion.precio_propuesto !== null
@@ -511,8 +538,11 @@
       ? Array.from($historial.querySelectorAll("[data-propuesta-card]"))
         .find(tarjeta => tarjeta.dataset.propuestaCard === idPropuestaVisible)
       : null;
-    if (tarjetaActual) tarjetaActual.appendChild($acuerdoPrecio);
-    else $chat.insertBefore($acuerdoPrecio, $historial);
+    if (tarjetaActual && !tarjetaActual.closest("details.propuesta-historica")) {
+      tarjetaActual.appendChild($acuerdoPrecio);
+    } else {
+      $chat.insertBefore($acuerdoPrecio, $historial);
+    }
     bajarAlFinal(false);
   }
 

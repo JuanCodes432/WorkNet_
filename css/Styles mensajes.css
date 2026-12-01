@@ -732,6 +732,35 @@ img[hidden] { display: none !important; }
   font-size: var(--texto-detalle);
   line-height: 1.5;
 }
+.propuesta-historica {
+  width: min(100%, 600px);
+  overflow-wrap: anywhere;
+}
+.propuesta-historica--yo {
+  align-self: flex-end;
+}
+.propuesta-historica__resumen {
+  padding: var(--espacio-2) var(--espacio-3);
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-boton);
+  background: var(--blanco);
+  color: var(--texto);
+  cursor: pointer;
+  font-size: var(--texto-secundario);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.propuesta-historica__resumen:focus-visible {
+  outline: var(--ancho-anillo-foco) solid var(--azul);
+  outline-offset: var(--offset-anillo-foco);
+}
+.propuesta-historica[open] {
+  display: grid;
+  gap: var(--espacio-2);
+}
+.propuesta-historica .tarjeta-propuesta {
+  width: 100%;
+}
 .evento-acuerdo {
   align-self: center;
   max-width: 100%;
@@ -742,6 +771,10 @@ img[hidden] { display: none !important; }
   color: var(--estado-completado-texto);
   font-size: var(--texto-detalle);
   text-align: center;
+  overflow-wrap: anywhere;
+}
+.evento-acuerdo__fecha {
+  font-weight: 600;
 }
 
 /* Historial */

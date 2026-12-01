@@ -25,11 +25,19 @@
 
   function formatearFecha(fecha) {
     if (!fecha) return "Fecha no disponible";
-    const [dia] = fecha.split(" ");
-    const partes = dia.split("-");
-    return partes.length === 3
-      ? `${partes[2]}/${partes[1]}/${partes[0]}`
-      : fecha;
+    const texto = String(fecha);
+    const tieneHora = /[T ]\d{2}:\d{2}/.test(texto);
+    const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(texto);
+    const valor = tieneHora
+      ? new Date(texto.includes("T") ? texto : texto.replace(" ", "T"))
+      : partes
+        ? new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]))
+        : new Date(texto);
+    if (Number.isNaN(valor.getTime())) return texto;
+    return new Intl.DateTimeFormat("es-CO", tieneHora
+      ? { dateStyle: "medium", timeStyle: "short" }
+      : { dateStyle: "medium" },
+    ).format(valor);
   }
 
   function formatearPrecio(precio) {
@@ -116,31 +124,68 @@
     }
 
     if (servicio.origen === "chat") {
-      if (servicio.mi_rol === "especialista" && servicio.estado === "pendiente") {
-        const completar = document.createElement("button");
-        completar.type = "button";
-        completar.className = "service-action";
-        completar.textContent = "Marcar como completado";
-        completar.addEventListener("click", async () => {
-          if (await confirmarAccion(
-            "¿Confirmas que finalizaste el servicio acordado en el chat?",
-          )) {
-            actualizarServicio(
-              servicio,
-              { estado: "completado" },
-              completar,
-            );
-          }
+      if (servicio.estado === "pendiente") {
+        const espera = document.createElement("p");
+        espera.className = "service-confirmation-status";
+        const faltaCliente = !servicio.confirmacion_cliente_fecha;
+        const faltaEspecialista = !servicio.confirmacion_especialista_fecha;
+        espera.textContent = faltaCliente && faltaEspecialista
+          ? "Esperando confirmación del cliente y del especialista."
+          : faltaCliente
+            ? "Esperando confirmación del cliente."
+            : "Esperando confirmación del especialista.";
+        espera.setAttribute("role", "status");
+        tarjeta.append(espera);
+
+        [
+          ["confirmacion_cliente_fecha", "El cliente confirmó"],
+          ["confirmacion_especialista_fecha", "El especialista confirmó"],
+        ].forEach(([campo, etiqueta]) => {
+          if (!servicio[campo]) return;
+          const confirmacion = document.createElement("p");
+          confirmacion.className = "service-confirmation-meta";
+          confirmacion.textContent =
+            `${etiqueta} el ${formatearFecha(servicio[campo])}`;
+          tarjeta.append(confirmacion);
         });
-        tarjeta.append(completar);
+
+        const campoConfirmacion = servicio.mi_rol === "cliente"
+          ? "confirmacion_cliente_fecha"
+          : "confirmacion_especialista_fecha";
+        if (!servicio[campoConfirmacion]) {
+          const confirmar = document.createElement("button");
+          confirmar.type = "button";
+          confirmar.className = "service-action";
+          confirmar.textContent = "Confirmar finalización";
+          confirmar.addEventListener("click", async () => {
+            if (await confirmarAccion(
+              "¿Confirmas que el servicio acordado en el chat ya finalizó?",
+            )) {
+              await confirmarFinalizacion(servicio, confirmar);
+            }
+          });
+          tarjeta.append(confirmar);
+        }
       }
       if (servicio.estado === "completado") {
-        const informe = document.createElement("button");
-        informe.type = "button";
-        informe.className = "service-action service-action--secondary";
-        informe.textContent = "Descargar informe";
-        informe.addEventListener("click", () => descargarInforme(servicio, informe));
-        tarjeta.append(informe);
+        const recibo = document.createElement("button");
+        recibo.type = "button";
+        recibo.className = "service-action service-action--secondary";
+        recibo.textContent = "Descargar recibo (PDF)";
+        recibo.addEventListener("click", () => descargarRecibo(servicio, recibo));
+        tarjeta.append(recibo);
+
+        if (servicio.mi_rol === "cliente" && servicio.especialista_id) {
+          const contratarDeNuevo = document.createElement("a");
+          contratarDeNuevo.className =
+            "service-action service-action--secondary";
+          contratarDeNuevo.href =
+            `/mensajes?especialista_id=${encodeURIComponent(
+              servicio.especialista_id,
+            )}`;
+          contratarDeNuevo.textContent = "Contratar de nuevo";
+          tarjeta.append(contratarDeNuevo);
+        }
       }
     } else if (servicio.mi_rol === "especialista" &&
       ["pendiente", "activo"].includes(servicio.estado)) {
@@ -171,6 +216,45 @@
       tarjeta.append(recibo);
     }
     return tarjeta;
+  }
+
+  async function confirmarFinalizacion(servicio, boton) {
+    boton.disabled = true;
+    const tarjeta = boton.closest(".service-card");
+    tarjeta.querySelector(".service-error")?.remove();
+    try {
+      const respuesta = await fetch(
+        `/api/me/contratos/${encodeURIComponent(servicio.id)}/confirmar-finalizacion`,
+        {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          credentials: "same-origin",
+        },
+      );
+      const resultado = await respuesta.json();
+      if (!respuesta.ok) {
+        throw new Error(
+          resultado.error || "No se pudo confirmar la finalización.",
+        );
+      }
+      servicios = servicios.map(actual =>
+        actual.id === resultado.id ? resultado : actual
+      );
+      mostrarServicios();
+      mostrarFeedback(resultado.estado === "completado"
+        ? "Ambas partes confirmaron; el servicio quedó completado."
+        : "Tu confirmación quedó registrada. El servicio sigue pendiente.");
+    } catch (error) {
+      const mensaje = document.createElement("p");
+      mensaje.className = "service-error";
+      mensaje.setAttribute("role", "alert");
+      mensaje.textContent = error instanceof Error
+        ? error.message
+        : "No se pudo confirmar la finalización.";
+      tarjeta.append(mensaje);
+      mostrarFeedback(mensaje.textContent, true);
+      boton.disabled = false;
+    }
   }
 
   function agregarAccionesEspecialista(tarjeta, servicio) {
