@@ -735,5 +735,50 @@
     "propuesto_por": null,
     "precio_acordado": null,
     "contrato_id": null
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "dce856915f6d4a028cf3539ad5a926b0",
+    "participantes": [
+      9
+    ],
+    "cliente_id": 9,
+    "cliente_nombre": "Mariela Cerón Pino",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "/profile-photos/afc199f54e2d4c7499ea6f10d3983af0.png",
+    "especialista_cuenta_id": null,
+    "especialista_id": 1,
+    "nombre": "Carlos Gómez",
+    "oficio": "Plomero",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "/Pagina_Principal/img/carlos-gomez.png",
+    "inicio": "2026-12-01T02:25:49+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "a47ccbfd0c264d7e84cc54a5ae18f8ab",
+    "participantes": [
+      9,
+      2
+    ],
+    "cliente_id": 9,
+    "cliente_nombre": "Mariela Cerón Pino",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "/profile-photos/afc199f54e2d4c7499ea6f10d3983af0.png",
+    "especialista_cuenta_id": 2,
+    "especialista_id": 12,
+    "nombre": "Steven Males",
+    "oficio": "Ingeniero de sistemas",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "",
+    "inicio": "2026-12-01T02:28:33+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null
   }
 ]
