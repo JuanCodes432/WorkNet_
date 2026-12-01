@@ -41,23 +41,57 @@ en Git. `data/especialistas.json` contiene perfiles de demostración para las
 búsquedas de especialistas.
 
 Las cuentas pueden ser de cliente o especialista. El cliente no necesita
-profesi?n ni estudios; el especialista solo debe indicar su profesi?n y puede
-dejar vac?a la formaci?n acad?mica. Para contratar, inicia el chat, acuerda un
-precio y env?a la solicitud; el especialista agrega la descripci?n, acepta y
-puede marcar el servicio como completado desde su historial.
+profesión ni estudios; el especialista solo debe indicar su profesión y puede
+dejar vacía la formación académica. Los servicios nuevos se negocian en
+Mensajes: el cliente escribe primero, el especialista envía una propuesta con
+servicio, alcance, precio, fecha, lugar y condiciones, y el cliente puede
+aceptarla o contraofertar. Al aceptar la última propuesta se crea un servicio
+pendiente; solo el especialista puede completarlo.
 
 La creacion de cuentas acepta `multipart/form-data`: el campo `profile`
 contiene el perfil en JSON y `photo` es opcional (JPG, PNG o WebP, hasta 5 MB).
 Las fotos se guardan en `data/profile_photos/` y se excluyen de Git.
 
-Al arrancar, los contratos y las seis rese?as de ejemplo de Carlos G?mez se
-cargan ?nicamente cuando sus archivos correspondientes est?n vac?os.
+Al arrancar, los datos de ejemplo se cargan únicamente cuando sus archivos
+correspondientes están vacíos.
 
 ### Cuentas de demostración
 
-Desde la raíz del repositorio, ejecuta `python py\cargar_demo.py` para crear o actualizar las dos cuentas de demostración y sus datos asociados. Usa `python py\cargar_demo.py --reiniciar` para eliminarlos y volverlos a crear. El script solicita las contraseñas en una terminal interactiva y las oculta al escribirlas.
+Desde la raíz del repositorio, ejecuta `python py\cargar_demo.py` para crear o
+actualizar las dos cuentas demo, sus ocho reseñas y dos servicios acordados en
+el chat: uno pendiente y otro completado con informe HTML. La segunda ejecución
+es idempotente y no duplica servicios, propuestas, informes ni reseñas.
+
+Usa `python py\cargar_demo.py --reiniciar` para retirar y volver a crear los
+datos demo. Se eliminan las conversaciones y propuestas identificadas como
+creadas por el cargador; sus servicios chat quedan retirados y sin informe, y
+se retiran las ocho reseñas y las cuentas demo. Los demás chats, contratos y
+reseñas se conservan. Al crear cuentas o reiniciar, el script solicita las
+contraseñas en una terminal interactiva, las oculta al escribirlas y no las
+imprime.
 
 Estas cuentas, sus contratos y sus reseñas son únicamente de demostración y no representan servicios reales.
+
+### Pruebas manuales del flujo de servicios
+
+1. Inicia sesión con la cuenta cliente en una ventana y con la cuenta especialista
+   en otra.
+2. Desde el cliente, inicia un chat y envía un mensaje. Como especialista, envía
+   una propuesta con todos sus términos; como cliente, acéptala o contraoferta.
+   Comprueba que solo se pueda responder a la propuesta vigente.
+3. Comprueba que el servicio aparezca como pendiente en ambos historiales y que
+   solo el especialista pueda marcarlo como completado.
+4. Completa el servicio con la confirmación y descarga el informe desde ambas
+   cuentas. Verifica los términos acordados, las fechas, el historial de
+   negociación y la nota de que no acredita pago ni reemplaza una factura.
+5. Como cliente, publica una reseña del servicio completado. Confirma que no se
+   pueda reseñar un servicio pendiente ni publicar otra reseña para el mismo
+   servicio, y revisa el resumen público.
+6. Ejecuta `python -m unittest` desde `py\`. Ejecuta dos veces
+   `python py\cargar_demo.py` y comprueba que sigan existiendo ocho reseñas con
+   promedio 4,5 y solo dos servicios de chat demo. Finalmente prueba
+   `python py\cargar_demo.py --reiniciar` y confirma que se regeneren los datos
+   demo sin retirar otros datos.
 
 ## Rutas web
 
@@ -86,9 +120,14 @@ agrupadas en subcarpetas con el mismo nombre en cada tipo de archivo.
 - `POST /api/mensajes/iniciar` con `especialista_id`: crea o recupera un chat
   compartido entre el cliente y la cuenta profesional.
 - `POST /api/mensajes`: envía un mensaje con `conversacion_id` y `texto`.
-- `POST /api/mensajes/<conversacion_id>/precio`: propone un precio (`accion:
-  proponer`) o acepta el precio pendiente (`accion: aceptar`). El contrato solo
-  se puede crear después de aceptar una propuesta.
+- `POST /api/mensajes/<conversacion_id>/propuestas`: el especialista envía una
+  propuesta con los términos del servicio.
+- `POST /api/mensajes/<conversacion_id>/propuestas/<propuesta_id>/contraoferta`:
+  el cliente responde a la propuesta vigente con precio o condiciones y un
+  mensaje.
+- `POST /api/mensajes/<conversacion_id>/propuestas/<propuesta_id>/aceptar`:
+  la parte correspondiente acepta la última propuesta y crea el servicio
+  pendiente. Las propuestas anteriores quedan en el hilo como reemplazadas.
 - `DELETE /api/mensajes/<id>`: elimina para todos un mensaje enviado por la cuenta activa.
   Los perfiles de demostración sin cuenta permiten probar el chat, pero los
   mensajes solo se guardan en la cuenta que los envía; no llegan a una persona
@@ -104,14 +143,24 @@ agrupadas en subcarpetas con el mismo nombre en cada tipo de archivo.
 
 ### Contratos (`py/contratos/contrato_rutas.py`)
 
-- `POST /api/me/contratos`: crea una solicitud con el precio previamente
-  acordado en el chat.
+- `POST /api/contratos`: rechaza la creación de contratos sueltos; los servicios
+  nuevos solo se crean al aceptar una propuesta en el chat.
 - `GET /api/me/contratos`: consulta los servicios de la cuenta activa.
 - `GET /api/me/contratos/<id>/recibo`: descarga la constancia PDF del servicio
-  cuando está completado; solo el cliente del contrato puede descargarla.
-- `PATCH /api/me/contratos/<id>`: el especialista completa la descripción,
-  acepta la solicitud y marca el servicio como finalizado.
+  anterior cuando está completado; solo el cliente puede descargarla.
+- `PATCH /api/me/contratos/<id>`: solo el especialista puede marcar como
+  completado un servicio chat pendiente. Al completarlo se guarda el informe.
+- `GET /api/me/contratos/<id>/informe`: descarga el informe HTML del servicio
+  completado; solo el cliente y el especialista participantes pueden acceder.
 - `GET`, `PATCH`, `DELETE /api/contratos/<id>`
+
+Las propuestas usan los estados `enviada`, `contraoferta`, `aceptada` y
+`reemplazada`; solo se puede responder a la última. El especialista propone y
+acepta contraofertas; el cliente acepta propuestas o contraoferta. Los servicios
+del chat tienen estado `pendiente` o `completado`, y sus términos quedan
+congelados al aceptar. El informe contiene las partes, el alcance, el precio,
+las fechas y el resumen de propuestas; solo pueden descargarlo los dos
+participantes. No acredita pago ni reemplaza una factura.
 
 ### Reseñas (`py/resenas/resena_rutas.py`)
 

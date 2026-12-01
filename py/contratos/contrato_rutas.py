@@ -26,6 +26,7 @@ from .contrato_gestion import (
     fn_crear_contrato,
     fn_eliminar_contrato,
     fn_modificar_contrato,
+    fn_generar_informe_chat,
 )
 from .contrato_historial import fn_historial_contratos
 from .contrato_pdf import generar_pdf_recibo
@@ -620,39 +621,7 @@ def actualizar_mi_contrato(contrato_id):
             propuestas = consultar_historial_propuestas(
                 contrato.conversacion_id
             )
-            propuesta_aceptada = next(
-                (
-                    propuesta
-                    for propuesta in propuestas
-                    if propuesta.get("id") == contrato.propuesta_id
-                    and propuesta.get("estado") == "aceptada"
-                ),
-                None,
-            )
-            if propuesta_aceptada is None:
-                raise ConflictoEstadoError(
-                    "No se encontró la propuesta aceptada del servicio."
-                )
-            fecha_finalizacion = datetime.now().strftime(
-                "%Y-%m-%d %H:%M:%S"
-            )
-            informe = {
-                "servicio_id": contrato.id,
-                "cliente": contrato.cliente,
-                "especialista": contrato.especialista,
-                "servicio": contrato.servicio,
-                "alcance": contrato.descripcion,
-                "fecha": contrato.fecha_acordada,
-                "lugar": contrato.lugar,
-                "precio": contrato.precio,
-                "fecha_aceptacion": contrato.fecha_aceptacion,
-                "fecha_finalizacion": fecha_finalizacion,
-                "negociacion": propuestas,
-                "nota": (
-                    "Este informe registra un acuerdo, no acredita pago "
-                    "ni reemplaza una factura."
-                ),
-            }
+            informe = fn_generar_informe_chat(contrato, propuestas)
             contrato = fn_completar_contrato_chat(contrato_id, informe)
             resultado = contrato.a_diccionario()
             resultado["mi_rol"] = rol

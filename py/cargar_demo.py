@@ -23,7 +23,22 @@ from contratos import (
     fn_historial_contratos,
     fn_modificar_contrato,
 )
+from contratos.contrato_consulta import fn_consultar_contrato
+from contratos.contrato_gestion import (
+    fn_completar_contrato_chat,
+    fn_eliminar_servicio_demo_chat,
+    fn_generar_informe_chat,
+)
 from especialistas import listar_especialistas
+from mensajes import (
+    aceptar_propuesta,
+    consultar_conversaciones_demo,
+    consultar_historial_propuestas,
+    eliminar_conversaciones_demo,
+    enviar_mensaje,
+    enviar_propuesta,
+    iniciar_conversacion_demo,
+)
 from resenas import (
     fn_consultar_resenas_especialista,
     fn_crear_resena,
@@ -216,6 +231,39 @@ RESENAS_DEMO = (
     ),
 )
 
+SERVICIOS_CHAT_DEMO = (
+    {
+        "demo_id": "worknet-cargar-demo-servicio-pendiente",
+        "servicio": "Instalación de iluminación LED",
+        "alcance": "Instalar una luminaria y verificar el interruptor.",
+        "precio": 150000,
+        "fecha": "2026-12-05",
+        "lugar": "Popayán, Cauca",
+        "condiciones": "El cliente aporta la luminaria.",
+        "mensaje": (
+            "Quisiera coordinar la instalación y confirmar el funcionamiento "
+            "del interruptor."
+        ),
+        "estado": "pendiente",
+    },
+    {
+        "demo_id": "worknet-cargar-demo-servicio-completado",
+        "servicio": "Revisión preventiva del tablero residencial",
+        "alcance": (
+            "Revisar conexiones visibles y comprobar el circuito de iluminación."
+        ),
+        "precio": 180000,
+        "fecha": "2026-11-27",
+        "lugar": "Popayán, Cauca",
+        "condiciones": "La revisión no incluye cambio de piezas.",
+        "mensaje": (
+            "Necesito una revisión preventiva del tablero y una prueba del "
+            "circuito de iluminación."
+        ),
+        "estado": "completado",
+    },
+)
+
 
 def _rgb(color):
     return bytes.fromhex(color.lstrip("#"))
@@ -337,16 +385,19 @@ def _asegurar_foto_demo(datos, cuenta=None):
         )
         foto_url, _ = _guardar_foto_perfil(archivo)
         perfil["photoUrl"] = foto_url
-    print(f"Foto demo para {datos['email']}: asignada.")
+    tipo = "especialista" if perfil["accountType"] == "specialist" else "cliente"
+    print(f"Foto demo de {tipo}: asignada.")
 
 
-def _pedir_contrasena(email):
+def _pedir_contrasena(tipo):
     if not sys.stdin.isatty():
         raise ValueError(
             "Ejecuta el script desde una terminal interactiva para ingresar "
             "las contraseñas de forma oculta."
         )
-    contrasena = getpass(f"Contraseña demo para {email}: ")
+    contrasena = getpass(
+        f"Contraseña demo para {tipo} (entrada oculta): "
+    )
     confirmacion = getpass("Confirma la contraseña: ")
     if contrasena != confirmacion:
         raise ValueError("Las contraseñas ingresadas no coinciden.")
@@ -395,24 +446,58 @@ def _reiniciar_datos_demo(cuenta_profesional, cuenta_cliente):
         for contrato in fn_historial_contratos()
         if _es_contrato_demo(contrato, especialista_id)
     ]
-    ids_contrato = {contrato.id for contrato in contratos_demo}
+    conversaciones_demo = consultar_conversaciones_demo(
+        [servicio["demo_id"] for servicio in SERVICIOS_CHAT_DEMO]
+    )
+    ids_conversacion = {conversacion["id"] for conversacion in conversaciones_demo}
+    servicios_chat_demo = [
+        contrato
+        for contrato in fn_historial_contratos()
+        if contrato.origen == "chat"
+        and contrato.conversacion_id in ids_conversacion
+    ]
+    ids_contrato = {
+        contrato.id for contrato in contratos_demo + servicios_chat_demo
+    }
     resenas = fn_consultar_resenas_especialista(
         PROFESIONAL["profile"]["name"]
     )
+    resenas_eliminadas = 0
     for resena in resenas:
         if resena.contrato_id in ids_contrato:
             fn_eliminar_resena(resena.id, resena.cliente)
-            print(f"Reseña demo {resena.id}: eliminada.")
+            resenas_eliminadas += 1
+    if resenas_eliminadas:
+        print(f"Reseñas demo retiradas: {resenas_eliminadas}.")
 
     for contrato in contratos_demo:
         if contrato.estado != "eliminado":
             fn_eliminar_contrato(contrato.id)
-            print(f"Contrato demo {contrato.id}: marcado como eliminado.")
+    for contrato in servicios_chat_demo:
+        fn_eliminar_servicio_demo_chat(
+            contrato.id,
+            contrato.conversacion_id,
+        )
+    if contratos_demo or servicios_chat_demo:
+        print(
+            "Servicios demo retirados: "
+            f"{len(contratos_demo) + len(servicios_chat_demo)}."
+        )
+
+    conversaciones_eliminadas = eliminar_conversaciones_demo(
+        [servicio["demo_id"] for servicio in SERVICIOS_CHAT_DEMO]
+    )
+    if conversaciones_eliminadas:
+        print(
+            "Conversaciones y propuestas demo eliminadas: "
+            f"{conversaciones_eliminadas}."
+        )
 
     for cuenta in (cuenta_profesional, cuenta_cliente):
         if cuenta is not None:
             fn_eliminar_cuenta(cuenta.id)
-            print(f"Cuenta demo {cuenta.email}: eliminada.")
+    if cuenta_profesional is not None or cuenta_cliente is not None:
+        print("Cuentas demo anteriores: eliminadas.")
 
 
 def _guardar_cuenta_demo(datos, contrasena):
@@ -420,12 +505,13 @@ def _guardar_cuenta_demo(datos, contrasena):
     perfil = datos["profile"]
     _validar_cuenta_demo(cuenta, perfil)
     _asegurar_foto_demo(datos, cuenta)
+    tipo = "especialista" if perfil["accountType"] == "specialist" else "cliente"
     if cuenta is None:
         cuenta = fn_crear_cuenta(datos["email"], contrasena, perfil)
-        print(f"Cuenta demo {datos['email']}: creada.")
+        print(f"Cuenta demo de {tipo}: creada.")
     else:
         fn_editar_perfil(cuenta.id, perfil)
-        print(f"Cuenta demo {datos['email']}: perfil actualizado.")
+        print(f"Cuenta demo de {tipo}: perfil actualizado.")
     return cuenta
 
 
@@ -543,6 +629,131 @@ def _asegurar_resena(contrato, cliente, calificacion, comentario):
         print(f"Reseña demo para '{contrato.servicio}': ya existe; omitida.")
 
 
+def _buscar_servicio_chat_demo(conversacion_id):
+    servicios = [
+        contrato
+        for contrato in fn_historial_contratos()
+        if contrato.estado != "eliminado"
+        and contrato.origen == "chat"
+        and contrato.conversacion_id == conversacion_id
+    ]
+    if len(servicios) > 1:
+        raise ValueError("La conversación demo tiene servicios duplicados.")
+    return servicios[0] if servicios else None
+
+
+def _completar_servicio_chat_demo(contrato):
+    propuestas = consultar_historial_propuestas(contrato.conversacion_id)
+    informe = fn_generar_informe_chat(contrato, propuestas)
+    return fn_completar_contrato_chat(contrato.id, informe)
+
+
+def _asegurar_servicio_chat_demo(
+    datos,
+    cuenta_profesional,
+    cuenta_cliente,
+    especialista_id,
+):
+    conversacion = iniciar_conversacion_demo(
+        cuenta_cliente.id,
+        especialista_id,
+        datos["demo_id"],
+    )
+    servicio = _buscar_servicio_chat_demo(conversacion["id"])
+    if servicio is not None:
+        coincide = (
+            servicio.cliente_id == cuenta_cliente.id
+            and servicio.especialista_id == especialista_id
+            and servicio.servicio == datos["servicio"]
+            and servicio.descripcion == datos["alcance"]
+            and servicio.precio == datos["precio"]
+            and servicio.fecha_acordada == datos["fecha"]
+            and servicio.lugar == datos["lugar"]
+            and servicio.condiciones == datos["condiciones"]
+        )
+        if not coincide:
+            raise ValueError(
+                "Los términos del servicio demo no coinciden; "
+                "ejecuta --reiniciar para recrearlo."
+            )
+        if servicio.estado == "pendiente" and datos["estado"] == "completado":
+            servicio = _completar_servicio_chat_demo(servicio)
+        elif servicio.estado != datos["estado"]:
+            raise ValueError(
+                "El estado del servicio demo no coincide; "
+                "ejecuta --reiniciar para recrearlo."
+            )
+        elif servicio.estado == "completado" and servicio.informe is None:
+            raise ValueError("El servicio demo completado no tiene informe.")
+        print(f"Servicio demo {datos['estado']}: ya existe; verificado.")
+        return servicio
+
+    if conversacion.get("contrato_id") is not None:
+        raise ValueError(
+            "La conversación demo ya contiene un servicio; "
+            "ejecuta --reiniciar para recrearla."
+        )
+    if not any(
+        mensaje.get("de") == "yo" and mensaje.get("tipo") == "mensaje"
+        for mensaje in conversacion["mensajes"]
+    ):
+        enviar_mensaje(
+            cuenta_cliente.id,
+            conversacion["id"],
+            datos["mensaje"],
+        )
+        conversacion = iniciar_conversacion_demo(
+            cuenta_cliente.id,
+            especialista_id,
+            datos["demo_id"],
+        )
+
+    terminos = {
+        campo: datos[campo]
+        for campo in (
+            "servicio",
+            "alcance",
+            "precio",
+            "fecha",
+            "lugar",
+            "condiciones",
+        )
+    }
+    propuesta = conversacion.get("propuesta_actual")
+    if propuesta is None:
+        conversacion = enviar_propuesta(
+            cuenta_profesional.id,
+            conversacion["id"],
+            terminos,
+        )
+        propuesta = conversacion.get("propuesta_actual")
+    elif (
+        propuesta.get("autor_rol") != "especialista"
+        or propuesta.get("estado") != "enviada"
+        or any(
+            propuesta.get(campo) != valor
+            for campo, valor in terminos.items()
+        )
+    ):
+        raise ValueError(
+            "La propuesta vigente no coincide con los datos demo; "
+            "ejecuta --reiniciar para recrearla."
+        )
+    if propuesta is None:
+        raise LookupError("No se pudo crear la propuesta demo.")
+
+    resultado = aceptar_propuesta(
+        cuenta_cliente.id,
+        conversacion["id"],
+        propuesta["id"],
+    )
+    servicio = fn_consultar_contrato(resultado["servicio"]["id"])
+    if datos["estado"] == "completado":
+        servicio = _completar_servicio_chat_demo(servicio)
+    print(f"Servicio demo {datos['estado']}: creado.")
+    return servicio
+
+
 def cargar_demo(reiniciar=False):
     cuenta_profesional = fn_consultar_cuenta_por_email(PROFESIONAL["email"])
     cuenta_cliente = fn_consultar_cuenta_por_email(CLIENTE["email"])
@@ -551,11 +762,9 @@ def cargar_demo(reiniciar=False):
 
     contrasenas = {}
     if reiniciar or cuenta_profesional is None:
-        contrasenas[PROFESIONAL["email"]] = _pedir_contrasena(
-            PROFESIONAL["email"]
-        )
+        contrasenas[PROFESIONAL["email"]] = _pedir_contrasena("especialista")
     if reiniciar or cuenta_cliente is None:
-        contrasenas[CLIENTE["email"]] = _pedir_contrasena(CLIENTE["email"])
+        contrasenas[CLIENTE["email"]] = _pedir_contrasena("cliente")
 
     if reiniciar:
         for datos, cuenta in (
@@ -598,7 +807,18 @@ def cargar_demo(reiniciar=False):
         )
         _asegurar_resena(contrato, cliente, calificacion, comentario)
 
-    print("Carga demo terminada: 2 cuentas, 8 contratos y 8 reseñas.")
+    for servicio in SERVICIOS_CHAT_DEMO:
+        _asegurar_servicio_chat_demo(
+            servicio,
+            cuenta_profesional,
+            cuenta_cliente,
+            especialista_id,
+        )
+
+    print(
+        "Carga demo terminada: 2 cuentas, 8 reseñas y 2 servicios "
+        "negociados por chat."
+    )
 
 
 def main():

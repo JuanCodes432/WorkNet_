@@ -17,6 +17,7 @@ MAX_LONGITUD_PROPUESTA = 4000
 MAX_LONGITUD_CONDICIONES = 2000
 MAX_LONGITUD_LUGAR = 300
 MAX_LONGITUD_RESPUESTA = 500
+PREFIJO_ID_DEMO = "worknet-cargar-demo-"
 _LOCK = RLock()
 
 
@@ -602,6 +603,161 @@ def consultar_historial_propuestas(conversacion_id):
     ]
 
 
+def _crear_registro_conversacion(
+    cuenta_id,
+    especialista_id,
+    especialista,
+    perfil_cliente,
+    demo_id=None,
+):
+    especialista_cuenta_id = especialista.get("_cuenta_id")
+    participantes = [cuenta_id]
+    if especialista_cuenta_id is not None:
+        participantes.append(especialista_cuenta_id)
+    perfil_especialista = especialista.get("perfil")
+    if not isinstance(perfil_especialista, dict):
+        perfil_especialista = {}
+    conversacion = {
+        "tipo": "conversacion",
+        "conversacion_id": uuid4().hex,
+        "participantes": participantes,
+        "cliente_id": cuenta_id,
+        "cliente_nombre": perfil_cliente["name"],
+        "cliente_ciudad": perfil_cliente.get("city", ""),
+        "cliente_foto": perfil_cliente.get("photoUrl", ""),
+        "especialista_cuenta_id": especialista_cuenta_id,
+        "especialista_id": especialista_id,
+        "nombre": especialista["nombre"],
+        "oficio": especialista["profesion"],
+        "ubicacion": especialista["ciudad"],
+        "foto": especialista.get("foto")
+        or perfil_especialista.get("photoUrl", ""),
+        "inicio": _fecha_actual(),
+        "precio_propuesto": None,
+        "propuesto_por": None,
+        "precio_acordado": None,
+        "contrato_id": None,
+    }
+    if demo_id is not None:
+        conversacion["demo_id"] = demo_id
+    return conversacion
+
+
+def _validar_ids_conversaciones_demo(demo_ids):
+    if not isinstance(demo_ids, (list, tuple, set)):
+        raise ValueError("Los identificadores demo deben ser una colección.")
+    if not demo_ids or any(
+        not isinstance(identificador, str)
+        or not identificador.startswith(PREFIJO_ID_DEMO)
+        or len(identificador) > 100
+        for identificador in demo_ids
+    ):
+        raise ValueError("Los identificadores de conversación demo no son válidos.")
+    return set(demo_ids)
+
+
+def iniciar_conversacion_demo(cuenta_id, especialista_id, demo_id):
+    identificadores = _validar_ids_conversaciones_demo([demo_id])
+    if type(especialista_id) is not int or especialista_id <= 0:
+        raise ValueError("Selecciona un especialista válido.")
+    especialista = buscar_especialista(especialista_id)
+    if especialista is None:
+        raise LookupError("El especialista seleccionado no está disponible.")
+    especialista_cuenta_id = especialista.get("_cuenta_id")
+    if especialista_cuenta_id is None or especialista_cuenta_id == cuenta_id:
+        raise PermissionError(
+            "La conversación demo requiere dos cuentas distintas."
+        )
+
+    perfil_cliente = fn_obtener_perfil(cuenta_id)
+    if perfil_cliente.get("accountType") != "client":
+        raise PermissionError("Solo un cliente puede contactar a un especialista.")
+
+    with _LOCK:
+        registros = almacenamiento.cargar("mensajes")
+        conversaciones_demo = [
+            registro
+            for registro in registros
+            if registro.get("tipo") == "conversacion"
+            and registro.get("demo_id") in identificadores
+        ]
+        if len(conversaciones_demo) > 1:
+            raise ValueError("Hay conversaciones demo duplicadas.")
+        if conversaciones_demo:
+            conversacion = conversaciones_demo[0]
+            if (
+                conversacion.get("cliente_id") != cuenta_id
+                or conversacion.get("especialista_id") != especialista_id
+                or conversacion.get("especialista_cuenta_id")
+                != especialista_cuenta_id
+            ):
+                raise ValueError(
+                    "La conversación demo ya está vinculada a otras cuentas."
+                )
+        else:
+            conversacion = _crear_registro_conversacion(
+                cuenta_id,
+                especialista_id,
+                especialista,
+                perfil_cliente,
+                next(iter(identificadores)),
+            )
+            registros.append(conversacion)
+            almacenamiento.guardar("mensajes", registros)
+
+        return _conversacion_para_cuenta(
+            conversacion,
+            cuenta_id,
+            registros,
+        )
+
+
+def consultar_conversaciones_demo(demo_ids):
+    identificadores = _validar_ids_conversaciones_demo(demo_ids)
+    with _LOCK:
+        registros = almacenamiento.cargar("mensajes")
+        return [
+            {
+                "id": registro["conversacion_id"],
+                "demo_id": registro["demo_id"],
+            }
+            for registro in registros
+            if registro.get("tipo") == "conversacion"
+            and registro.get("demo_id") in identificadores
+            and isinstance(registro.get("conversacion_id"), str)
+        ]
+
+
+def eliminar_conversaciones_demo(demo_ids):
+    identificadores = _validar_ids_conversaciones_demo(demo_ids)
+    with _LOCK:
+        registros = almacenamiento.cargar("mensajes")
+        ids_conversacion = {
+            registro["conversacion_id"]
+            for registro in registros
+            if registro.get("tipo") == "conversacion"
+            and registro.get("demo_id") in identificadores
+            and isinstance(registro.get("conversacion_id"), str)
+        }
+        if not ids_conversacion:
+            return 0
+
+        restantes = [
+            registro
+            for registro in registros
+            if not (
+                registro.get("tipo") == "conversacion"
+                and registro.get("demo_id") in identificadores
+            )
+            and not (
+                registro.get("tipo") == "mensaje"
+                and registro.get("conversacion_id") in ids_conversacion
+            )
+        ]
+        almacenamiento.guardar("mensajes", restantes)
+        return len(ids_conversacion)
+
+
 def iniciar_conversacion(cuenta_id, especialista_id):
     if type(especialista_id) is not int or especialista_id <= 0:
         raise ValueError("Selecciona un especialista válido.")
@@ -629,34 +785,12 @@ def iniciar_conversacion(cuenta_id, especialista_id):
             None,
         )
         if existente is None:
-            conversacion_id = uuid4().hex
-            participantes = [cuenta_id]
-            if especialista_cuenta_id is not None:
-                participantes.append(especialista_cuenta_id)
-            perfil_especialista = especialista.get("perfil")
-            if not isinstance(perfil_especialista, dict):
-                    perfil_especialista = {}
-            conversacion = {
-                "tipo": "conversacion",
-                "conversacion_id": conversacion_id,
-                "participantes": participantes,
-                "cliente_id": cuenta_id,
-                "cliente_nombre": perfil_cliente["name"],
-                "cliente_ciudad": perfil_cliente.get("city", ""),
-                "cliente_foto": perfil_cliente.get("photoUrl", ""),
-                "especialista_cuenta_id": especialista_cuenta_id,
-                "especialista_id": especialista_id,
-                "nombre": especialista["nombre"],
-                "oficio": especialista["profesion"],
-                "ubicacion": especialista["ciudad"],
-                "foto": especialista.get("foto")
-                or perfil_especialista.get("photoUrl", ""),
-                "inicio": _fecha_actual(),
-                "precio_propuesto": None,
-                "propuesto_por": None,
-                "precio_acordado": None,
-                "contrato_id": None,
-            }
+            conversacion = _crear_registro_conversacion(
+                cuenta_id,
+                especialista_id,
+                especialista,
+                perfil_cliente,
+            )
             registros.append(conversacion)
             almacenamiento.guardar("mensajes", registros)
         else:

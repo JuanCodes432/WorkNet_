@@ -278,3 +278,70 @@ def fn_completar_contrato_chat(p_contrato_id, p_informe):
         [contrato if item.id == contrato.id else item for item in contratos]
     )
     return contrato
+
+
+def fn_generar_informe_chat(p_contrato, p_negociacion):
+    if getattr(p_contrato, "origen", "anterior") != "chat":
+        raise ConflictoEstadoError(
+            "El informe solo corresponde a servicios acordados en el chat."
+        )
+    if not isinstance(p_negociacion, list):
+        raise ValueError("El historial de negociación no es válido.")
+    propuesta = next(
+        (
+            elemento
+            for elemento in p_negociacion
+            if isinstance(elemento, dict)
+            and elemento.get("id") == p_contrato.propuesta_id
+            and elemento.get("estado") == "aceptada"
+        ),
+        None,
+    )
+    if propuesta is None:
+        raise ConflictoEstadoError(
+            "No se encontró la propuesta aceptada del servicio."
+        )
+
+    fecha_finalizacion = _fn_fecha_actual()
+    return {
+        "servicio_id": p_contrato.id,
+        "cliente": p_contrato.cliente,
+        "especialista": p_contrato.especialista,
+        "servicio": p_contrato.servicio,
+        "alcance": p_contrato.descripcion,
+        "fecha": p_contrato.fecha_acordada,
+        "lugar": p_contrato.lugar,
+        "precio": p_contrato.precio,
+        "fecha_aceptacion": p_contrato.fecha_aceptacion,
+        "fecha_finalizacion": fecha_finalizacion,
+        "negociacion": p_negociacion,
+        "nota": (
+            "Este informe registra un acuerdo, no acredita pago "
+            "ni reemplaza una factura."
+        ),
+    }
+
+
+def fn_eliminar_servicio_demo_chat(p_contrato_id, p_conversacion_id):
+    if not isinstance(p_conversacion_id, str) or not p_conversacion_id:
+        raise ValueError("La conversación del servicio demo no es válida.")
+    contrato = fn_consultar_contrato(p_contrato_id)
+    if getattr(contrato, "origen", "anterior") != "chat":
+        raise ConflictoEstadoError(
+            "Solo se pueden retirar servicios demo del flujo de chat."
+        )
+    if contrato.conversacion_id != p_conversacion_id:
+        raise ConflictoEstadoError(
+            "La conversación no corresponde al servicio demo."
+        )
+    if contrato.estado == "eliminado" and contrato.informe is None:
+        return contrato
+
+    contrato.estado = "eliminado"
+    contrato.informe = None
+    contrato.fecha_actualizacion = _fn_fecha_actual()
+    contratos = fn_historial_contratos()
+    _fn_guardar_contratos(
+        [contrato if item.id == contrato.id else item for item in contratos]
+    )
+    return contrato
