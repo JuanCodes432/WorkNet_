@@ -16,6 +16,14 @@ class Contrato:
         p_fecha_acordada=None,
         p_fecha_actualizacion=None,
         p_especialista_id=None,
+        p_origen="anterior",
+        p_conversacion_id=None,
+        p_propuesta_id=None,
+        p_fecha_aceptacion=None,
+        p_fecha_finalizacion=None,
+        p_lugar="",
+        p_condiciones="",
+        p_informe=None,
     ):
         self.id = p_id
         self.cliente = p_cliente
@@ -33,6 +41,14 @@ class Contrato:
         self.fecha_actualizacion = (
             p_fecha_actualizacion or self.fecha_creacion
         )
+        self.origen = p_origen
+        self.conversacion_id = p_conversacion_id
+        self.propuesta_id = p_propuesta_id
+        self.fecha_aceptacion = p_fecha_aceptacion
+        self.fecha_finalizacion = p_fecha_finalizacion
+        self.lugar = p_lugar
+        self.condiciones = p_condiciones
+        self.informe = p_informe
 
     def a_diccionario(self):
         return {
@@ -48,6 +64,14 @@ class Contrato:
             "fecha_creacion": self.fecha_creacion,
             "fecha_acordada": self.fecha_acordada,
             "fecha_actualizacion": self.fecha_actualizacion,
+            "origen": self.origen,
+            "conversacion_id": self.conversacion_id,
+            "propuesta_id": self.propuesta_id,
+            "fecha_aceptacion": self.fecha_aceptacion,
+            "fecha_finalizacion": self.fecha_finalizacion,
+            "lugar": self.lugar,
+            "condiciones": self.condiciones,
+            "informe": self.informe,
         }
 
     @classmethod
@@ -65,4 +89,12 @@ class Contrato:
             datos.get("fecha_acordada"),
             datos.get("fecha_actualizacion"),
             datos.get("especialista_id"),
+            datos.get("origen", "anterior"),
+            datos.get("conversacion_id"),
+            datos.get("propuesta_id"),
+            datos.get("fecha_aceptacion"),
+            datos.get("fecha_finalizacion"),
+            datos.get("lugar", ""),
+            datos.get("condiciones", ""),
+            datos.get("informe"),
         )

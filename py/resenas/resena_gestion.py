@@ -47,6 +47,13 @@ def fn_crear_resena(
     contrato = fn_consultar_contrato(p_contrato_id)
     if contrato.estado == "eliminado":
         raise LookupError("No se puede reseñar un contrato eliminado")
+    if (
+        getattr(contrato, "origen", "anterior") == "chat"
+        and contrato.estado != "completado"
+    ):
+        raise ValueError(
+            "Solo se pueden reseñar los servicios del chat completados."
+        )
     if contrato.cliente != p_cliente:
         raise ValueError("Solo el cliente del contrato puede crear la reseña")
 

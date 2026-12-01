@@ -7,11 +7,21 @@ from uuid import uuid4
 
 import almacenamiento
 from cuentas.cuenta_gestion import fn_obtener_perfil
+from contratos.contrato_gestion import fn_preparar_contrato
+from contratos.contrato_historial import fn_historial_contratos
 from especialistas import buscar_especialista
 
 
 MAX_LONGITUD_MENSAJE = 2000
+MAX_LONGITUD_PROPUESTA = 4000
+MAX_LONGITUD_CONDICIONES = 2000
+MAX_LONGITUD_LUGAR = 300
+MAX_LONGITUD_RESPUESTA = 500
 _LOCK = RLock()
+
+
+class ConflictoNegociacionError(ValueError):
+    """La propuesta no es vigente o no corresponde al turno actual."""
 
 
 def _fecha_actual():
@@ -56,6 +66,8 @@ def _mensajes_de_conversacion(conversacion, cuenta_id, registros):
             }
             if "precio" in registro:
                 mensaje["precio"] = registro["precio"]
+            if "propuesta_id" in registro:
+                mensaje["propuesta_id"] = registro["propuesta_id"]
         elif registro.get("cuenta_id") == cuenta_id:
             mensaje = {
                 "id": registro["id"],
@@ -87,7 +99,52 @@ def _conversacion_para_cuenta(conversacion, cuenta_id, registros):
     mensajes = _mensajes_de_conversacion(conversacion, cuenta_id, registros)
     ultima_fecha = mensajes[-1]["fecha"] if mensajes else conversacion["inicio"]
     participantes = conversacion.get("participantes", [])
-    propuesta_pendiente = conversacion.get("precio_propuesto") is not None
+    rol = "especialista" if es_especialista else "cliente"
+    propuestas = conversacion.get("propuestas", [])
+    propuesta_actual = next(
+        (
+            propuesta
+            for propuesta in reversed(propuestas)
+            if propuesta.get("estado") in ("enviada", "contraoferta")
+        ),
+        None,
+    )
+    hay_mensaje_cliente = _cliente_envio_mensaje(
+        conversacion,
+        registros,
+    )
+    puede_enviar_propuesta = (
+        es_especialista
+        and conversacion.get("especialista_cuenta_id") is not None
+        and len(participantes) == 2
+        and conversacion.get("contrato_id") is None
+        and hay_mensaje_cliente
+        and (
+            propuesta_actual is None
+            or (
+                propuesta_actual.get("estado") == "contraoferta"
+                and propuesta_actual.get("autor_rol") == "cliente"
+            )
+        )
+    )
+    puede_aceptar = propuesta_actual is not None and (
+        (
+            not es_especialista
+            and propuesta_actual.get("estado") == "enviada"
+            and propuesta_actual.get("autor_rol") == "especialista"
+        )
+        or (
+            es_especialista
+            and propuesta_actual.get("estado") == "contraoferta"
+            and propuesta_actual.get("autor_rol") == "cliente"
+        )
+    )
+    puede_contraofertar = (
+        not es_especialista
+        and propuesta_actual is not None
+        and propuesta_actual.get("estado") == "enviada"
+        and propuesta_actual.get("autor_rol") == "especialista"
+    )
     return {
         "id": conversacion["conversacion_id"],
         "nombre": (
@@ -109,29 +166,178 @@ def _conversacion_para_cuenta(conversacion, cuenta_id, registros):
         "inicio": conversacion["inicio"],
         "tiempo": ultima_fecha,
         "mensajes": mensajes,
+        "propuestas": propuestas,
+        "propuesta_actual": propuesta_actual,
         "especialista_id": conversacion.get("especialista_id"),
         "es_especialista": es_especialista,
         "es_demo": conversacion.get("especialista_cuenta_id") is None,
         "precio_propuesto": conversacion.get("precio_propuesto"),
-        "puede_proponer_precio": (
-            len(participantes) == 2
-            and conversacion.get("precio_acordado") is None
-            and conversacion.get("contrato_id") is None
+        "puede_proponer_precio": puede_enviar_propuesta,
+        "puede_aceptar_precio": puede_aceptar,
+        "puede_enviar_propuesta": puede_enviar_propuesta,
+        "puede_aceptar_propuesta": puede_aceptar,
+        "puede_contraofertar": puede_contraofertar,
+        "puede_aceptar_contraoferta": (
+            puede_aceptar
+            and propuesta_actual.get("estado") == "contraoferta"
         ),
-        "puede_aceptar_precio": (
-            propuesta_pendiente
-            and conversacion.get("propuesto_por") != cuenta_id
-            and len(participantes) == 2
-        ),
+        "mi_rol": rol,
         "precio_acordado": conversacion.get("precio_acordado"),
-        "puede_contratar": (
-            not es_especialista
-            and conversacion.get("cliente_id") == cuenta_id
-            and conversacion.get("precio_acordado") is not None
-            and conversacion.get("contrato_id") is None
-        ),
+        "puede_contratar": False,
         "contrato_id": conversacion.get("contrato_id"),
+        "propuesta_aceptada_id": conversacion.get("propuesta_aceptada_id"),
     }
+
+
+def _cliente_envio_mensaje(conversacion, registros):
+    cliente_id = conversacion.get("cliente_id")
+    conversacion_id = conversacion.get("conversacion_id")
+    return any(
+        registro.get("tipo") == "mensaje"
+        and registro.get("conversacion_id") == conversacion_id
+        and registro.get("remitente_id") == cliente_id
+        and registro.get("tipo_mensaje", "mensaje") == "mensaje"
+        for registro in registros
+    )
+
+
+def _buscar_conversacion(cuenta_id, conversacion_id, registros):
+    if (
+        not isinstance(conversacion_id, str)
+        or not conversacion_id.strip()
+        or len(conversacion_id) > 200
+    ):
+        raise ValueError("Selecciona una conversación válida.")
+    conversacion = _conversacion_por_id(conversacion_id, registros)
+    if conversacion is None:
+        raise LookupError("No se encontró la conversación.")
+    if not _es_participante(conversacion, cuenta_id):
+        raise PermissionError("No participas en esta conversación.")
+    return conversacion
+
+
+def _rol_en_conversacion(conversacion, cuenta_id):
+    if conversacion.get("cliente_id") == cuenta_id:
+        return "cliente"
+    if (
+        conversacion.get("especialista_cuenta_id") is not None
+        and conversacion.get("especialista_cuenta_id") == cuenta_id
+    ):
+        return "especialista"
+    raise PermissionError("No te corresponde realizar esta acción.")
+
+
+def _validar_texto(datos, campo, maximo, requerido=False):
+    valor = datos.get(campo, "")
+    if not isinstance(valor, str):
+        raise ValueError(f"El campo {campo} debe ser texto.")
+    valor = valor.strip()
+    if requerido and not valor:
+        raise ValueError(f"El campo {campo} no puede estar vacío.")
+    if len(valor) > maximo:
+        raise ValueError(f"El campo {campo} supera el máximo permitido.")
+    return valor
+
+
+def _validar_precio(precio):
+    if isinstance(precio, bool) or not isinstance(precio, (int, float)):
+        raise ValueError("El precio debe ser un número mayor que cero.")
+    try:
+        precio_valido = math.isfinite(precio) and precio > 0
+    except OverflowError:
+        precio_valido = False
+    if not precio_valido:
+        raise ValueError("El precio debe ser un número mayor que cero.")
+    precio = round(precio, 2)
+    if precio <= 0:
+        raise ValueError("El precio debe ser de al menos un centavo.")
+    return precio
+
+
+def _validar_terminos_propuesta(datos):
+    if not isinstance(datos, dict):
+        raise ValueError("El cuerpo debe ser un objeto JSON válido.")
+    servicio = _validar_texto(datos, "servicio", 160, requerido=True)
+    alcance = _validar_texto(
+        datos,
+        "alcance",
+        MAX_LONGITUD_PROPUESTA,
+        requerido=True,
+    )
+    precio = _validar_precio(datos.get("precio"))
+    fecha = _validar_texto(datos, "fecha", 10, requerido=True)
+    try:
+        datetime.strptime(fecha, "%Y-%m-%d")
+    except ValueError as error:
+        raise ValueError("La fecha debe tener formato AAAA-MM-DD.") from error
+    return {
+        "servicio": servicio,
+        "alcance": alcance,
+        "precio": precio,
+        "fecha": fecha or None,
+        "lugar": _validar_texto(
+            datos,
+            "lugar",
+            MAX_LONGITUD_LUGAR,
+            requerido=True,
+        ),
+        "condiciones": _validar_texto(
+            datos,
+            "condiciones",
+            MAX_LONGITUD_CONDICIONES,
+        ),
+    }
+
+
+def _propuesta_actual(conversacion):
+    return next(
+        (
+            propuesta
+            for propuesta in reversed(conversacion.get("propuestas", []))
+            if propuesta.get("estado") in ("enviada", "contraoferta")
+        ),
+        None,
+    )
+
+
+def _agregar_evento_propuesta(
+    registros,
+    conversacion_id,
+    cuenta_id,
+    tipo,
+    propuesta,
+    texto,
+):
+    registros.append({
+        "tipo": "mensaje",
+        "tipo_mensaje": tipo,
+        "id": uuid4().hex,
+        "conversacion_id": conversacion_id,
+        "remitente_id": cuenta_id,
+        "propuesta_id": propuesta["id"],
+        "texto": texto,
+        "fecha": propuesta["fecha_creacion"],
+    })
+
+
+def _validar_negociacion_activa(conversacion, rol, registros):
+    if rol != "especialista":
+        raise PermissionError("Solo el especialista puede enviar una propuesta.")
+    if (
+        conversacion.get("especialista_cuenta_id") is None
+        or len(conversacion.get("participantes", [])) != 2
+    ):
+        raise PermissionError(
+            "Este especialista no tiene una cuenta vinculada para negociar."
+        )
+    if not _cliente_envio_mensaje(conversacion, registros):
+        raise ConflictoNegociacionError(
+            "El cliente debe enviar un mensaje antes de iniciar la negociación."
+        )
+    if conversacion.get("contrato_id") is not None:
+        raise ConflictoNegociacionError(
+            "Esta conversación ya tiene un servicio acordado."
+        )
 
 
 def consultar_mensajes(cuenta_id):
@@ -149,6 +355,253 @@ def consultar_mensajes(cuenta_id):
     return conversaciones
 
 
+def enviar_propuesta(cuenta_id, conversacion_id, datos):
+    terminos = _validar_terminos_propuesta(datos)
+    with _LOCK:
+        registros = almacenamiento.cargar("mensajes")
+        conversacion = _buscar_conversacion(
+            cuenta_id,
+            conversacion_id,
+            registros,
+        )
+        rol = _rol_en_conversacion(conversacion, cuenta_id)
+        _validar_negociacion_activa(conversacion, rol, registros)
+        propuesta_actual = _propuesta_actual(conversacion)
+        if propuesta_actual is not None:
+            if (
+                propuesta_actual.get("estado") != "contraoferta"
+                or propuesta_actual.get("autor_rol") != "cliente"
+            ):
+                raise ConflictoNegociacionError(
+                    "Debes esperar una respuesta a la propuesta vigente."
+                )
+            propuesta_actual["estado"] = "reemplazada"
+
+        propuestas = conversacion.setdefault("propuestas", [])
+        propuesta = {
+            "id": uuid4().hex,
+            "conversacion_id": conversacion_id,
+            "ronda": len(propuestas) + 1,
+            "tipo": "propuesta",
+            "estado": "enviada",
+            "autor_id": cuenta_id,
+            "autor_rol": "especialista",
+            **terminos,
+            "mensaje": "",
+            "fecha_creacion": _fecha_actual(),
+            "fecha_aceptacion": None,
+        }
+        propuestas.append(propuesta)
+        _agregar_evento_propuesta(
+            registros,
+            conversacion_id,
+            cuenta_id,
+            "propuesta_servicio",
+            propuesta,
+            f"El especialista envió la propuesta {propuesta['ronda']}.",
+        )
+        almacenamiento.guardar("mensajes", registros)
+        return _conversacion_para_cuenta(conversacion, cuenta_id, registros)
+
+
+def contraofertar_propuesta(
+    cuenta_id,
+    conversacion_id,
+    propuesta_id,
+    datos,
+):
+    if not isinstance(datos, dict):
+        raise ValueError("El cuerpo debe ser un objeto JSON válido.")
+    mensaje = _validar_texto(
+        datos,
+        "mensaje",
+        MAX_LONGITUD_RESPUESTA,
+        requerido=True,
+    )
+    precio_presente = "precio" in datos
+    condiciones_presentes = "condiciones" in datos
+    if not precio_presente and not condiciones_presentes:
+        raise ValueError("Indica un precio o nuevas condiciones.")
+    precio = (
+        _validar_precio(datos.get("precio"))
+        if precio_presente
+        else None
+    )
+    condiciones = (
+        _validar_texto(datos, "condiciones", MAX_LONGITUD_CONDICIONES)
+        if condiciones_presentes
+        else None
+    )
+    if condiciones_presentes and not condiciones and not precio_presente:
+        raise ValueError("Indica un precio o nuevas condiciones.")
+
+    with _LOCK:
+        registros = almacenamiento.cargar("mensajes")
+        conversacion = _buscar_conversacion(
+            cuenta_id,
+            conversacion_id,
+            registros,
+        )
+        rol = _rol_en_conversacion(conversacion, cuenta_id)
+        if rol != "cliente":
+            raise PermissionError("Solo el cliente puede enviar una contraoferta.")
+        vigente = _propuesta_actual(conversacion)
+        if vigente is None or vigente.get("id") != propuesta_id:
+            raise ConflictoNegociacionError(
+                "La propuesta ya no está vigente."
+            )
+        if (
+            vigente.get("estado") != "enviada"
+            or vigente.get("autor_rol") != "especialista"
+        ):
+            raise ConflictoNegociacionError(
+                "Solo puedes contraofertar una propuesta del especialista."
+            )
+
+        vigente["estado"] = "reemplazada"
+        propuestas = conversacion.setdefault("propuestas", [])
+        contraoferta = {
+            **{
+                campo: vigente.get(campo)
+                for campo in (
+                    "servicio",
+                    "alcance",
+                    "precio",
+                    "fecha",
+                    "lugar",
+                    "condiciones",
+                )
+            },
+            "id": uuid4().hex,
+            "conversacion_id": conversacion_id,
+            "ronda": len(propuestas) + 1,
+            "tipo": "contraoferta",
+            "estado": "contraoferta",
+            "autor_id": cuenta_id,
+            "autor_rol": "cliente",
+            "mensaje": mensaje,
+            "fecha_creacion": _fecha_actual(),
+            "fecha_aceptacion": None,
+        }
+        if precio is not None:
+            contraoferta["precio"] = precio
+        if condiciones is not None:
+            contraoferta["condiciones"] = condiciones
+        propuestas.append(contraoferta)
+        _agregar_evento_propuesta(
+            registros,
+            conversacion_id,
+            cuenta_id,
+            "contraoferta",
+            contraoferta,
+            f"El cliente envió una contraoferta: {mensaje}",
+        )
+        almacenamiento.guardar("mensajes", registros)
+        return _conversacion_para_cuenta(conversacion, cuenta_id, registros)
+
+
+def aceptar_propuesta(cuenta_id, conversacion_id, propuesta_id):
+    with _LOCK:
+        registros = almacenamiento.cargar("mensajes")
+        conversacion = _buscar_conversacion(
+            cuenta_id,
+            conversacion_id,
+            registros,
+        )
+        rol = _rol_en_conversacion(conversacion, cuenta_id)
+        vigente = _propuesta_actual(conversacion)
+        if vigente is None or vigente.get("id") != propuesta_id:
+            encontrada = any(
+                propuesta.get("id") == propuesta_id
+                for propuesta in conversacion.get("propuestas", [])
+            )
+            if encontrada:
+                raise ConflictoNegociacionError(
+                    "La propuesta ya no está vigente."
+                )
+            raise LookupError("No se encontró la propuesta.")
+        if conversacion.get("contrato_id") is not None:
+            raise ConflictoNegociacionError(
+                "Esta propuesta ya fue aceptada."
+            )
+        if (
+            rol == "cliente"
+            and vigente.get("estado") == "enviada"
+            and vigente.get("autor_rol") == "especialista"
+        ):
+            pass
+        elif (
+            rol == "especialista"
+            and vigente.get("estado") == "contraoferta"
+            and vigente.get("autor_rol") == "cliente"
+        ):
+            pass
+        elif vigente.get("autor_rol") == rol:
+            raise PermissionError("Debes aceptar una propuesta de la otra parte.")
+        else:
+            raise ConflictoNegociacionError(
+                "No te corresponde responder a esta propuesta."
+            )
+
+        fecha_aceptacion = _fecha_actual()
+        vigente["estado"] = "aceptada"
+        vigente["fecha_aceptacion"] = fecha_aceptacion
+        conversacion["propuesta_aceptada_id"] = vigente["id"]
+        conversacion["precio_acordado"] = vigente["precio"]
+        conversacion["acuerdo_confirmado_por"] = cuenta_id
+        contrato = fn_preparar_contrato(
+            conversacion.get("cliente_nombre", "Cliente"),
+            conversacion.get("nombre", "Especialista"),
+            vigente["servicio"],
+            vigente["precio"],
+            vigente["alcance"],
+            p_cliente_id=conversacion["cliente_id"],
+            p_fecha_acordada=vigente.get("fecha"),
+            p_estado="pendiente",
+            p_especialista_id=conversacion.get("especialista_id"),
+            p_origen="chat",
+            p_conversacion_id=conversacion_id,
+            p_propuesta_id=vigente["id"],
+            p_fecha_aceptacion=fecha_aceptacion,
+            p_lugar=vigente.get("lugar", ""),
+            p_condiciones=vigente.get("condiciones", ""),
+        )
+        contratos = fn_historial_contratos()
+        contratos.append(contrato)
+        conversacion["contrato_id"] = contrato.id
+        _agregar_evento_propuesta(
+            registros,
+            conversacion_id,
+            cuenta_id,
+            "propuesta_aceptada",
+            vigente,
+            f"Se aceptó la propuesta {vigente['ronda']}.",
+        )
+        almacenamiento.guardar_varios({
+            "contratos": [item.a_diccionario() for item in contratos],
+            "mensajes": registros,
+        })
+        return {
+            "conversacion": _conversacion_para_cuenta(
+                conversacion,
+                cuenta_id,
+                registros,
+            ),
+            "servicio": contrato.a_diccionario(),
+        }
+
+
+def consultar_historial_propuestas(conversacion_id):
+    registros = almacenamiento.cargar("mensajes")
+    conversacion = _conversacion_por_id(conversacion_id, registros)
+    if conversacion is None:
+        raise LookupError("No se encontró la conversación.")
+    return [
+        dict(propuesta)
+        for propuesta in conversacion.get("propuestas", [])
+    ]
+
+
 def iniciar_conversacion(cuenta_id, especialista_id):
     if type(especialista_id) is not int or especialista_id <= 0:
         raise ValueError("Selecciona un especialista válido.")
@@ -161,6 +614,8 @@ def iniciar_conversacion(cuenta_id, especialista_id):
         raise ValueError("No puedes iniciar una conversación contigo mismo.")
 
     perfil_cliente = fn_obtener_perfil(cuenta_id)
+    if perfil_cliente.get("accountType") != "client":
+        raise PermissionError("Solo un cliente puede contactar a un especialista.")
     with _LOCK:
         registros = almacenamiento.cargar("mensajes")
         existente = next(

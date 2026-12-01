@@ -1,5 +1,5 @@
+import copy
 import unittest
-from types import SimpleNamespace
 from unittest.mock import patch
 
 from api import create_app
@@ -8,18 +8,26 @@ from api import create_app
 class ApiMensajesTests(unittest.TestCase):
     def setUp(self):
         self.registros = []
+        self.archivos = {"mensajes": [], "contratos": [], "contadores": {}}
+        self.proximo_id = 500
         self.cargar_patch = patch(
             "mensajes.almacenamiento.cargar",
-            side_effect=lambda nombre: self.registros,
+            side_effect=self.cargar,
         )
         self.guardar_patch = patch(
             "mensajes.almacenamiento.guardar",
             side_effect=self.guardar,
         )
+        self.siguiente_id_patch = patch(
+            "mensajes.almacenamiento.siguiente_id",
+            side_effect=self.siguiente_id,
+        )
         self.cargar_patch.start()
         self.guardar_patch.start()
+        self.siguiente_id_patch.start()
         self.addCleanup(self.cargar_patch.stop)
         self.addCleanup(self.guardar_patch.stop)
+        self.addCleanup(self.siguiente_id_patch.stop)
 
         app = create_app()
         app.config["TESTING"] = True
@@ -27,9 +35,17 @@ class ApiMensajesTests(unittest.TestCase):
         with self.cliente.session_transaction() as sesion:
             sesion["cuenta_id"] = 17
 
+    def cargar(self, nombre):
+        return copy.deepcopy(self.archivos[nombre])
+
     def guardar(self, nombre, registros):
-        self.assertEqual(nombre, "mensajes")
-        self.registros[:] = registros
+        self.archivos[nombre] = copy.deepcopy(registros)
+        if nombre == "mensajes":
+            self.registros[:] = copy.deepcopy(registros)
+
+    def siguiente_id(self, nombre):
+        self.proximo_id += 1
+        return self.proximo_id
 
     def nueva_conversacion(self):
         with (
@@ -50,6 +66,7 @@ class ApiMensajesTests(unittest.TestCase):
                     "name": "Luis Pérez",
                     "city": "Popayán, Cauca",
                     "photoUrl": "/profile-photos/luis.png",
+                    "accountType": "client",
                 },
             ),
         ):
@@ -78,7 +95,11 @@ class ApiMensajesTests(unittest.TestCase):
             ),
             patch(
                 "mensajes.fn_obtener_perfil",
-                return_value={"name": "Luis Pérez", "city": "Popayán"},
+                return_value={
+                    "name": "Luis Pérez",
+                    "city": "Popayán",
+                    "accountType": "client",
+                },
             ),
         ):
             respuesta = self.cliente.post(
@@ -153,76 +174,202 @@ class ApiMensajesTests(unittest.TestCase):
         enviados = self.cliente.get("/api/mensajes").get_json()
         self.assertEqual(enviados[0]["mensajes"][-1]["de"], "otro")
 
-    def test_contratar_requiere_que_el_especialista_acepte_el_precio(self):
-        conversacion = self.nueva_conversacion()
-        precio_minimo_invalido = self.cliente.post(
-            f"/api/mensajes/{conversacion['id']}/precio",
-            json={"accion": "proponer", "precio": 0.001},
+    def _enviar_mensaje_cliente(self, conversacion):
+        return self.cliente.post(
+            "/api/mensajes",
+            json={
+                "conversacion_id": conversacion["id"],
+                "texto": "Quisiera conocer el alcance y la disponibilidad.",
+            },
         )
-        propuesta = self.cliente.post(
+
+    def _iniciar_como_especialista(self):
+        especialista = self.cliente.application.test_client()
+        with especialista.session_transaction() as sesion:
+            sesion["cuenta_id"] = 18
+        return especialista
+
+    def _datos_propuesta(self):
+        return {
+            "servicio": "Instalación eléctrica",
+            "alcance": "Instalación de luminarias y revisión del circuito.",
+            "precio": 80000,
+            "fecha": "2026-12-01",
+            "lugar": "Popayán, Cauca",
+            "condiciones": "Materiales incluidos.",
+        }
+
+    def test_el_cliente_acepta_propuesta_y_se_crea_un_servicio_pendiente(self):
+        conversacion = self.nueva_conversacion()
+        self.assertEqual(self._enviar_mensaje_cliente(conversacion).status_code, 201)
+        especialista = self._iniciar_como_especialista()
+        propuesta = especialista.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas",
+            json=self._datos_propuesta(),
+        )
+        self.assertEqual(propuesta.status_code, 201)
+        propuesta_id = propuesta.get_json()["propuesta_actual"]["id"]
+        self.assertEqual(
+            propuesta.get_json()["propuesta_actual"]["estado"],
+            "enviada",
+        )
+
+        no_puede_aceptar = especialista.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas/"
+            f"{propuesta_id}/aceptar",
+        )
+        aceptado = self.cliente.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas/"
+            f"{propuesta_id}/aceptar",
+        )
+        duplicado = self.cliente.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas/"
+            f"{propuesta_id}/aceptar",
+        )
+
+        self.assertEqual(no_puede_aceptar.status_code, 403)
+        self.assertEqual(aceptado.status_code, 201)
+        self.assertEqual(aceptado.get_json()["servicio"]["estado"], "pendiente")
+        self.assertEqual(aceptado.get_json()["servicio"]["origen"], "chat")
+        self.assertEqual(aceptado.get_json()["servicio"]["propuesta_id"], propuesta_id)
+        self.assertEqual(len(self.archivos["contratos"]), 1)
+        self.assertEqual(duplicado.status_code, 409)
+
+    def test_el_especialista_puede_aceptar_la_contraoferta_vigente(self):
+        conversacion = self.nueva_conversacion()
+        self._enviar_mensaje_cliente(conversacion)
+        especialista = self._iniciar_como_especialista()
+        propuesta = especialista.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas",
+            json=self._datos_propuesta(),
+        ).get_json()["propuesta_actual"]
+        contraoferta = self.cliente.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas/"
+            f"{propuesta['id']}/contraoferta",
+            json={
+                "precio": 75000,
+                "condiciones": "El cliente aporta las luminarias.",
+                "mensaje": "¿Podemos ajustar el valor por los materiales?",
+            },
+        )
+
+        self.assertEqual(contraoferta.status_code, 201)
+        propuesta_reemplazada = next(
+            item
+            for item in contraoferta.get_json()["propuestas"]
+            if item["id"] == propuesta["id"]
+        )
+        self.assertEqual(propuesta_reemplazada["estado"], "reemplazada")
+        vigente = contraoferta.get_json()["propuesta_actual"]
+        aceptado_por_cliente = self.cliente.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas/"
+            f"{vigente['id']}/aceptar",
+        )
+        aceptado_por_especialista = especialista.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas/"
+            f"{vigente['id']}/aceptar",
+        )
+
+        self.assertEqual(aceptado_por_cliente.status_code, 403)
+        self.assertEqual(aceptado_por_especialista.status_code, 201)
+        self.assertEqual(
+            aceptado_por_especialista.get_json()["servicio"]["precio"],
+            75000,
+        )
+
+    def test_solo_la_ultima_propuesta_puede_aceptarse(self):
+        conversacion = self.nueva_conversacion()
+        self._enviar_mensaje_cliente(conversacion)
+        especialista = self._iniciar_como_especialista()
+        propuesta_inicial = especialista.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas",
+            json=self._datos_propuesta(),
+        ).get_json()["propuesta_actual"]
+        contraoferta = self.cliente.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas/"
+            f"{propuesta_inicial['id']}/contraoferta",
+            json={
+                "precio": 75000,
+                "mensaje": "Propongo ajustar el precio.",
+            },
+        ).get_json()["propuesta_actual"]
+        propuesta_nueva = especialista.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas",
+            json={**self._datos_propuesta(), "precio": 77000},
+        ).get_json()
+
+        contraoferta_reemplazada = next(
+            item
+            for item in propuesta_nueva["propuestas"]
+            if item["id"] == contraoferta["id"]
+        )
+        aceptar_anterior = self.cliente.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas/"
+            f"{contraoferta['id']}/aceptar",
+        )
+        aceptar_actual = self.cliente.post(
+            f"/api/mensajes/{conversacion['id']}/propuestas/"
+            f"{propuesta_nueva['propuesta_actual']['id']}/aceptar",
+        )
+
+        self.assertEqual(contraoferta_reemplazada["estado"], "reemplazada")
+        self.assertEqual(aceptar_anterior.status_code, 409)
+        self.assertEqual(aceptar_actual.status_code, 201)
+        self.assertEqual(aceptar_actual.get_json()["servicio"]["precio"], 77000)
+
+    def test_propuesta_exige_mensaje_cliente_y_datos_validos(self):
+        conversacion = self.nueva_conversacion()
+        especialista = self._iniciar_como_especialista()
+        url = f"/api/mensajes/{conversacion['id']}/propuestas"
+        sin_mensaje = especialista.post(url, json=self._datos_propuesta())
+        self._enviar_mensaje_cliente(conversacion)
+        precio_invalido = especialista.post(
+            url,
+            json={**self._datos_propuesta(), "precio": 0},
+        )
+
+        self.assertEqual(sin_mensaje.status_code, 409)
+        self.assertEqual(precio_invalido.status_code, 400)
+
+    def test_acciones_de_propuesta_respetan_sesion_y_participantes(self):
+        conversacion = self.nueva_conversacion()
+        url = f"/api/mensajes/{conversacion['id']}/propuestas"
+        sin_sesion = self.cliente.application.test_client().post(
+            url,
+            json=self._datos_propuesta(),
+        )
+        cliente_no_especialista = self.cliente.post(
+            url,
+            json=self._datos_propuesta(),
+        )
+        otro_usuario = self.cliente.application.test_client()
+        with otro_usuario.session_transaction() as sesion:
+            sesion["cuenta_id"] = 19
+        ajeno = otro_usuario.post(url, json=self._datos_propuesta())
+
+        self.assertEqual(sin_sesion.status_code, 401)
+        self.assertEqual(cliente_no_especialista.status_code, 403)
+        self.assertEqual(ajeno.status_code, 403)
+
+    def test_ruta_de_precio_antigua_y_creacion_suelta_de_contrato_se_bloquean(self):
+        conversacion = self.nueva_conversacion()
+        precio_antiguo = self.cliente.post(
             f"/api/mensajes/{conversacion['id']}/precio",
             json={"accion": "proponer", "precio": 80000},
         )
-        self.assertEqual(precio_minimo_invalido.status_code, 400)
-        self.assertEqual(propuesta.status_code, 200)
-        self.assertIsNone(propuesta.get_json()["precio_acordado"])
-        self.assertFalse(propuesta.get_json()["puede_aceptar_precio"])
-
-        otro_cliente = self.cliente.application.test_client()
-        with otro_cliente.session_transaction() as sesion:
-            sesion["cuenta_id"] = 18
-        pendiente = otro_cliente.get("/api/mensajes").get_json()[0]
-        self.assertTrue(pendiente["puede_aceptar_precio"])
-        aceptado = otro_cliente.post(
-            f"/api/mensajes/{conversacion['id']}/precio",
-            json={"accion": "aceptar"},
+        contrato_me = self.cliente.post(
+            "/api/me/contratos",
+            json={"servicio": "Instalación eléctrica", "precio": 80000},
         )
-        self.assertEqual(aceptado.status_code, 200)
-        self.assertEqual(aceptado.get_json()["precio_acordado"], 80000)
+        contrato_api = self.cliente.post(
+            "/api/contratos",
+            json={"servicio": "Instalación eléctrica", "precio": 80000},
+        )
 
-        cliente_actualizado = self.cliente.get("/api/mensajes").get_json()[0]
-        self.assertEqual(cliente_actualizado["precio_acordado"], 80000)
-
-        datos_contrato = {
-            "especialista_id": 41,
-            "conversacion_id": conversacion["id"],
-            "servicio": "Instalación eléctrica",
-            "precio": 79000,
-        }
-        with (
-            patch(
-                "contratos.contrato_rutas.fn_obtener_perfil",
-                return_value={"name": "Luis Pérez"},
-            ),
-            patch(
-                "contratos.contrato_rutas.listar_especialistas",
-                return_value=[{
-                    "id": 41,
-                    "nombre": "Ana Martínez",
-                    "profesion": "Electricista",
-                    "ciudad": "Cali, Valle del Cauca",
-                }],
-            ),
-            patch("contratos.contrato_rutas.fn_crear_contrato") as crear_contrato,
-        ):
-            precio_distinto = self.cliente.post(
-                "/api/me/contratos",
-                json=datos_contrato,
-            )
-            datos_contrato["precio"] = 80000
-            crear_contrato.return_value = SimpleNamespace(
-                id=501,
-                a_diccionario=lambda: {"id": 501},
-            )
-            creado = self.cliente.post("/api/me/contratos", json=datos_contrato)
-            duplicado = self.cliente.post("/api/me/contratos", json=datos_contrato)
-
-        self.assertEqual(precio_distinto.status_code, 400)
-        self.assertEqual(creado.status_code, 201)
-        self.assertEqual(creado.get_json()["id"], 501)
-        crear_contrato.assert_called_once()
-        self.assertEqual(crear_contrato.call_args.args[4], "")
-        self.assertEqual(duplicado.status_code, 400)
+        self.assertEqual(precio_antiguo.status_code, 409)
+        self.assertEqual(contrato_me.status_code, 409)
+        self.assertEqual(contrato_api.status_code, 409)
+        self.assertEqual(self.archivos["contratos"], [])
 
     def test_no_permite_eliminar_mensaje_de_otra_cuenta(self):
         conversacion = self.nueva_conversacion()

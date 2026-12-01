@@ -84,6 +84,38 @@ def guardar(nombre, datos):
                 temporal.unlink()
 
 
+def guardar_varios(datos_por_archivo):
+    """Guarda varias colecciones manteniendo el orden indicado."""
+    if not isinstance(datos_por_archivo, dict) or not datos_por_archivo:
+        raise ValueError("Indica los archivos y datos que se deben guardar")
+
+    datos_validados = []
+    for nombre, datos in datos_por_archivo.items():
+        base = _nombre_archivo(nombre)
+        tipo_esperado = dict if base == "contadores" else list
+        if not isinstance(datos, tipo_esperado):
+            raise ValueError(
+                f"Los datos para {base} deben ser de tipo "
+                f"{tipo_esperado.__name__}"
+            )
+        datos_validados.append((base, datos))
+
+    with _LOCK:
+        originales = {
+            base: cargar(base)
+            for base, _ in datos_validados
+        }
+        guardados = []
+        try:
+            for base, datos in datos_validados:
+                guardar(base, datos)
+                guardados.append(base)
+        except Exception:
+            for base in reversed(guardados):
+                guardar(base, originales[base])
+            raise
+
+
 def siguiente_id(nombre):
     """Devuelve y guarda el próximo id para contratos, reseñas o cuentas."""
     if nombre not in _NOMBRES_ID:

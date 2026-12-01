@@ -3,12 +3,14 @@
 from flask import Blueprint, jsonify, request, session
 
 from mensajes import (
-    aceptar_precio as fn_aceptar_precio,
+    ConflictoNegociacionError,
+    aceptar_propuesta as fn_aceptar_propuesta,
+    contraofertar_propuesta as fn_contraofertar_propuesta,
     consultar_mensajes as fn_consultar_mensajes,
     eliminar_mensaje as fn_eliminar_mensaje,
     enviar_mensaje as fn_enviar_mensaje,
+    enviar_propuesta as fn_enviar_propuesta,
     iniciar_conversacion as fn_iniciar_conversacion,
-    proponer_precio as fn_proponer_precio,
 )
 
 
@@ -65,6 +67,8 @@ def iniciar_conversacion():
             cuenta_id,
             datos.get("especialista_id"),
         )
+    except PermissionError as error:
+        return jsonify({"error": str(error)}), 403
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
     except LookupError as error:
@@ -107,6 +111,8 @@ def negociar_precio(conversacion_id):
     cuenta_id = _cuenta_id_actual()
     if cuenta_id is None:
         return _respuesta_sin_sesion()
+    if not conversacion_id.strip():
+        return jsonify({"error": "Selecciona una conversación válida."}), 400
     if (
         request.content_length is None
         or request.content_length <= 0
@@ -117,22 +123,89 @@ def negociar_precio(conversacion_id):
     if not isinstance(datos, dict):
         return jsonify({"error": "El cuerpo debe ser un objeto JSON válido."}), 400
 
+    return jsonify({
+        "error": (
+            "Los acuerdos y servicios se crean mediante propuestas "
+            "registradas en el chat."
+        )
+    }), 409
+
+
+@mensajes_bp.post("/<string:conversacion_id>/propuestas")
+def enviar_propuesta(conversacion_id):
+    cuenta_id = _cuenta_id_actual()
+    if cuenta_id is None:
+        return _respuesta_sin_sesion()
+    datos = _leer_datos_json()
+    if datos is None:
+        return jsonify({"error": "El cuerpo debe ser un objeto JSON válido."}), 400
     try:
-        if datos.get("accion") == "aceptar":
-            conversacion = fn_aceptar_precio(cuenta_id, conversacion_id)
-        elif datos.get("accion") == "proponer":
-            conversacion = fn_proponer_precio(
-                cuenta_id,
-                conversacion_id,
-                datos.get("precio"),
-            )
-        else:
-            return jsonify({"error": "La acción de precio no es válida."}), 400
+        conversacion = fn_enviar_propuesta(
+            cuenta_id,
+            conversacion_id,
+            datos,
+        )
+    except ConflictoNegociacionError as error:
+        return jsonify({"error": str(error)}), 409
+    except PermissionError as error:
+        return jsonify({"error": str(error)}), 403
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
     except LookupError as error:
         return jsonify({"error": str(error)}), 404
-    return jsonify(conversacion)
+    return jsonify(conversacion), 201
+
+
+@mensajes_bp.post(
+    "/<string:conversacion_id>/propuestas/<string:propuesta_id>/contraoferta"
+)
+def contraofertar_propuesta(conversacion_id, propuesta_id):
+    cuenta_id = _cuenta_id_actual()
+    if cuenta_id is None:
+        return _respuesta_sin_sesion()
+    datos = _leer_datos_json()
+    if datos is None:
+        return jsonify({"error": "El cuerpo debe ser un objeto JSON válido."}), 400
+    try:
+        conversacion = fn_contraofertar_propuesta(
+            cuenta_id,
+            conversacion_id,
+            propuesta_id,
+            datos,
+        )
+    except ConflictoNegociacionError as error:
+        return jsonify({"error": str(error)}), 409
+    except PermissionError as error:
+        return jsonify({"error": str(error)}), 403
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except LookupError as error:
+        return jsonify({"error": str(error)}), 404
+    return jsonify(conversacion), 201
+
+
+@mensajes_bp.post(
+    "/<string:conversacion_id>/propuestas/<string:propuesta_id>/aceptar"
+)
+def aceptar_propuesta(conversacion_id, propuesta_id):
+    cuenta_id = _cuenta_id_actual()
+    if cuenta_id is None:
+        return _respuesta_sin_sesion()
+    try:
+        resultado = fn_aceptar_propuesta(
+            cuenta_id,
+            conversacion_id,
+            propuesta_id,
+        )
+    except ConflictoNegociacionError as error:
+        return jsonify({"error": str(error)}), 409
+    except PermissionError as error:
+        return jsonify({"error": str(error)}), 403
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except LookupError as error:
+        return jsonify({"error": str(error)}), 404
+    return jsonify(resultado), 201
 
 
 @mensajes_bp.delete("/<string:mensaje_id>")

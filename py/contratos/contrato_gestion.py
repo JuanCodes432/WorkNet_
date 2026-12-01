@@ -13,6 +13,10 @@ TRANSICIONES_PERMITIDAS = {
 }
 
 
+class ConflictoEstadoError(ValueError):
+    """La operación no coincide con el estado actual del servicio."""
+
+
 def _fn_validar_nombre(p_nombre, p_campo):
     if not isinstance(p_nombre, str) or not p_nombre.strip():
         raise ValueError(f"{p_campo} no puede estar vacío")
@@ -52,7 +56,7 @@ def _fn_guardar_contratos(contratos):
     )
 
 
-def fn_crear_contrato(
+def fn_preparar_contrato(
     p_cliente,
     p_especialista,
     p_servicio,
@@ -62,6 +66,14 @@ def fn_crear_contrato(
     p_fecha_acordada=None,
     p_estado="activo",
     p_especialista_id=None,
+    p_origen="anterior",
+    p_conversacion_id=None,
+    p_propuesta_id=None,
+    p_fecha_aceptacion=None,
+    p_fecha_finalizacion=None,
+    p_lugar="",
+    p_condiciones="",
+    p_informe=None,
 ):
     _fn_validar_nombre(p_cliente, "El cliente")
     _fn_validar_nombre(p_especialista, "El especialista")
@@ -77,9 +89,11 @@ def fn_crear_contrato(
         raise ValueError("El identificador del cliente no es válido")
     if p_estado not in ("pendiente", "activo"):
         raise ValueError("El estado inicial del contrato no es válido")
+    if p_origen not in ("chat", "anterior", "demo"):
+        raise ValueError("El origen del contrato no es válido")
     fecha_acordada = _fn_validar_fecha_acordada(p_fecha_acordada)
 
-    contrato = Contrato(
+    return Contrato(
         almacenamiento.siguiente_id("contrato"),
         p_cliente,
         p_especialista,
@@ -90,6 +104,54 @@ def fn_crear_contrato(
         p_cliente_id=p_cliente_id,
         p_fecha_acordada=fecha_acordada,
         p_especialista_id=p_especialista_id,
+        p_origen=p_origen,
+        p_conversacion_id=p_conversacion_id,
+        p_propuesta_id=p_propuesta_id,
+        p_fecha_aceptacion=p_fecha_aceptacion,
+        p_fecha_finalizacion=p_fecha_finalizacion,
+        p_lugar=p_lugar,
+        p_condiciones=p_condiciones,
+        p_informe=p_informe,
+    )
+
+
+def fn_crear_contrato(
+    p_cliente,
+    p_especialista,
+    p_servicio,
+    p_precio,
+    p_descripcion="",
+    p_cliente_id=None,
+    p_fecha_acordada=None,
+    p_estado="activo",
+    p_especialista_id=None,
+    p_origen="anterior",
+    p_conversacion_id=None,
+    p_propuesta_id=None,
+    p_fecha_aceptacion=None,
+    p_fecha_finalizacion=None,
+    p_lugar="",
+    p_condiciones="",
+    p_informe=None,
+):
+    contrato = fn_preparar_contrato(
+        p_cliente,
+        p_especialista,
+        p_servicio,
+        p_precio,
+        p_descripcion,
+        p_cliente_id,
+        p_fecha_acordada,
+        p_estado,
+        p_especialista_id,
+        p_origen,
+        p_conversacion_id,
+        p_propuesta_id,
+        p_fecha_aceptacion,
+        p_fecha_finalizacion,
+        p_lugar,
+        p_condiciones,
+        p_informe,
     )
     contratos = fn_historial_contratos()
     contratos.append(contrato)
@@ -106,6 +168,10 @@ def fn_modificar_contrato(
     p_descripcion=None,
 ):
     contrato = fn_consultar_contrato(p_contrato_id)
+    if getattr(contrato, "origen", "anterior") == "chat":
+        raise ConflictoEstadoError(
+            "Los términos de un servicio acordado en el chat no se pueden editar."
+        )
     if contrato.estado == "eliminado":
         raise LookupError("No se puede modificar un contrato eliminado")
     if all(
@@ -147,6 +213,10 @@ def fn_modificar_contrato(
 
 def fn_cambiar_estado_contrato(p_contrato_id, p_estado):
     contrato = fn_consultar_contrato(p_contrato_id)
+    if getattr(contrato, "origen", "anterior") == "chat":
+        raise ConflictoEstadoError(
+            "Los servicios acordados en el chat solo se completan desde su flujo."
+        )
     if contrato.estado == "eliminado":
         raise ValueError("No se puede cambiar el estado de un contrato eliminado")
     if not isinstance(p_estado, str):
@@ -169,10 +239,40 @@ def fn_cambiar_estado_contrato(p_contrato_id, p_estado):
 
 def fn_eliminar_contrato(p_contrato_id):
     contrato = fn_consultar_contrato(p_contrato_id)
+    if getattr(contrato, "origen", "anterior") == "chat":
+        raise ConflictoEstadoError(
+            "Los servicios acordados en el chat no se pueden eliminar."
+        )
     if contrato.estado == "eliminado":
         raise LookupError("El contrato ya está eliminado")
     contrato.estado = "eliminado"
     contrato.fecha_actualizacion = _fn_fecha_actual()
+    contratos = fn_historial_contratos()
+    _fn_guardar_contratos(
+        [contrato if item.id == contrato.id else item for item in contratos]
+    )
+    return contrato
+
+
+def fn_completar_contrato_chat(p_contrato_id, p_informe):
+    contrato = fn_consultar_contrato(p_contrato_id)
+    if getattr(contrato, "origen", "anterior") != "chat":
+        raise ConflictoEstadoError(
+            "Este servicio no pertenece al flujo de negociación del chat."
+        )
+    if contrato.estado != "pendiente":
+        raise ConflictoEstadoError(
+            "Solo se puede completar un servicio que esté pendiente."
+        )
+    if not isinstance(p_informe, dict):
+        raise ValueError("El informe del servicio no es válido.")
+
+    contrato.estado = "completado"
+    contrato.fecha_finalizacion = (
+        p_informe.get("fecha_finalizacion") or _fn_fecha_actual()
+    )
+    contrato.fecha_actualizacion = contrato.fecha_finalizacion
+    contrato.informe = p_informe
     contratos = fn_historial_contratos()
     _fn_guardar_contratos(
         [contrato if item.id == contrato.id else item for item in contratos]

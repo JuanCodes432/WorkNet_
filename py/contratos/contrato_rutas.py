@@ -1,4 +1,5 @@
 from io import BytesIO
+from html import escape
 import math
 from datetime import datetime
 
@@ -14,11 +15,14 @@ from especialistas import (
 from match_perfiles import buscar_perfiles
 from mensajes import (
     consultar_acuerdo_para_contrato,
+    consultar_historial_propuestas,
     marcar_contrato_creado,
 )
 from .contrato_consulta import fn_consultar_contrato
 from .contrato_gestion import (
+    ConflictoEstadoError,
     fn_cambiar_estado_contrato,
+    fn_completar_contrato_chat,
     fn_crear_contrato,
     fn_eliminar_contrato,
     fn_modificar_contrato,
@@ -134,6 +138,87 @@ def _crear_contrato_de_sesion(datos):
     )
     marcar_contrato_creado(conversacion_id, contrato.id)
     return contrato, None
+
+
+def _respuesta_contrato_solo_desde_chat():
+    return jsonify({
+        "error": (
+            "Los servicios se crean al aceptar una propuesta "
+            "registrada en una conversación."
+        )
+    }), 409
+
+
+def _html_informe_servicio(informe):
+    negociacion = "".join(
+        (
+            "<li><strong>Ronda "
+            + escape(str(propuesta.get("ronda", "")))
+            + " — "
+            + escape(str(propuesta.get("tipo", "")))
+            + " ("
+            + escape(str(propuesta.get("estado", "")))
+            + ")</strong><br>"
+            + "Autor: "
+            + escape(str(propuesta.get("autor_rol", "")))
+            + " · Servicio: "
+            + escape(str(propuesta.get("servicio", "")))
+            + " · Precio: $"
+            + escape(str(propuesta.get("precio", "")))
+            + "<br>"
+            + "Alcance: "
+            + escape(str(propuesta.get("alcance", "")))
+            + " · Fecha: "
+            + escape(str(propuesta.get("fecha") or "No especificada"))
+            + "<br>Lugar: "
+            + escape(str(propuesta.get("lugar", "")))
+            + " · Condiciones: "
+            + escape(str(propuesta.get("condiciones", "")))
+            + "<br>"
+            + escape(str(propuesta.get("mensaje", "")))
+            + "</li>"
+        )
+        for propuesta in informe.get("negociacion", [])
+    )
+    campos = (
+        ("Cliente", informe.get("cliente")),
+        ("Especialista", informe.get("especialista")),
+        ("Servicio", informe.get("servicio")),
+        ("Alcance", informe.get("alcance")),
+        ("Fecha acordada", informe.get("fecha")),
+        ("Lugar", informe.get("lugar")),
+        ("Precio acordado", f"${informe.get('precio', '')} COP"),
+        ("Aceptado", informe.get("fecha_aceptacion")),
+        ("Finalizado", informe.get("fecha_finalizacion")),
+    )
+    detalles = "".join(
+        "<dt>"
+        + escape(etiqueta)
+        + "</dt><dd>"
+        + escape(str(valor or "No especificado"))
+        + "</dd>"
+        for etiqueta, valor in campos
+    )
+    return (
+        "<!doctype html><html lang=\"es\"><meta charset=\"utf-8\">"
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+        "<title>Informe del servicio</title><style>"
+        "body{font-family:Arial,sans-serif;max-width:760px;margin:40px auto;"
+        "padding:24px;color:#172033;line-height:1.55}"
+        "h1{color:#2463eb}dl{display:grid;grid-template-columns:180px 1fr;gap:8px}"
+        "dt{font-weight:bold}dd{margin:0}li{margin:12px 0}"
+        ".nota{margin-top:28px;padding:14px;border:1px solid #ccd5e2}"
+        "@media print{body{margin:0;max-width:none}}"
+        "</style><body><h1>Informe del servicio</h1><p>Identificador: "
+        + escape(str(informe.get("servicio_id", "")))
+        + "</p><dl>"
+        + detalles
+        + "</dl><h2>Resumen de la negociación</h2><ol>"
+        + negociacion
+        + "</ol><p class=\"nota\">"
+        + escape(str(informe.get("nota", "")))
+        + "</p></body></html>"
+    )
 
 
 def _cambiar_estado_demo(contrato_id, estado):
@@ -290,47 +375,7 @@ def _datos_para_recibo():
 
 @contrato_bp.post("/recibo")
 def crear_recibo_acuerdo():
-    datos, cuenta_id, error = _datos_para_recibo()
-    if error is not None:
-        return error
-
-    descripcion = "\n".join(
-        f"{etiqueta}: {valor}"
-        for etiqueta, valor in (
-            ("Alcance", datos["alcance"]),
-            ("Hora", datos["hora"]),
-            ("Dirección", datos["direccion"]),
-            ("Condiciones", datos["condiciones"]),
-        )
-        if valor
-    )
-    try:
-        contrato = fn_crear_contrato(
-            datos["cliente"],
-            datos["especialista"],
-            datos["servicio"],
-            datos["precio"],
-            descripcion,
-            p_cliente_id=cuenta_id,
-            p_fecha_acordada=datos["fecha"] or None,
-            p_estado="pendiente",
-        )
-        pdf = generar_pdf_recibo(
-            datos,
-            contrato.id,
-            servicio_completado=False,
-        )
-    except ValueError as error:
-        return jsonify({"error": str(error)}), 400
-
-    respuesta = send_file(
-        BytesIO(pdf),
-        mimetype="application/pdf",
-        as_attachment=True,
-        download_name=f"recibo-acuerdo-{contrato.id}.pdf",
-    )
-    respuesta.headers["X-Contrato-Id"] = str(contrato.id)
-    return respuesta
+    return _respuesta_contrato_solo_desde_chat()
 
 
 @contrato_bp.post("/recibo/pdf")
@@ -369,19 +414,7 @@ def consultar_historial_contratos():
 
 @contrato_bp.post("")
 def crear_contrato():
-    datos = _leer_datos_json()
-    if datos is None:
-        return _error_datos_invalidos()
-
-    try:
-        contrato, error_sesion = _crear_contrato_de_sesion(datos)
-        if error_sesion is not None:
-            return error_sesion
-        return jsonify(contrato.a_diccionario()), 201
-    except ValueError as error:
-        return jsonify({"error": str(error)}), 400
-    except LookupError as error:
-        return jsonify({"error": str(error)}), 404
+    return _respuesta_contrato_solo_desde_chat()
 
 
 @contrato_bp.get("/<int:contrato_id>")
@@ -419,6 +452,8 @@ def modificar_contrato(contrato_id):
         return jsonify(contrato.a_diccionario())
     except PermissionError as error:
         return jsonify({"error": str(error)}), 403
+    except ConflictoEstadoError as error:
+        return jsonify({"error": str(error)}), 409
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
     except LookupError as error:
@@ -436,6 +471,8 @@ def eliminar_contrato(contrato_id):
         return jsonify(contrato.a_diccionario())
     except PermissionError as error:
         return jsonify({"error": str(error)}), 403
+    except ConflictoEstadoError as error:
+        return jsonify({"error": str(error)}), 409
     except LookupError as error:
         return jsonify({"error": str(error)}), 404
 
@@ -450,18 +487,7 @@ def consultar_mis_contratos():
 
 @mis_contratos_bp.post("")
 def crear_mi_contrato():
-    datos = _leer_datos_json()
-    if datos is None:
-        return _error_datos_invalidos()
-    try:
-        contrato, error_sesion = _crear_contrato_de_sesion(datos)
-        if error_sesion is not None:
-            return error_sesion
-        return jsonify(contrato.a_diccionario()), 201
-    except ValueError as error:
-        return jsonify({"error": str(error)}), 400
-    except LookupError as error:
-        return jsonify({"error": str(error)}), 404
+    return _respuesta_contrato_solo_desde_chat()
 
 
 @mis_contratos_bp.get("/<int:contrato_id>")
@@ -531,6 +557,38 @@ def descargar_recibo_servicio_completado(contrato_id):
         return jsonify({"error": str(error)}), 404
 
 
+@mis_contratos_bp.get("/<int:contrato_id>/informe")
+def descargar_informe_servicio(contrato_id):
+    cuenta_id = _cuenta_id_actual()
+    if cuenta_id is None:
+        return _error_sin_sesion()
+    try:
+        contrato = fn_consultar_contrato(contrato_id)
+        _rol_en_contrato(contrato, cuenta_id)
+        if getattr(contrato, "origen", "anterior") != "chat":
+            return jsonify(
+                {"error": "Este servicio no tiene un informe de negociación."}
+            ), 404
+        if contrato.estado != "completado" or not isinstance(
+            contrato.informe,
+            dict,
+        ):
+            return jsonify(
+                {"error": "El informe estará disponible al completar el servicio."}
+            ), 409
+        contenido = _html_informe_servicio(contrato.informe)
+        return send_file(
+            BytesIO(contenido.encode("utf-8")),
+            mimetype="text/html; charset=utf-8",
+            as_attachment=True,
+            download_name=f"informe-servicio-{contrato.id}.html",
+        )
+    except PermissionError as error:
+        return jsonify({"error": str(error)}), 403
+    except LookupError as error:
+        return jsonify({"error": str(error)}), 404
+
+
 @mis_contratos_bp.patch("/<int:contrato_id>")
 def actualizar_mi_contrato(contrato_id):
     datos = _leer_datos_json()
@@ -544,6 +602,61 @@ def actualizar_mi_contrato(contrato_id):
         rol = _rol_en_contrato(contrato, cuenta_id)
         estado = datos.get("estado")
         descripcion = datos.get("descripcion")
+        es_chat = getattr(contrato, "origen", "anterior") == "chat"
+
+        if es_chat:
+            if rol != "especialista":
+                raise PermissionError(
+                    "Solo el especialista puede completar este servicio."
+                )
+            if estado != "completado" or descripcion is not None:
+                raise ConflictoEstadoError(
+                    "El servicio del chat solo admite marcarse como completado."
+                )
+            if contrato.estado != "pendiente":
+                raise ConflictoEstadoError(
+                    "El servicio ya fue completado o no está pendiente."
+                )
+            propuestas = consultar_historial_propuestas(
+                contrato.conversacion_id
+            )
+            propuesta_aceptada = next(
+                (
+                    propuesta
+                    for propuesta in propuestas
+                    if propuesta.get("id") == contrato.propuesta_id
+                    and propuesta.get("estado") == "aceptada"
+                ),
+                None,
+            )
+            if propuesta_aceptada is None:
+                raise ConflictoEstadoError(
+                    "No se encontró la propuesta aceptada del servicio."
+                )
+            fecha_finalizacion = datetime.now().strftime(
+                "%Y-%m-%d %H:%M:%S"
+            )
+            informe = {
+                "servicio_id": contrato.id,
+                "cliente": contrato.cliente,
+                "especialista": contrato.especialista,
+                "servicio": contrato.servicio,
+                "alcance": contrato.descripcion,
+                "fecha": contrato.fecha_acordada,
+                "lugar": contrato.lugar,
+                "precio": contrato.precio,
+                "fecha_aceptacion": contrato.fecha_aceptacion,
+                "fecha_finalizacion": fecha_finalizacion,
+                "negociacion": propuestas,
+                "nota": (
+                    "Este informe registra un acuerdo, no acredita pago "
+                    "ni reemplaza una factura."
+                ),
+            }
+            contrato = fn_completar_contrato_chat(contrato_id, informe)
+            resultado = contrato.a_diccionario()
+            resultado["mi_rol"] = rol
+            return jsonify(resultado)
 
         if rol == "cliente":
             if estado != "cancelado" or descripcion is not None:
@@ -597,6 +710,8 @@ def actualizar_mi_contrato(contrato_id):
         return jsonify(resultado)
     except PermissionError as error:
         return jsonify({"error": str(error)}), 403
+    except ConflictoEstadoError as error:
+        return jsonify({"error": str(error)}), 409
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
     except LookupError as error:
@@ -612,6 +727,8 @@ def aceptar_contrato_en_demo(contrato_id):
         return jsonify(contrato.a_diccionario())
     except PermissionError as error:
         return jsonify({"error": str(error)}), 403
+    except ConflictoEstadoError as error:
+        return jsonify({"error": str(error)}), 409
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
     except LookupError as error:
@@ -627,6 +744,8 @@ def rechazar_contrato_en_demo(contrato_id):
         return jsonify(contrato.a_diccionario())
     except PermissionError as error:
         return jsonify({"error": str(error)}), 403
+    except ConflictoEstadoError as error:
+        return jsonify({"error": str(error)}), 409
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
     except LookupError as error:
