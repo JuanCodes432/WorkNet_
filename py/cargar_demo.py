@@ -1,0 +1,479 @@
+"""Crea o reinicia las cuentas y reseñas de demostración de WorkNet."""
+
+import argparse
+from getpass import getpass
+import sys
+
+from cuentas.cuenta_consulta import fn_consultar_cuenta_por_email
+from cuentas.cuenta_gestion import (
+    fn_crear_cuenta,
+    fn_editar_perfil,
+    fn_eliminar_cuenta,
+)
+from contratos import (
+    fn_cambiar_estado_contrato,
+    fn_crear_contrato,
+    fn_eliminar_contrato,
+    fn_historial_contratos,
+    fn_modificar_contrato,
+)
+from especialistas import listar_especialistas
+from resenas import (
+    fn_consultar_resenas_especialista,
+    fn_crear_resena,
+    fn_eliminar_resena,
+    fn_modificar_resena,
+)
+
+
+PROFESIONAL = {
+    "email": "leandro.montalvo.demo@example.com",
+    "profile": {
+        "accountType": "specialist",
+        "name": "Leandro Montalvo Burbano",
+        "profession": "Electricista residencial",
+        "city": "Popayán, Cauca",
+        "university": "SENA, Regional Cauca",
+        "photoUrl": "",
+        "coverEyebrow": "Electricidad residencial en Popayán",
+        "coverTitle": "Soluciones eléctricas residenciales, explicadas con claridad",
+        "about": [
+            "Soy técnico electricista y atiendo hogares de Popayán con un trato claro y cuidadoso. "
+            "Realizo instalación de luminarias, cambio de tomacorrientes e interruptores, "
+            "revisión de tableros y diagnóstico de fallas de iluminación. "
+            "Antes de empezar explico el alcance y el costo; al finalizar verifico el "
+            "funcionamiento y dejo el espacio ordenado. "
+            "Atiendo de lunes a viernes y los sábados con cita previa; escríbeme para "
+            "contarme qué necesitas y coordinar una visita."
+        ],
+        "interests": [
+            "Instalación de luminarias",
+            "Revisión de tableros",
+            "Tomacorrientes e interruptores",
+            "Mantenimiento preventivo",
+        ],
+        "education": [
+            {
+                "program": "Técnico en instalaciones eléctricas residenciales (2019)",
+                "institution": "SENA, Regional Cauca",
+                "place": "Popayán, Cauca",
+            }
+        ],
+        "experience": [
+            {
+                "role": "Electricista residencial independiente",
+                "company": "Servicios eléctricos independientes",
+                "period": "2021–actualidad",
+                "description": (
+                    "Diagnóstico y mantenimiento de instalaciones domésticas, "
+                    "con explicación previa del alcance y verificación al terminar."
+                ),
+            }
+        ],
+        "activity": [
+            {
+                "title": "Revisión preventiva de tablero residencial",
+                "date": "2026",
+                "description": "Actividad de demostración; revisión y ajuste de conexiones.",
+            },
+            {
+                "title": "Instalación de luminarias LED",
+                "date": "2026",
+                "description": "Actividad de demostración; montaje y prueba de interruptores.",
+            },
+        ],
+        "punctuality": {"onTime": 7, "total": 8},
+        "hasUnreadMessages": False,
+        "shareUrl": "",
+    },
+}
+
+CLIENTE = {
+    "email": "mariela.ceron.demo@example.com",
+    "profile": {
+        "accountType": "client",
+        "name": "Mariela Cerón Pino",
+        "profession": "Docente de primaria",
+        "city": "Popayán, Cauca",
+        "university": "Universidad del Cauca",
+        "photoUrl": "",
+        "coverEyebrow": "Cliente de WorkNet",
+        "coverTitle": "Contrataciones claras y cuidadas en Popayán",
+        "about": [
+            "Soy docente y vivo en Popayán; prefiero coordinar con claridad los arreglos del hogar. "
+            "Valoro que expliquen el alcance y el costo antes de comenzar. "
+            "Procuro dejar el espacio preparado y acordar la visita con tiempo."
+        ],
+        "interests": [
+            "Mantenimiento del hogar",
+            "Instalaciones seguras",
+            "Cuidado de espacios interiores",
+        ],
+        "education": [
+            {
+                "program": "Licenciatura en Educación Básica",
+                "institution": "Universidad del Cauca",
+                "place": "Popayán, Cauca",
+            }
+        ],
+        "experience": [
+            {
+                "role": "Docente de primaria",
+                "company": "Educación básica",
+                "period": "2021–actualidad",
+                "description": "Planeación de actividades y acompañamiento escolar.",
+            }
+        ],
+        "activity": [],
+        "punctuality": {"onTime": 0, "total": 0},
+        "hasUnreadMessages": False,
+        "shareUrl": "",
+    },
+}
+
+RESENAS_DEMO = (
+    (
+        "Mariela Cerón Pino",
+        "Instalación de lámpara LED",
+        125000,
+        "Montaje de una luminaria y comprobación del interruptor.",
+        5,
+        "Llegó a la hora acordada, protegió la mesa y dejó la lámpara funcionando. "
+        "Me explicó la prueba final y recogió los empaques.",
+    ),
+    (
+        "Nayra Pardo Salazar",
+        "Cambio de tomacorriente y revisión del punto",
+        95000,
+        "Reemplazo del tomacorriente y revisión de la conexión.",
+        5,
+        "Encontró un contacto flojo que no había notado; el cambio quedó firme y "
+        "el cobro fue exactamente el acordado.",
+    ),
+    (
+        "Elkin Burbano Mera",
+        "Revisión y ajuste de tablero eléctrico",
+        160000,
+        "Revisión del tablero y ajuste de una conexión.",
+        4,
+        "El tablero quedó revisado y el trabajo fue cuidadoso. La visita se retrasó "
+        "unos veinte minutos; me habría servido un aviso antes de la hora pactada.",
+    ),
+    (
+        "Lucía Samboní Vallejo",
+        "Instalación de dos luminarias",
+        190000,
+        "Instalación de dos luminarias y verificación de interruptores.",
+        5,
+        "Instaló ambas luminarias con buen acabado y verificó los interruptores. "
+        "Trato amable y dejó el pasillo limpio.",
+    ),
+    (
+        "Tadeo Quintero Paz",
+        "Diagnóstico de falla intermitente",
+        110000,
+        "Diagnóstico de una falla intermitente de iluminación.",
+        4,
+        "La falla quedó resuelta y agradecí que explicara cada paso. El diagnóstico "
+        "tomó más tiempo del previsto, aunque el valor final fue claro.",
+    ),
+    (
+        "Rocío Muñoz Quilindo",
+        "Reemplazo de interruptor",
+        80000,
+        "Reemplazo del interruptor y prueba de funcionamiento.",
+        5,
+        "Cambió el interruptor sin dejar residuos y comprobó que encendiera bien. "
+        "La comunicación antes de la visita fue excelente.",
+    ),
+    (
+        "Gael Cerón Tovar",
+        "Revisión de circuito de iluminación",
+        135000,
+        "Revisión del circuito y ajuste posterior de un interruptor.",
+        3,
+        "El circuito volvió a funcionar, pero hubo que coordinar otra visita para "
+        "ajustar un detalle. Valoro que regresara; la revisión inicial pudo ser más completa.",
+    ),
+    (
+        "Mara Zúñiga Burbano",
+        "Mantenimiento preventivo de conexiones",
+        145000,
+        "Mantenimiento preventivo y comprobación de conexiones.",
+        5,
+        "Respondió rápido, llegó con los materiales acordados y probó todo antes "
+        "de irse. La coordinación fue sencilla de principio a fin.",
+    ),
+)
+
+
+def _pedir_contrasena(email):
+    if not sys.stdin.isatty():
+        raise ValueError(
+            "Ejecuta el script desde una terminal interactiva para ingresar "
+            "las contraseñas de forma oculta."
+        )
+    contrasena = getpass(f"Contraseña demo para {email}: ")
+    confirmacion = getpass("Confirma la contraseña: ")
+    if contrasena != confirmacion:
+        raise ValueError("Las contraseñas ingresadas no coinciden.")
+    if len(contrasena) < 12:
+        raise ValueError("La contraseña debe tener al menos 12 caracteres.")
+    return contrasena
+
+
+def _validar_cuenta_demo(cuenta, perfil_esperado):
+    if cuenta is None:
+        return
+    perfil_actual = cuenta.perfil
+    if (
+        perfil_actual.get("name") != perfil_esperado["name"]
+        or perfil_actual.get("accountType") != perfil_esperado["accountType"]
+    ):
+        raise ValueError(
+            "El correo demo ya pertenece a una cuenta con otro perfil; "
+            "no se modificó."
+        )
+
+
+def _es_contrato_demo(contrato, especialista_id=None):
+    return (
+        contrato.especialista == PROFESIONAL["profile"]["name"]
+        and (
+            especialista_id is None
+            or contrato.especialista_id in (None, especialista_id)
+        )
+        and any(
+            contrato.cliente == cliente
+            and contrato.servicio == servicio
+            for cliente, servicio, _, _, _, _ in RESENAS_DEMO
+        )
+    )
+
+
+def _reiniciar_datos_demo(cuenta_profesional, cuenta_cliente):
+    especialista_id = (
+        _id_especialista_demo(cuenta_profesional)
+        if cuenta_profesional is not None
+        else None
+    )
+    contratos_demo = [
+        contrato
+        for contrato in fn_historial_contratos()
+        if _es_contrato_demo(contrato, especialista_id)
+    ]
+    ids_contrato = {contrato.id for contrato in contratos_demo}
+    resenas = fn_consultar_resenas_especialista(
+        PROFESIONAL["profile"]["name"]
+    )
+    for resena in resenas:
+        if resena.contrato_id in ids_contrato:
+            fn_eliminar_resena(resena.id, resena.cliente)
+            print(f"Reseña demo {resena.id}: eliminada.")
+
+    for contrato in contratos_demo:
+        if contrato.estado != "eliminado":
+            fn_eliminar_contrato(contrato.id)
+            print(f"Contrato demo {contrato.id}: marcado como eliminado.")
+
+    for cuenta in (cuenta_profesional, cuenta_cliente):
+        if cuenta is not None:
+            fn_eliminar_cuenta(cuenta.id)
+            print(f"Cuenta demo {cuenta.email}: eliminada.")
+
+
+def _guardar_cuenta_demo(datos, contrasena):
+    cuenta = fn_consultar_cuenta_por_email(datos["email"])
+    perfil = datos["profile"]
+    _validar_cuenta_demo(cuenta, perfil)
+    if cuenta is None:
+        cuenta = fn_crear_cuenta(datos["email"], contrasena, perfil)
+        print(f"Cuenta demo {datos['email']}: creada.")
+    else:
+        fn_editar_perfil(cuenta.id, perfil)
+        print(f"Cuenta demo {datos['email']}: perfil actualizado.")
+    return cuenta
+
+
+def _id_especialista_demo(cuenta_profesional):
+    especialista = next(
+        (
+            elemento
+            for elemento in listar_especialistas()
+            if elemento.get("_cuenta_id") == cuenta_profesional.id
+        ),
+        None,
+    )
+    if especialista is None:
+        raise LookupError("No se encontró el perfil profesional de demostración.")
+    return especialista["id"]
+
+
+def _buscar_contrato_demo(cliente, servicio, especialista_id):
+    contratos = [
+        contrato
+        for contrato in fn_historial_contratos()
+        if contrato.estado != "eliminado"
+        and contrato.especialista == PROFESIONAL["profile"]["name"]
+        and contrato.especialista_id in (None, especialista_id)
+        and contrato.cliente == cliente
+        and contrato.servicio == servicio
+    ]
+    if len(contratos) > 1:
+        raise ValueError(
+            f"Hay contratos duplicados para el servicio demo '{servicio}'."
+        )
+    return contratos[0] if contratos else None
+
+
+def _asegurar_contrato(
+    cliente,
+    servicio,
+    precio,
+    descripcion,
+    especialista_id,
+    cliente_id,
+):
+    contrato = _buscar_contrato_demo(
+        cliente,
+        servicio,
+        especialista_id,
+    )
+    if contrato is None:
+        contrato = fn_crear_contrato(
+            cliente,
+            PROFESIONAL["profile"]["name"],
+            servicio,
+            precio,
+            descripcion,
+            p_cliente_id=cliente_id,
+            p_estado="pendiente",
+            p_especialista_id=especialista_id,
+        )
+        print(f"Contrato demo '{servicio}': creado.")
+
+    if contrato.estado not in ("pendiente", "activo", "completado"):
+        raise ValueError(
+            f"El contrato demo '{servicio}' está '{contrato.estado}'; "
+            "ejecuta --reiniciar para recrearlo."
+        )
+    if contrato.precio != precio or contrato.descripcion != descripcion:
+        contrato = fn_modificar_contrato(
+            contrato.id,
+            p_precio=precio,
+            p_descripcion=descripcion,
+        )
+    if contrato.estado == "pendiente":
+        contrato = fn_cambiar_estado_contrato(contrato.id, "activo")
+    if contrato.estado == "activo":
+        contrato = fn_cambiar_estado_contrato(contrato.id, "completado")
+    if contrato.estado == "completado":
+        print(f"Contrato demo '{servicio}': completado.")
+    return contrato
+
+
+def _asegurar_resena(contrato, cliente, calificacion, comentario):
+    resenas = [
+        resena
+        for resena in fn_consultar_resenas_especialista(
+            PROFESIONAL["profile"]["name"]
+        )
+        if resena.contrato_id == contrato.id
+    ]
+    if len(resenas) > 1:
+        raise ValueError(
+            f"El contrato demo {contrato.id} ya tiene reseñas duplicadas."
+        )
+    if not resenas:
+        fn_crear_resena(contrato.id, cliente, calificacion, comentario)
+        print(f"Reseña demo para '{contrato.servicio}': creada.")
+        return
+
+    resena = resenas[0]
+    if resena.cliente != cliente:
+        raise ValueError(
+            f"La reseña del contrato demo {contrato.id} tiene otro autor."
+        )
+    if (
+        resena.calificacion != calificacion
+        or resena.comentario != comentario
+    ):
+        fn_modificar_resena(
+            resena.id,
+            cliente,
+            p_calificacion=calificacion,
+            p_comentario=comentario,
+        )
+        print(f"Reseña demo para '{contrato.servicio}': actualizada.")
+    else:
+        print(f"Reseña demo para '{contrato.servicio}': ya existe; omitida.")
+
+
+def cargar_demo(reiniciar=False):
+    cuenta_profesional = fn_consultar_cuenta_por_email(PROFESIONAL["email"])
+    cuenta_cliente = fn_consultar_cuenta_por_email(CLIENTE["email"])
+    _validar_cuenta_demo(cuenta_profesional, PROFESIONAL["profile"])
+    _validar_cuenta_demo(cuenta_cliente, CLIENTE["profile"])
+
+    contrasenas = {}
+    if reiniciar or cuenta_profesional is None:
+        contrasenas[PROFESIONAL["email"]] = _pedir_contrasena(
+            PROFESIONAL["email"]
+        )
+    if reiniciar or cuenta_cliente is None:
+        contrasenas[CLIENTE["email"]] = _pedir_contrasena(CLIENTE["email"])
+
+    if reiniciar:
+        _reiniciar_datos_demo(cuenta_profesional, cuenta_cliente)
+        cuenta_profesional = None
+        cuenta_cliente = None
+
+    cuenta_profesional = _guardar_cuenta_demo(
+        PROFESIONAL,
+        contrasenas.get(PROFESIONAL["email"]),
+    )
+    cuenta_cliente = _guardar_cuenta_demo(
+        CLIENTE,
+        contrasenas.get(CLIENTE["email"]),
+    )
+    especialista_id = _id_especialista_demo(cuenta_profesional)
+
+    for (
+        cliente,
+        servicio,
+        precio,
+        descripcion,
+        calificacion,
+        comentario,
+    ) in RESENAS_DEMO:
+        contrato = _asegurar_contrato(
+            cliente,
+            servicio,
+            precio,
+            descripcion,
+            especialista_id,
+            cuenta_cliente.id if cliente == CLIENTE["profile"]["name"] else None,
+        )
+        _asegurar_resena(contrato, cliente, calificacion, comentario)
+
+    print("Carga demo terminada: 2 cuentas, 8 contratos y 8 reseñas.")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Crea o reinicia las cuentas de demostración de WorkNet."
+    )
+    parser.add_argument(
+        "--reiniciar",
+        action="store_true",
+        help="Elimina los datos demo identificados y los vuelve a crear.",
+    )
+    argumentos = parser.parse_args()
+    try:
+        cargar_demo(reiniciar=argumentos.reiniciar)
+    except (ValueError, LookupError) as error:
+        parser.exit(1, f"Error al cargar los datos demo: {error}\n")
+
+
+if __name__ == "__main__":
+    main()
