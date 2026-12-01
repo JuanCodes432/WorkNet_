@@ -194,15 +194,29 @@ def consultar_perfil():
 
 @cuenta_bp.patch("/api/me/profile")
 def modificar_perfil():
+    ruta_foto = None
     try:
         cuenta_id = _cuenta_id_actual()
-        perfil = fn_editar_perfil(cuenta_id, _leer_json())
+        datos, foto = _leer_solicitud_cuenta()
+        foto_url, ruta_foto = _guardar_foto_perfil(foto)
+        perfil = datos.get("profile", datos)
+        if foto_url:
+            perfil["photoUrl"] = foto_url
+        perfil = fn_editar_perfil(cuenta_id, perfil)
         return jsonify(_perfil_con_id_especialista(perfil, cuenta_id))
     except ValueError as error:
+        if ruta_foto is not None:
+            ruta_foto.unlink(missing_ok=True)
         return _error(error, 400)
     except LookupError as error:
+        if ruta_foto is not None:
+            ruta_foto.unlink(missing_ok=True)
         estado = 401 if str(error).startswith("Inicia sesión") else 404
         return _error(error, estado)
+    except OSError:
+        if ruta_foto is not None:
+            ruta_foto.unlink(missing_ok=True)
+        return _error("No se pudo guardar la foto de perfil.", 500)
 
 
 @cuenta_bp.delete("/api/me/session")
