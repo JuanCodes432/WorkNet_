@@ -713,5 +713,27 @@
     "propuesto_por": null,
     "precio_acordado": null,
     "contrato_id": null
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "f1c25250b39145e7a4308ab73b1d1df3",
+    "participantes": [
+      3
+    ],
+    "cliente_id": 3,
+    "cliente_nombre": "STEVEN ALEJANDRO MALES MARIN",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "/profile-photos/cbdd205774ae4849a1d7cc7650a5f2c7.jpg",
+    "especialista_cuenta_id": null,
+    "especialista_id": 1,
+    "nombre": "Carlos Gómez",
+    "oficio": "Plomero",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "/Pagina_Principal/img/carlos-gomez.png",
+    "inicio": "2026-12-01T00:26:57+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null
   }
 ]
