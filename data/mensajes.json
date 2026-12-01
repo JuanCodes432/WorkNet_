@@ -1721,5 +1721,335 @@
     "rol_confirmacion": "cliente",
     "texto": "El cliente confirmó la finalización del servicio.",
     "fecha": "2026-12-01T15:50:11+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "confirmacion_finalizacion",
+    "id": "1f377a32371b43cca680761cefee6481",
+    "conversacion_id": "f2ebdae08dff48c0a778ef87e02b918a",
+    "remitente_id": 9,
+    "servicio_id": 26,
+    "rol_confirmacion": "cliente",
+    "texto": "El cliente confirmó la finalización del servicio.",
+    "fecha": "2026-12-01T17:24:52+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "fdd7ae49555746058f67ab11c6b465a1",
+    "conversacion_id": "bc8748ee36674f6b80aa58579cbb900f",
+    "remitente_id": 11,
+    "texto": "Hola",
+    "fecha": "2026-12-01T17:25:24+00:00"
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "ab73843ad86a4c9584e740bba7a44d19",
+    "participantes": [
+      16,
+      8
+    ],
+    "cliente_id": 16,
+    "cliente_nombre": "Mariela Cerón Pino",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "/img/perfiles/cliente-mariela.jpg",
+    "especialista_cuenta_id": 8,
+    "especialista_id": 18,
+    "nombre": "Leandro Montalvo Burbano",
+    "oficio": "Electricista residencial",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "/profile-photos/0d1eb936e18c477b81688b630688763d.jpg",
+    "inicio": "2026-12-01T17:28:17+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null
+  },
+  {
+    "tipo": "mensaje",
+    "id": "6c0e2ce778a6419180a3fe509f605e65",
+    "conversacion_id": "ab73843ad86a4c9584e740bba7a44d19",
+    "remitente_id": 16,
+    "texto": "Hola",
+    "fecha": "2026-12-01T17:28:20+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "c50216ded6fd46ef894ee43aad925c2a",
+    "conversacion_id": "ab73843ad86a4c9584e740bba7a44d19",
+    "remitente_id": 16,
+    "texto": "Propuesta",
+    "fecha": "2026-12-01T17:29:54+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "36d7b19e146f47ccb6e9964e11f72094",
+    "conversacion_id": "ab73843ad86a4c9584e740bba7a44d19",
+    "remitente_id": 16,
+    "texto": "de 50.000",
+    "fecha": "2026-12-01T17:30:00+00:00"
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "ed6ad1c82bd7431bbd9514d7faec7bbf",
+    "participantes": [
+      20,
+      8
+    ],
+    "cliente_id": 20,
+    "cliente_nombre": "Mario Alberto Losada",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "/img/perfiles/cliente-sofia.jpg",
+    "especialista_cuenta_id": 8,
+    "especialista_id": 18,
+    "nombre": "Leandro Montalvo Burbano",
+    "oficio": "Electricista residencial",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "/profile-photos/0d1eb936e18c477b81688b630688763d.jpg",
+    "inicio": "2026-12-01T17:30:54+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null,
+    "propuestas": [
+      {
+        "id": "a244293481be47cc8c680ef15d26271c",
+        "conversacion_id": "ed6ad1c82bd7431bbd9514d7faec7bbf",
+        "negociacion_id": "9743fd1258004c398e836c2b05af89c3",
+        "ronda": 1,
+        "tipo": "propuesta",
+        "estado": "enviada",
+        "autor_id": 8,
+        "autor_rol": "especialista",
+        "servicio": "Arreglar Lámpara",
+        "alcance": "Arreglo Lámpara",
+        "precio": 200,
+        "fecha": "2026-01-10",
+        "lugar": "Casa Cliente",
+        "condiciones": "Ninguna.",
+        "mensaje": "",
+        "fecha_creacion": "2026-12-01T17:32:51+00:00",
+        "fecha_aceptacion": null
+      }
+    ]
+  },
+  {
+    "tipo": "mensaje",
+    "id": "6a1ac0136a604e77852085377341dcf3",
+    "conversacion_id": "ed6ad1c82bd7431bbd9514d7faec7bbf",
+    "remitente_id": 20,
+    "texto": "Buenas tardes amigo, necesito un servicio eléctrico",
+    "fecha": "2026-12-01T17:31:14+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "c7bdad3bf5d34b30b67dc9d2660e9890",
+    "conversacion_id": "ed6ad1c82bd7431bbd9514d7faec7bbf",
+    "remitente_id": 20,
+    "texto": "Necesito arreglar una lámpara",
+    "fecha": "2026-12-01T17:31:39+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "0b7f1d01895049f5bef7f7df4c10535e",
+    "conversacion_id": "ed6ad1c82bd7431bbd9514d7faec7bbf",
+    "remitente_id": 20,
+    "texto": "Mi propuesta es de 100.000 pesos",
+    "fecha": "2026-12-01T17:31:48+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "propuesta_servicio",
+    "id": "68a26500030a4cd2a1ace19fa4d8f862",
+    "conversacion_id": "ed6ad1c82bd7431bbd9514d7faec7bbf",
+    "remitente_id": 8,
+    "propuesta_id": "a244293481be47cc8c680ef15d26271c",
+    "texto": "El especialista envió la propuesta 1.",
+    "fecha": "2026-12-01T17:32:51+00:00"
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+    "participantes": [
+      25,
+      8
+    ],
+    "cliente_id": 25,
+    "cliente_nombre": "Ana Demo",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "/img/perfiles/cliente-ana.jpg",
+    "especialista_cuenta_id": 8,
+    "especialista_id": 18,
+    "nombre": "Leandro Montalvo Burbano",
+    "oficio": "Electricista residencial",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "/profile-photos/0d1eb936e18c477b81688b630688763d.jpg",
+    "inicio": "2026-12-01T17:36:00+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": 50,
+    "contrato_id": 60,
+    "propuestas": [
+      {
+        "id": "a10458bf2b674ece90ca7a95dbaca4e1",
+        "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+        "negociacion_id": "d1b988d06a3c4800ab4e31f50fc18710",
+        "ronda": 1,
+        "tipo": "propuesta",
+        "estado": "aceptada",
+        "autor_id": 8,
+        "autor_rol": "especialista",
+        "servicio": "Arreglo Bombillo",
+        "alcance": "Cambiar la pieza",
+        "precio": 50,
+        "fecha": "2026-01-10",
+        "lugar": "Casa Cliente",
+        "condiciones": "Ninguna.",
+        "mensaje": "",
+        "fecha_creacion": "2026-12-01T17:39:29+00:00",
+        "fecha_aceptacion": "2026-12-01T17:39:36+00:00"
+      }
+    ],
+    "propuesta_aceptada_id": "a10458bf2b674ece90ca7a95dbaca4e1",
+    "acuerdo_confirmado_por": 25,
+    "contrato_ids": [
+      60
+    ]
+  },
+  {
+    "tipo": "mensaje",
+    "id": "bb5463ec6be54c51b6baf38f948b389f",
+    "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+    "remitente_id": 25,
+    "texto": "Hola, Cómo estás?",
+    "fecha": "2026-12-01T17:36:10+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "e600442bd9c84b5a913fd4069d527ba6",
+    "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+    "remitente_id": 25,
+    "texto": "Necesito un servicio eléctrico",
+    "fecha": "2026-12-01T17:36:54+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "403514b10de24f26be7cc4687d3b2369",
+    "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+    "remitente_id": 8,
+    "texto": "Buenas tardes, claro que sí",
+    "fecha": "2026-12-01T17:37:13+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "28e794dcac1e406299d457aa38173779",
+    "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+    "remitente_id": 25,
+    "texto": "Tengo una problema con una bombilla",
+    "fecha": "2026-12-01T17:37:29+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "bd484577abf744aaa54e8616f4c6850b",
+    "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+    "remitente_id": 8,
+    "texto": "Claro que sí, sólo es un bombilla",
+    "fecha": "2026-12-01T17:37:53+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "9e2d5bc7a08948d98d2a89bfc6acbe2c",
+    "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+    "remitente_id": 8,
+    "texto": "?",
+    "fecha": "2026-12-01T17:38:07+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "17ff72389e3b47e090884cdbd9435829",
+    "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+    "remitente_id": 25,
+    "texto": "Sí, simplemente es eso",
+    "fecha": "2026-12-01T17:38:18+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "06ae609f20a841afbf06df6206c53ad2",
+    "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+    "remitente_id": 8,
+    "texto": "Ok, ese servicio está en 50.000",
+    "fecha": "2026-12-01T17:38:35+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "id": "6a2be816e3664e08980863e4b747ec3c",
+    "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+    "remitente_id": 25,
+    "texto": "Ok, sí, me parece",
+    "fecha": "2026-12-01T17:38:43+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "propuesta_servicio",
+    "id": "d9d8bdf7d40b421181c00a0f5ae1f1ce",
+    "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+    "remitente_id": 8,
+    "propuesta_id": "a10458bf2b674ece90ca7a95dbaca4e1",
+    "texto": "El especialista envió la propuesta 1.",
+    "fecha": "2026-12-01T17:39:29+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "propuesta_aceptada",
+    "id": "0d48ed7c4331403e9cd4cafee352a809",
+    "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+    "remitente_id": 25,
+    "propuesta_id": "a10458bf2b674ece90ca7a95dbaca4e1",
+    "texto": "Se aceptó la propuesta 1.",
+    "fecha": "2026-12-01T17:39:29+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "confirmacion_finalizacion",
+    "id": "6d3e98f0d16f476bb6e8ae05322159eb",
+    "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+    "remitente_id": 25,
+    "servicio_id": 60,
+    "rol_confirmacion": "cliente",
+    "texto": "El cliente confirmó la finalización del servicio.",
+    "fecha": "2026-12-01T17:39:57+00:00"
+  },
+  {
+    "tipo": "mensaje",
+    "tipo_mensaje": "confirmacion_finalizacion",
+    "id": "344c92df47de431fa2150d9270857cbe",
+    "conversacion_id": "066e45df669a4bea99ee8e875127807c",
+    "remitente_id": 8,
+    "servicio_id": 60,
+    "rol_confirmacion": "especialista",
+    "texto": "El especialista confirmó la finalización del servicio.",
+    "fecha": "2026-12-01T17:40:03+00:00"
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "1f8c46d5a5a9460cb38a6ee269de14e5",
+    "participantes": [
+      25,
+      31
+    ],
+    "cliente_id": 25,
+    "cliente_nombre": "Ana Demo",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "/img/perfiles/cliente-ana.jpg",
+    "especialista_cuenta_id": 31,
+    "especialista_id": 41,
+    "nombre": "Fausto Carabalí Mosquera Lucumí",
+    "oficio": "Contador",
+    "ubicacion": "Cali, Valle del Cauca",
+    "foto": "/profile-photos/c664fe5b79654a6da97a653b4f271855.webp",
+    "inicio": "2026-12-01T17:44:12+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null
   }
 ]
