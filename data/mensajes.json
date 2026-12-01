@@ -1653,5 +1653,28 @@
     "remitente_id": 25,
     "texto": "Hola, quisiera consultar una reparación de plomería y coordinar el alcance del servicio.",
     "fecha": "2026-12-01T06:44:13+00:00"
+  },
+  {
+    "tipo": "conversacion",
+    "conversacion_id": "22d21ada0b1d4226adf7788c781e9eda",
+    "participantes": [
+      1,
+      6
+    ],
+    "cliente_id": 1,
+    "cliente_nombre": "Daniel",
+    "cliente_ciudad": "Popayán, Cauca",
+    "cliente_foto": "/profile-photos/bf2381a91f63438e951a7c199f6fa1be.jpg",
+    "especialista_cuenta_id": 6,
+    "especialista_id": 16,
+    "nombre": "Samuel",
+    "oficio": "Tecnico de Sistemas",
+    "ubicacion": "Popayán, Cauca",
+    "foto": "",
+    "inicio": "2026-12-01T16:22:56+00:00",
+    "precio_propuesto": null,
+    "propuesto_por": null,
+    "precio_acordado": null,
+    "contrato_id": null
   }
 ]
