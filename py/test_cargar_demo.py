@@ -17,6 +17,7 @@ from contratos.contrato_gestion import (
 )
 from mensajes import consultar_conversaciones_demo
 from resenas import fn_consultar_resenas_especialista
+from cuentas.cuenta_gestion import fn_crear_cuenta
 
 
 class CargarDemoTests(unittest.TestCase):
@@ -36,6 +37,7 @@ class CargarDemoTests(unittest.TestCase):
         self.addCleanup(self.fotos_patcher.stop)
         self.addCleanup(self.directorio_temporal.cleanup)
         self.contrasenas_usadas = []
+        self.contrasenas_por_tipo = {}
         self.foto_numero = 0
         self.foto_patcher = patch(
             "cargar_demo._guardar_foto_perfil",
@@ -50,9 +52,10 @@ class CargarDemoTests(unittest.TestCase):
         (self.fotos / nombre).write_bytes(archivo.stream.read())
         return f"/profile-photos/{nombre}", nombre
 
-    def nueva_contrasena_prueba(self, _tipo):
+    def nueva_contrasena_prueba(self, tipo):
         contrasena = secrets.token_urlsafe(20)
         self.contrasenas_usadas.append(contrasena)
+        self.contrasenas_por_tipo[tipo] = contrasena
         return contrasena
 
     def cargar(self, reiniciar=False):
@@ -269,6 +272,118 @@ class CargarDemoTests(unittest.TestCase):
 
         with self.assertRaises(ConflictoEstadoError):
             fn_generar_informe_chat(contrato, [])
+
+    def test_login_permisos_informe_y_persistencia_tras_recrear_app(self):
+        self.cargar()
+        aplicacion = create_app()
+        cliente = aplicacion.test_client()
+        especialista = aplicacion.test_client()
+        credenciales = (
+            (
+                cliente,
+                cargar_demo.CLIENTE["email"],
+                self.contrasenas_por_tipo["cliente"],
+                "client",
+            ),
+            (
+                especialista,
+                cargar_demo.PROFESIONAL["email"],
+                self.contrasenas_por_tipo["especialista"],
+                "specialist",
+            ),
+        )
+        for sesion, correo, contrasena, tipo in credenciales:
+            respuesta = sesion.post(
+                "/api/sessions",
+                json={"email": correo, "password": contrasena},
+            )
+            self.assertEqual(respuesta.status_code, 200)
+            self.assertEqual(respuesta.get_json()["accountType"], tipo)
+
+        mensajes_cliente = cliente.get("/api/mensajes")
+        mensajes_especialista = especialista.get("/api/mensajes")
+        self.assertEqual(mensajes_cliente.status_code, 200)
+        self.assertEqual(mensajes_especialista.status_code, 200)
+        self.assertEqual(len(mensajes_cliente.get_json()), 2)
+        self.assertEqual(len(mensajes_especialista.get_json()), 2)
+
+        servicios = especialista.get("/api/me/contratos").get_json()
+        servicio_pendiente = next(
+            servicio
+            for servicio in servicios
+            if servicio["origen"] == "chat"
+            and servicio["estado"] == "pendiente"
+        )
+        servicio_completado = next(
+            servicio
+            for servicio in servicios
+            if servicio["origen"] == "chat"
+            and servicio["estado"] == "completado"
+        )
+        sin_permiso = cliente.patch(
+            f"/api/me/contratos/{servicio_pendiente['id']}",
+            json={"estado": "completado"},
+        )
+        self.assertEqual(sin_permiso.status_code, 403)
+        completado = especialista.patch(
+            f"/api/me/contratos/{servicio_pendiente['id']}",
+            json={"estado": "completado"},
+        )
+        self.assertEqual(completado.status_code, 200)
+        self.assertIsInstance(completado.get_json()["informe"], dict)
+
+        for sesion, servicio in (
+            (cliente, servicio_completado),
+            (especialista, servicio_completado),
+            (cliente, servicio_pendiente),
+            (especialista, servicio_pendiente),
+        ):
+            informe = sesion.get(
+                f"/api/me/contratos/{servicio['id']}/informe"
+            )
+            self.assertEqual(informe.status_code, 200)
+            self.assertIn("text/html", informe.content_type)
+            self.assertIn(b"no acredita pago", informe.data)
+
+        tercero = fn_crear_cuenta(
+            "tercero.prueba@example.com",
+            secrets.token_urlsafe(20),
+            {
+                "accountType": "client",
+                "name": "Cuenta ajena de prueba",
+                "city": "Popayán, Cauca",
+            },
+        )
+        sesion_tercero = aplicacion.test_client()
+        with sesion_tercero.session_transaction() as sesion:
+            sesion["cuenta_id"] = tercero.id
+        denegado = sesion_tercero.get(
+            f"/api/me/contratos/{servicio_completado['id']}/informe"
+        )
+        self.assertEqual(denegado.status_code, 403)
+
+        app_reiniciada = create_app().test_client()
+        login_cliente = app_reiniciada.post(
+            "/api/sessions",
+            json={
+                "email": cargar_demo.CLIENTE["email"],
+                "password": self.contrasenas_por_tipo["cliente"],
+            },
+        )
+        self.assertEqual(login_cliente.status_code, 200)
+        persistidos = app_reiniciada.get("/api/me/contratos").get_json()
+        servicio_persistido = next(
+            servicio
+            for servicio in persistidos
+            if servicio["id"] == servicio_pendiente["id"]
+        )
+        self.assertEqual(servicio_persistido["estado"], "completado")
+        self.assertIsInstance(servicio_persistido["informe"], dict)
+        informe_persistido = app_reiniciada.get(
+            f"/api/me/contratos/{servicio_pendiente['id']}/informe"
+        )
+        self.assertEqual(informe_persistido.status_code, 200)
+        self.assertEqual(len(app_reiniciada.get("/api/mensajes").get_json()), 2)
 
 
 if __name__ == "__main__":

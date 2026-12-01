@@ -80,10 +80,14 @@ Estas cuentas, sus contratos y sus reseñas son únicamente de demostración y n
    una propuesta con todos sus términos; como cliente, acéptala o contraoferta.
    Comprueba que solo se pueda responder a la propuesta vigente.
 3. Comprueba que el servicio aparezca como pendiente en ambos historiales y que
-   solo el especialista pueda marcarlo como completado.
+   solo el especialista pueda marcarlo como completado. Intenta completarlo con
+   la cuenta cliente y consultar el informe con una tercera cuenta; ambas
+   acciones deben rechazarse.
 4. Completa el servicio con la confirmación y descarga el informe desde ambas
    cuentas. Verifica los términos acordados, las fechas, el historial de
    negociación y la nota de que no acredita pago ni reemplaza una factura.
+   Reinicia el servidor, vuelve a iniciar sesión y comprueba que las
+   conversaciones, los servicios y los informes persistan.
 5. Como cliente, publica una reseña del servicio completado. Confirma que no se
    pueda reseñar un servicio pendiente ni publicar otra reseña para el mismo
    servicio, y revisa el resumen público.
