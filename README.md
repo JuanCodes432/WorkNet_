@@ -43,10 +43,18 @@ búsquedas de especialistas.
 Las cuentas pueden ser de cliente o especialista. El cliente no necesita
 profesión ni estudios; el especialista solo debe indicar su profesión y puede
 dejar vacía la formación académica. Los servicios nuevos se negocian en
-Mensajes: el cliente escribe primero, el especialista envía una propuesta con
-servicio, alcance, precio, fecha, lugar y condiciones, y el cliente puede
-aceptarla o contraofertar. Al aceptar la última propuesta se crea un servicio
-pendiente; solo el especialista puede completarlo.
+Mensajes: el cliente escribe primero y el especialista envía una propuesta con
+servicio, alcance, precio, fecha, lugar y condiciones. El cliente puede
+aceptarla o contraofertar. Cada aceptación crea un servicio independiente;
+después de una aceptación puede iniciarse otra negociación en la misma
+conversación, desde la ronda 1. Las propuestas previas permanecen en el
+historial.
+
+El servicio queda pendiente hasta que cliente y especialista confirmen su
+finalización, una vez cada uno. La primera confirmación no cambia el estado y
+el historial indica quién falta. Cuando confirma la segunda parte, el servicio
+pasa a completado y sus términos quedan congelados. Ambos participantes pueden
+descargar el recibo PDF; el informe HTML se conserva como descarga adicional.
 
 La creacion de cuentas acepta `multipart/form-data`: el campo `profile`
 contiene el perfil en JSON y `photo` es opcional (JPG, PNG o WebP, hasta 5 MB).
@@ -59,10 +67,11 @@ correspondientes están vacíos.
 
 Desde la raíz del repositorio, ejecuta `python py\cargar_demo.py` para crear o
 actualizar cuatro cuentas demo: una pareja con ocho reseñas y dos servicios
-acordados en el chat (uno pendiente y otro completado con informe HTML), y una
+acordados en el chat (uno pendiente, con una confirmación del especialista y
+esperando al cliente, y otro completado con recibo PDF disponible), y una
 pareja interactiva con una conversación lista para negociar. La segunda
-ejecución es idempotente y no duplica cuentas, servicios, propuestas, informes
-ni reseñas.
+ejecución es idempotente y no duplica cuentas, servicios, propuestas,
+confirmaciones, informes ni reseñas.
 
 Usa `python py\cargar_demo.py --reiniciar` para retirar y volver a crear los
 datos demo. Se eliminan las tres conversaciones identificadas como creadas por
@@ -78,30 +87,37 @@ interactiva está vinculada a cuentas de demostración, no a usuarios externos.
 
 ### Pruebas manuales del flujo de servicios
 
-1. Inicia sesión con el cliente y especialista de la pareja interactiva en dos
-   ventanas. Abre Mensajes: el chat de demostración ya incluye el primer
-   mensaje del cliente.
-2. Como especialista, envía una propuesta con todos sus términos; como cliente,
-   acéptala o contraoferta. Comprueba que solo se pueda responder a la propuesta
-   vigente y que la negociación aparezca en el hilo.
-3. Comprueba que el servicio aparezca como pendiente en ambos historiales y que
-   solo el especialista pueda marcarlo como completado. Intenta completarlo con
-   la cuenta cliente y consultar el informe con una tercera cuenta; ambas
-   acciones deben rechazarse.
-4. Completa el servicio con la confirmación y descarga el informe desde ambas
-   cuentas. Verifica los términos acordados, las fechas, el historial de
-   negociación y la nota de que no acredita pago ni reemplaza una factura.
-   Reinicia el servidor, vuelve a iniciar sesión y comprueba que las
-   conversaciones, los servicios y los informes persistan.
-5. Como cliente, publica una reseña del servicio completado. Confirma que no se
-   pueda reseñar un servicio pendiente ni publicar otra reseña para el mismo
-   servicio, y revisa el resumen público.
-6. Ejecuta `python -m unittest` desde `py\`. Ejecuta dos veces
-   `python py\cargar_demo.py` y comprueba que sigan existiendo ocho reseñas con
-   promedio 4,5, dos servicios de chat demo y una conversación interactiva.
-   Finalmente prueba
-   `python py\cargar_demo.py --reiniciar` y confirma que se regeneren los datos
-   demo sin retirar otros datos.
+1. Ejecuta `python py\cargar_demo.py` desde una terminal interactiva y asigna
+   contraseñas a las cuentas demo. Inicia sesión con el cliente y el
+   especialista de la pareja que tiene servicios en dos ventanas distintas. En
+   el historial, comprueba que un servicio esté pendiente con una confirmación
+   del especialista y esperando al cliente, y que el otro esté completado con
+   recibo PDF disponible.
+2. Desde el servicio completado, pulsa «Contratar de nuevo» para abrir el chat
+   con ese especialista. El especialista envía una propuesta y el cliente la
+   acepta. Comprueba que se cree un servicio pendiente independiente y que el
+   servicio completado no cambie.
+3. En esa conversación, envía otra propuesta. Comprueba que la nueva
+   negociación empiece en ronda 1, que la anterior siga aceptada y que los
+   servicios sean independientes.
+4. En una de las nuevas contrataciones, sin confirmaciones previas, confirma la
+   finalización desde una ventana. Comprueba que aún diga Pendiente y que
+   indique quién falta. Confirma desde la otra ventana y verifica que pase a
+   Completado. Intenta confirmar otra vez: la API debe responder 409.
+5. Descarga el recibo PDF del servicio completado con ambas cuentas. Comprueba
+   que una cuenta ajena reciba 403 y que solicitar el recibo de un servicio
+   pendiente reciba 409. El PDF debe incluir el acuerdo, la negociación, las
+   dos confirmaciones y la nota de que no acredita pago ni reemplaza una
+   factura.
+6. Como cliente, publica una reseña del servicio completado. Comprueba que un
+   servicio pendiente no admita reseña. Reinicia el servidor, vuelve a iniciar
+   sesión y verifica que conversaciones, servicios, confirmaciones y recibos
+   persistan.
+7. Ejecuta `python -m unittest` desde `py\`. Ejecuta dos veces
+   `python py\cargar_demo.py` y comprueba que no se dupliquen las ocho reseñas,
+   los dos servicios chat, las confirmaciones ni la conversación interactiva.
+   Finalmente ejecuta `python py\cargar_demo.py --reiniciar` y confirma que se
+   regeneren los datos demo sin retirar otros datos.
 
 ## Rutas web
 
@@ -131,14 +147,18 @@ agrupadas en subcarpetas con el mismo nombre en cada tipo de archivo.
   compartido entre el cliente y la cuenta profesional.
 - `POST /api/mensajes`: envía un mensaje con `conversacion_id` y `texto`.
 - `POST /api/mensajes/<conversacion_id>/propuestas`: el especialista envía una
-  propuesta con los términos del servicio.
+  propuesta con los términos del servicio. Después de aceptar una propuesta
+  puede iniciar una negociación nueva en esa conversación; cada ciclo empieza
+  en ronda 1.
 - `POST /api/mensajes/<conversacion_id>/propuestas/<propuesta_id>/contraoferta`:
   el cliente responde a la propuesta vigente con precio o condiciones y un
   mensaje.
 - `POST /api/mensajes/<conversacion_id>/propuestas/<propuesta_id>/aceptar`:
-  la parte correspondiente acepta la última propuesta y crea el servicio
-  pendiente. Las propuestas anteriores quedan en el hilo como reemplazadas.
-- `DELETE /api/mensajes/<id>`: elimina para todos un mensaje enviado por la cuenta activa.
+  la parte correspondiente acepta la propuesta vigente y crea un servicio
+  independiente en estado pendiente. La negociación aceptada permanece en el
+  historial; los servicios anteriores no se modifican.
+- `DELETE /api/mensajes/<id>`: elimina para todos un mensaje enviado por la
+  cuenta activa; los eventos de confirmación no se pueden eliminar.
   Los perfiles de demostración sin cuenta permiten probar el chat, pero los
   mensajes solo se guardan en la cuenta que los envía; no llegan a una persona
   real ni habilitan negociación o contratación.
@@ -157,20 +177,29 @@ agrupadas en subcarpetas con el mismo nombre en cada tipo de archivo.
   nuevos solo se crean al aceptar una propuesta en el chat.
 - `GET /api/me/contratos`: consulta los servicios de la cuenta activa.
 - `GET /api/me/contratos/<id>/recibo`: descarga la constancia PDF del servicio
-  anterior cuando está completado; solo el cliente puede descargarla.
-- `PATCH /api/me/contratos/<id>`: solo el especialista puede marcar como
-  completado un servicio chat pendiente. Al completarlo se guarda el informe.
+  completado. En servicios chat, solo pueden descargarlo el cliente y el
+  especialista participantes; responde 409 si sigue pendiente y 403 para
+  cualquier otra cuenta.
+- `POST /api/me/contratos/<id>/confirmar-finalizacion`: registra una
+  confirmación del cliente o del especialista. Solo se puede confirmar una vez
+  por participante; el servicio sigue pendiente hasta la segunda confirmación.
+  Una repetición o un servicio aún incompleto responde 409, una cuenta ajena
+  responde 403 y una sesión ausente responde 401.
+- `PATCH /api/me/contratos/<id>`: conserva las acciones de servicios anteriores;
+  no permite completar un servicio chat saltándose la confirmación doble.
 - `GET /api/me/contratos/<id>/informe`: descarga el informe HTML del servicio
   completado; solo el cliente y el especialista participantes pueden acceder.
 - `GET`, `PATCH`, `DELETE /api/contratos/<id>`
 
 Las propuestas usan los estados `enviada`, `contraoferta`, `aceptada` y
-`reemplazada`; solo se puede responder a la última. El especialista propone y
-acepta contraofertas; el cliente acepta propuestas o contraoferta. Los servicios
-del chat tienen estado `pendiente` o `completado`, y sus términos quedan
-congelados al aceptar. El informe contiene las partes, el alcance, el precio,
-las fechas y el resumen de propuestas; solo pueden descargarlo los dos
-participantes. No acredita pago ni reemplaza una factura.
+`reemplazada`; solo se puede responder a la propuesta vigente. El especialista
+propone y acepta contraofertas; el cliente acepta propuestas o contraofertas.
+Los servicios del chat permanecen `pendiente` hasta que ambas partes confirman
+la finalización; entonces pasan a `completado` y sus términos quedan congelados.
+El informe HTML contiene las partes, el alcance, el precio, las fechas y el
+resumen de propuestas. El recibo PDF incluye además ambas confirmaciones y solo
+está disponible para los dos participantes cuando el servicio está completado.
+Ninguno de los documentos acredita pago ni reemplaza una factura.
 
 ### Reseñas (`py/resenas/resena_rutas.py`)
 

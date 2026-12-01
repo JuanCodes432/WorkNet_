@@ -25,15 +25,13 @@ from contratos import (
 )
 from contratos.contrato_consulta import fn_consultar_contrato
 from contratos.contrato_gestion import (
-    fn_completar_contrato_chat,
     fn_eliminar_servicio_demo_chat,
-    fn_generar_informe_chat,
 )
 from especialistas import listar_especialistas
 from mensajes import (
     aceptar_propuesta,
+    confirmar_finalizacion_servicio,
     consultar_conversaciones_demo,
-    consultar_historial_propuestas,
     eliminar_conversaciones_demo,
     enviar_mensaje,
     enviar_propuesta,
@@ -760,10 +758,41 @@ def _buscar_servicio_chat_demo(conversacion_id):
     return servicios[0] if servicios else None
 
 
-def _completar_servicio_chat_demo(contrato):
-    propuestas = consultar_historial_propuestas(contrato.conversacion_id)
-    informe = fn_generar_informe_chat(contrato, propuestas)
-    return fn_completar_contrato_chat(contrato.id, informe)
+def _asegurar_confirmacion_pendiente_demo(contrato, cuenta_profesional):
+    cantidad_confirmaciones = sum((
+        bool(contrato.confirmacion_cliente_fecha),
+        bool(contrato.confirmacion_especialista_fecha),
+    ))
+    if cantidad_confirmaciones == 0:
+        confirmar_finalizacion_servicio(
+            cuenta_profesional.id,
+            contrato.id,
+        )
+    elif cantidad_confirmaciones > 1:
+        raise ValueError(
+            "El servicio demo pendiente debe tener una sola confirmación."
+        )
+    return fn_consultar_contrato(contrato.id)
+
+
+def _completar_servicio_chat_demo(
+    contrato,
+    cuenta_profesional,
+    cuenta_cliente,
+):
+    for campo, cuenta in (
+        ("confirmacion_especialista_fecha", cuenta_profesional),
+        ("confirmacion_cliente_fecha", cuenta_cliente),
+    ):
+        if getattr(contrato, campo) is None:
+            confirmar_finalizacion_servicio(cuenta.id, contrato.id)
+            contrato = fn_consultar_contrato(contrato.id)
+    if contrato.estado != "completado" or contrato.informe is None:
+        raise ValueError(
+            "El servicio demo completado no tiene ambas confirmaciones "
+            "y su informe."
+        )
+    return contrato
 
 
 def _asegurar_servicio_chat_demo(
@@ -795,14 +824,27 @@ def _asegurar_servicio_chat_demo(
                 "ejecuta --reiniciar para recrearlo."
             )
         if servicio.estado == "pendiente" and datos["estado"] == "completado":
-            servicio = _completar_servicio_chat_demo(servicio)
+            servicio = _completar_servicio_chat_demo(
+                servicio,
+                cuenta_profesional,
+                cuenta_cliente,
+            )
         elif servicio.estado != datos["estado"]:
             raise ValueError(
                 "El estado del servicio demo no coincide; "
                 "ejecuta --reiniciar para recrearlo."
             )
-        elif servicio.estado == "completado" and servicio.informe is None:
-            raise ValueError("El servicio demo completado no tiene informe.")
+        elif servicio.estado == "pendiente":
+            servicio = _asegurar_confirmacion_pendiente_demo(
+                servicio,
+                cuenta_profesional,
+            )
+        elif servicio.estado == "completado":
+            servicio = _completar_servicio_chat_demo(
+                servicio,
+                cuenta_profesional,
+                cuenta_cliente,
+            )
         print(f"Servicio demo {datos['estado']}: ya existe; verificado.")
         return servicio
 
@@ -867,7 +909,16 @@ def _asegurar_servicio_chat_demo(
     )
     servicio = fn_consultar_contrato(resultado["servicio"]["id"])
     if datos["estado"] == "completado":
-        servicio = _completar_servicio_chat_demo(servicio)
+        servicio = _completar_servicio_chat_demo(
+            servicio,
+            cuenta_profesional,
+            cuenta_cliente,
+        )
+    else:
+        servicio = _asegurar_confirmacion_pendiente_demo(
+            servicio,
+            cuenta_profesional,
+        )
     print(f"Servicio demo {datos['estado']}: creado.")
     return servicio
 

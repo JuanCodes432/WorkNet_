@@ -110,6 +110,24 @@ class CargarDemoTests(unittest.TestCase):
             [contrato.estado for contrato in servicios_chat],
             ["pendiente", "completado"],
         )
+        servicio_pendiente = next(
+            contrato
+            for contrato in servicios_chat
+            if contrato.estado == "pendiente"
+        )
+        servicio_completado = next(
+            contrato
+            for contrato in servicios_chat
+            if contrato.estado == "completado"
+        )
+        self.assertIsNone(servicio_pendiente.confirmacion_cliente_fecha)
+        self.assertIsNotNone(
+            servicio_pendiente.confirmacion_especialista_fecha
+        )
+        self.assertIsNotNone(servicio_completado.confirmacion_cliente_fecha)
+        self.assertIsNotNone(
+            servicio_completado.confirmacion_especialista_fecha
+        )
         informe = next(
             contrato.informe
             for contrato in servicios_chat
@@ -186,6 +204,22 @@ class CargarDemoTests(unittest.TestCase):
                     guardada["propuestas"][0]["estado"],
                     "aceptada",
                 )
+                servicio = next(
+                    contrato
+                    for contrato in servicios_chat
+                    if contrato.conversacion_id == conversacion["id"]
+                )
+                confirmaciones = [
+                    mensaje
+                    for mensaje in registros
+                    if mensaje.get("conversacion_id") == conversacion["id"]
+                    and mensaje.get("tipo_mensaje")
+                    == "confirmacion_finalizacion"
+                ]
+                self.assertEqual(
+                    len(confirmaciones),
+                    1 if servicio.estado == "pendiente" else 2,
+                )
         for dato in (
             cargar_demo.PROFESIONAL["email"],
             cargar_demo.CLIENTE["email"],
@@ -217,8 +251,24 @@ class CargarDemoTests(unittest.TestCase):
             sum(contrato.informe is not None for contrato in servicios_chat),
             1,
         )
-        self.assertEqual(len(conversaciones), 3)
         registros = almacenamiento.cargar("mensajes")
+        for servicio in servicios_chat:
+            conversacion = next(
+                conversacion
+                for conversacion in conversaciones
+                if conversacion["id"] == servicio.conversacion_id
+            )
+            confirmaciones = [
+                mensaje
+                for mensaje in registros
+                if mensaje.get("conversacion_id") == conversacion["id"]
+                and mensaje.get("tipo_mensaje") == "confirmacion_finalizacion"
+            ]
+            self.assertEqual(
+                len(confirmaciones),
+                1 if servicio.estado == "pendiente" else 2,
+            )
+        self.assertEqual(len(conversaciones), 3)
         for conversacion in conversaciones:
             guardada = next(
                 registro
@@ -452,23 +502,38 @@ class CargarDemoTests(unittest.TestCase):
             if servicio["origen"] == "chat"
             and servicio["estado"] == "completado"
         )
+        self.assertIsNone(
+            servicio_pendiente["confirmacion_cliente_fecha"]
+        )
+        self.assertIsNotNone(
+            servicio_pendiente["confirmacion_especialista_fecha"]
+        )
+        recibo_pendiente = cliente.get(
+            f"/api/me/contratos/{servicio_pendiente['id']}/recibo"
+        )
+        self.assertEqual(recibo_pendiente.status_code, 409)
         no_usa_patch = cliente.patch(
             f"/api/me/contratos/{servicio_pendiente['id']}",
             json={"estado": "completado"},
         )
         self.assertEqual(no_usa_patch.status_code, 409)
-        primera_confirmacion = cliente.post(
+        especialista_repite = especialista.post(
             "/api/me/contratos/"
             f"{servicio_pendiente['id']}/confirmar-finalizacion",
         )
-        self.assertEqual(primera_confirmacion.status_code, 200)
-        self.assertEqual(primera_confirmacion.get_json()["estado"], "pendiente")
-        completado = especialista.post(
+        self.assertEqual(especialista_repite.status_code, 409)
+        confirmacion_cliente = cliente.post(
             "/api/me/contratos/"
             f"{servicio_pendiente['id']}/confirmar-finalizacion",
         )
-        self.assertEqual(completado.status_code, 200)
-        self.assertIsInstance(completado.get_json()["informe"], dict)
+        self.assertEqual(confirmacion_cliente.status_code, 200)
+        self.assertEqual(confirmacion_cliente.get_json()["estado"], "completado")
+        self.assertIsInstance(confirmacion_cliente.get_json()["informe"], dict)
+        cliente_repite = cliente.post(
+            "/api/me/contratos/"
+            f"{servicio_pendiente['id']}/confirmar-finalizacion",
+        )
+        self.assertEqual(cliente_repite.status_code, 409)
 
         for sesion, servicio in (
             (cliente, servicio_completado),
@@ -482,6 +547,12 @@ class CargarDemoTests(unittest.TestCase):
             self.assertEqual(informe.status_code, 200)
             self.assertIn("text/html", informe.content_type)
             self.assertIn(b"no acredita pago", informe.data)
+            recibo = sesion.get(
+                f"/api/me/contratos/{servicio['id']}/recibo"
+            )
+            self.assertEqual(recibo.status_code, 200)
+            self.assertIn("application/pdf", recibo.content_type)
+            self.assertTrue(recibo.data.startswith(b"%PDF"))
 
         tercero = fn_crear_cuenta(
             "tercero.prueba@example.com",
@@ -499,6 +570,10 @@ class CargarDemoTests(unittest.TestCase):
             f"/api/me/contratos/{servicio_completado['id']}/informe"
         )
         self.assertEqual(denegado.status_code, 403)
+        recibo_denegado = sesion_tercero.get(
+            f"/api/me/contratos/{servicio_completado['id']}/recibo"
+        )
+        self.assertEqual(recibo_denegado.status_code, 403)
 
         app_reiniciada = create_app().test_client()
         login_cliente = app_reiniciada.post(
@@ -521,6 +596,11 @@ class CargarDemoTests(unittest.TestCase):
             f"/api/me/contratos/{servicio_pendiente['id']}/informe"
         )
         self.assertEqual(informe_persistido.status_code, 200)
+        recibo_persistido = app_reiniciada.get(
+            f"/api/me/contratos/{servicio_pendiente['id']}/recibo"
+        )
+        self.assertEqual(recibo_persistido.status_code, 200)
+        self.assertTrue(recibo_persistido.data.startswith(b"%PDF"))
         self.assertEqual(len(app_reiniciada.get("/api/mensajes").get_json()), 2)
 
 
